@@ -21,6 +21,8 @@ Public run URLs or a small synthetic snapshot pair, if relevant:
 ## Environment
 
 - RunDiff URL or commit:
+- Mode used (two runs, previous success, history, replay, or import):
+- Does the built-in offline example work?
 - Browser and version:
 - Desktop or mobile:
 
