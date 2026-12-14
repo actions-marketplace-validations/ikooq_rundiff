@@ -6,6 +6,7 @@
 - Tests build a copy of the site and follow its module graph from the page. Every module is reached under exactly one URL with the same version, the version is stable for identical files, and changing one module changes it everywhere.
 - [home.png](images/home.png), [previous.png](images/previous.png), and [pull-request.png](images/pull-request.png) were captured from the built site and inspected. The last two show live anonymous results.
 - Local verification: `npm run check` checked 42 JavaScript files, `npm test` passed 98 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `5109cbc`, at 390 px: a cached v0.10.0 page first loaded the complete previous release, as expected. After refreshing only the page, all 18 scripts and styles carried one version although older modules were still cached. The flask run made 10 anonymous requests; replay, return, and the offline example made none. The console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49361573234) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49361572984) passed.
 
 ## Default-branch baseline for new branches — 2026-12-14
 

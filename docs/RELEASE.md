@@ -4,6 +4,8 @@
 
 GitHub Pages lets browsers keep files for ten minutes, so someone who used the app just before a release could get a new page running old modules. The build now gives every module and stylesheet link one version derived from their content. A cached page can still show the previous release for up to ten minutes. The README and first-screen images now match the current interface.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49361573234) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49361572984) passed on the merge commit, followed by a public browser check. No community announcement is part of this release.
+
 ## v0.10.0: a baseline for new pull requests
 
 The first run on a new branch used to end with "No previous successful run found". Both one-URL modes now compare it with the repository's default branch when its own branch has no usable earlier success. The result says that the baseline comes from a different branch, and that notice stays in the replay, Markdown summary, and HTML report. The two branches are never mixed in one sample. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
