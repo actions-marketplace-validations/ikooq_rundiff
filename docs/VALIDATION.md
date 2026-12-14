@@ -1,5 +1,12 @@
 # RunDiff validation record
 
+## History search, replay, and first-screen follow-up — 2026-12-14
+
+- The default form now accepts one public run URL for history analysis. A pair share link still opens the two-run mode without fetching automatically. The local built site showed the offline five-run example with a 4:20 median and 8:00 candidate; at 390 px, document scroll width was 390 px.
+- The search uses a candidate-bounded `created` filter, splits saturated result windows, and verifies closest run numbers before stopping early. It caps listing requests at 24 and reports the limit rather than returning an unverified baseline. The ordinary public RunDiff example returned five baselines in 13 anonymous API requests. An authenticated read-only transport verified a busy `nodejs/node` workflow with 2,500 matching successes: five nearest baselines were identified in two requests. Authentication was used for this check because the shared anonymous IP quota was exhausted; the app still sends no credentials.
+- Replay treats jobs and steps completed before the selected attempt's start as earlier work, not activity at 0:00. The UI labels such jobs. Large-history aggregation indexes comparison rows once per baseline; a synthetic five-baseline, 10,000-job Node benchmark fell from about 9.0 s to 0.44 s median. This is a CPU-only measurement, not a network or browser latency guarantee.
+- Local verification: `npm run check` checked 37 JavaScript files, `npm test` passed 82 tests, and `npm run build` produced the static site. Tests cover date-window pagination and bounds, same-source branch selection, reruns, pre-attempt timing, large job coverage, and both share-link modes.
+
 ## v0.7.0 public import and accessibility follow-up — 2026-12-10
 
 - Playwright CLI opened the deployed [Pages demo](https://ikooq.github.io/rundiff/) and selected both committed examples, `docs/examples/baseline.json` and `docs/examples/candidate.json`, through the browser file inputs. **Import JSON** displayed the two-run replay, four jobs, and the observed 4:08 → 8:00 elapsed change (+3:52, +93.5%). This closes the public import verification gap below.

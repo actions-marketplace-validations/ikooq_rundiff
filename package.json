@@ -1,9 +1,9 @@
 {
   "name": "rundiff",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
-  "description": "Compare two GitHub Actions runs in your browser",
+  "description": "Analyze GitHub Actions run history in your browser",
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node scripts/serve.js",

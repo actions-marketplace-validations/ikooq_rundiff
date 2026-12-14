@@ -172,3 +172,46 @@ test('prefilled history link does not fetch and remains shareable after an impli
     globalThis.window = oldWindow;
   }
 });
+
+test('a pair share link still opens in two-run mode without fetching', () => {
+  const oldDocument = globalThis.document;
+  const oldWindow = globalThis.window;
+  const baseline = 'https://github.com/owner/repo/actions/runs/1/attempts/1';
+  const candidate = 'https://github.com/owner/repo/actions/runs/2/attempts/2';
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  globalThis.window = { location: { href: 'https://ikooq.github.io/rundiff/',
+    search: `?baseline=${encodeURIComponent(baseline)}&candidate=${encodeURIComponent(candidate)}` } };
+  try {
+    let requests = 0;
+    const root = element('main');
+    const ui = mountApp(root, { onCompare: () => requests++ });
+    const button = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name)[0];
+    const [baselineInput, candidateInput] = find(root, (node) => node.tagName === 'INPUT' && node.type === 'url');
+    assert.equal(button('Compare two runs').getAttribute('aria-pressed'), 'true');
+    assert.equal(button('Compare with history').getAttribute('aria-pressed'), 'false');
+    assert.equal(baselineInput.value, baseline);
+    assert.equal(candidateInput.value, candidate);
+    assert.equal(requests, 0);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+    globalThis.window = oldWindow;
+  }
+});
+
+test('replay labels jobs reused before a rerun instead of drawing a zero-time bar', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const demo = createDemo();
+    demo.candidate.attempt = 2;
+    demo.candidate.startedAt = new Date(Date.parse(demo.candidate.startedAt) + 60_000).toISOString();
+    ui.setResult(compareRuns(demo.baseline, demo.candidate));
+    assert.ok(find(root, (node) => node.textContent === 'Finished before this attempt started').length >= 1);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});

@@ -103,7 +103,7 @@ The integration agent handles asynchronous actions, errors, data retrieval, JSON
 
 ## v0.3 optional UI extension
 
-The original comparison and RunSnapshot contracts above remain unchanged. The UI additionally accepts `onComparePrevious({ candidateUrl })` for a single public run URL. After discovery and loading, integration calls `setResolvedUrls({ baselineUrl, candidateUrl })` before `setResult(comparison)`. This fills the existing pair form so the resolved URLs are visible and shareable. Discovery is limited to the same workflow and branch and at most 300 successful run listings; it never substitutes another branch or silently claims an unsearched result is the nearest run.
+The original comparison and RunSnapshot contracts above remain unchanged. The UI additionally accepts `onComparePrevious({ candidateUrl })` for a single public run URL. After discovery and loading, integration calls `setResolvedUrls({ baselineUrl, candidateUrl })` before `setResult(comparison)`. This fills the existing pair form so the resolved URLs are visible and shareable. Discovery is limited to the same workflow, source repository, and branch. It uses at most 24 workflow-run listing requests, splits saturated date ranges, and reports an incomplete search rather than silently claiming an unverified result is nearest.
 
 ## v0.4 optional Markdown extension
 

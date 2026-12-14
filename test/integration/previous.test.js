@@ -5,6 +5,7 @@ import { findPreviousSuccessfulRun } from '../../src/github/previous.js';
 const url = 'https://github.com/owner/repo/actions/runs/500';
 const candidate = {
   id: 500, workflow_id: 12, head_branch: 'feature/one', run_number: 50,
+  created_at: '2026-12-01T12:00:30Z',
   head_repository: { id: 42 }, run_attempt: 2, status: 'completed', conclusion: 'failure'
 };
 const listed = (id, runNumber, overrides = {}) => ({
@@ -33,7 +34,10 @@ test('selects the highest earlier run_number, not response order, and pins attem
     candidateUrl: `${url}/attempts/2`
   });
   assert.match(calls[0], /\/runs\/500\/attempts\/2$/);
-  assert.match(calls[1], /\/workflows\/12\/runs\?branch=feature%2Fone&status=success&per_page=100&page=1$/);
+  const search = new URL(calls[1]);
+  assert.match(search.pathname, /\/workflows\/12\/runs$/);
+  assert.equal(search.searchParams.get('branch'), 'feature/one');
+  assert.equal(search.searchParams.get('created'), '1970-01-01T00:00:00Z..2026-12-01T12:00:30Z');
 });
 
 test('scans all pages and chooses the highest run_number across unordered pages', async () => {
@@ -61,17 +65,12 @@ test('does not select a fork with the same branch name as the candidate', async 
   await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async () => json({ ...candidate, head_repository: null }) }), /no identifiable head repository/);
 });
 
-test('reports missing branch, no earlier success, and bounded search', async () => {
+test('reports missing branch or creation time and no earlier success', async () => {
   await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async () => json({ ...candidate, head_branch: null }) }), /no branch/);
+  await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async () => json({ ...candidate, created_at: null }) }), /no valid creation time/);
   await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async target =>
     json(target.includes('/workflows/') ? { total_count: 1, workflow_runs: [listed(600, 51)] } : candidate)
   }), /No previous successful run/);
-  let call = 0;
-  await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async () => {
-    call++;
-    return call === 1 ? json(candidate) : json({ total_count: 301, workflow_runs: Array.from({ length: 100 }, (_, i) => listed((call - 2) * 100 + i + 1, i + 1)) });
-  } }), /limited to 300/);
-  assert.equal(call, 4);
 });
 
 test('rejects inconsistent metadata, malformed listing and pagination', async () => {
@@ -91,7 +90,7 @@ test('rejects inconsistent metadata, malformed listing and pagination', async ()
   let calls = 0;
   await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async () => {
     calls++;
-    return calls === 1 ? json(candidate) : json({ total_count: 101, workflow_runs: Array.from({ length: 100 }, (_, i) => listed(i + 1, i + 1)) });
+    return calls === 1 ? json(candidate) : json({ total_count: 101, workflow_runs: Array.from({ length: 100 }, (_, i) => listed(i + 1, i + 100)) });
   } }), /duplicate workflow runs/);
 });
 

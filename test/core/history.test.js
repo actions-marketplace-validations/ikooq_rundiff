@@ -87,3 +87,32 @@ test('history retains candidate failure or cancellation and each measured sample
     assert.equal(history.jobs.find((job) => job.name === 'test (ubuntu, Node 22)').candidateConclusion, conclusion);
   }
 });
+
+test('large matrix history keeps ordering and coverage with missing and ambiguous jobs', () => {
+  const { candidate, baselines } = fixture([10, 20, 30, 40, 50]);
+  const matrixJobs = (seconds) => Array.from({ length: 2048 }, (_, index) => ({
+    id: index + 1,
+    name: `matrix ${String(index).padStart(4, '0')}`,
+    status: 'completed', conclusion: 'success', startedAt: at(0), completedAt: at(seconds), steps: [],
+  }));
+  candidate.jobs = matrixJobs(45);
+  const failed = candidate.jobs.at(-1);
+  failed.conclusion = 'failure';
+  for (const [index, baseline] of baselines.entries()) {
+    baseline.jobs = matrixJobs(10 * (index + 1)).reverse();
+  }
+  baselines[0].jobs.push({ ...baselines[0].jobs.at(-1), id: 2049 });
+  baselines[1].jobs.at(-1).completedAt = null;
+  baselines[2].completedAt = null;
+  baselines[3].jobs.pop();
+
+  const result = analyzeHistory(candidate, baselines);
+
+  assert.equal(result.sampleCount, 4);
+  assert.equal(result.jobs.length, 2048);
+  assert.deepEqual(result.jobs.slice(0, 2).map(({ name }) => name), [failed.name, 'matrix 0001']);
+  assert.deepEqual(result.jobs.at(-1), {
+    name: 'matrix 0000', ambiguous: false, coverage: 1, candidateDurationMs: 45000,
+    candidateConclusion: 'success', baselineMedianMs: 50000, deltaMs: -5000,
+  });
+});

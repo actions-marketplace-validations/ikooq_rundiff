@@ -237,7 +237,7 @@ export function mountApp(root, callbacks = {}) {
     sortMode: "source",
     sortDir: "asc",
     expanded: new Set(),
-    mode: "pair",
+    mode: "history",
     replayTimeline: null,
     replayElapsedMs: 0,
   };
@@ -333,7 +333,7 @@ export function mountApp(root, callbacks = {}) {
     className: "secondary mode-btn",
     type: "button",
     text: "Compare two runs",
-    attrs: { "aria-pressed": "true" },
+    attrs: { "aria-pressed": "false" },
   });
   const previousModeButton = h("button", {
     className: "secondary mode-btn",
@@ -345,7 +345,7 @@ export function mountApp(root, callbacks = {}) {
     className: "secondary mode-btn",
     type: "button",
     text: "Compare with history",
-    attrs: { "aria-pressed": "false" },
+    attrs: { "aria-pressed": "true" },
   });
   const urlHelp = "In a public GitHub repository, open Actions, select a workflow run, and copy its URL.";
   const modeHint = h("p", { id: `${uid}-mode-hint`, className: "hint" });
@@ -446,9 +446,9 @@ export function mountApp(root, callbacks = {}) {
     historyModeButton.setAttribute("aria-pressed", isHistory ? "true" : "false");
     baselineGroup.hidden = isPrevious || isHistory;
     const modeInstructions = isHistory
-      ? "Paste one completed run URL to compare with up to five earlier first-attempt successes in the same workflow and branch. Large runs can use more GitHub API requests."
+      ? "Paste one completed run URL to compare with up to five earlier first-attempt successes in the same workflow, source repository, and branch. Large runs can use more GitHub API requests."
       : isPrevious
-        ? "Paste one run URL to compare with the previous successful run of the same workflow and branch."
+        ? "Paste one run URL to compare with the previous successful run of the same workflow, source repository, and branch."
         : "Paste two run URLs. Use the baseline as your reference and the candidate as the run you want to check.";
     modeHint.textContent = `${urlHelp} ${modeInstructions}`;
     compareButton.textContent = isHistory ? "Analyze history" : isPrevious ? "Find & compare" : "Compare runs";
@@ -673,8 +673,10 @@ export function mountApp(root, callbacks = {}) {
     }
   }
 
-  function replaySegment(span, side, maxMs, present, change) {
-    if (!span) return h("span", { className: "replay-unknown", text: present ? "Time unknown" : change === "ambiguous" ? "Not paired" : "Not in this run" });
+  function replaySegment(span, side, maxMs, present, change, beforeStart) {
+    if (!span) return h("span", { className: "replay-unknown", text: beforeStart
+      ? "Finished before this attempt started"
+      : present ? "Time unknown" : change === "ambiguous" ? "Not paired" : "Not in this run" });
     const left = (span.startMs / maxMs) * 100;
     const width = ((span.endMs - span.startMs) / maxMs) * 100;
     const segment = h("span", {
@@ -701,7 +703,7 @@ export function mountApp(root, callbacks = {}) {
     const track = (row, side) => h("div", { className: `replay-row replay-${side}` }, [
       h("span", { className: "replay-label", text: `${side === "baseline" ? "Baseline" : "Candidate"} · ${row.name}` }),
       h("div", { className: "replay-track" }, [
-        replaySegment(row[side], side, timeline.maxMs, row[`${side}Present`], row.change),
+        replaySegment(row[side], side, timeline.maxMs, row[`${side}Present`], row.change, row[`${side}BeforeStart`]),
         h("span", { className: "replay-playhead", attrs: { "aria-hidden": "true" } }),
       ]),
     ]);
@@ -808,7 +810,9 @@ export function mountApp(root, callbacks = {}) {
         h("div", { className: "empty" }, [
           h("h2", { text: "No comparison yet" }),
           h("p", {
-            text: "Paste two run URLs and compare them, try the built-in example, or import two JSON snapshots.",
+            text: state.mode === "history"
+              ? "Paste one public run URL to compare it with recent successes, try the offline example, or import two JSON snapshots."
+              : "Paste two run URLs and compare them, try the built-in example, or import two JSON snapshots.",
           }),
         ]),
       );
@@ -1123,7 +1127,7 @@ export function mountApp(root, callbacks = {}) {
     const shared = parseShareParams(window.location.search);
     if (shared.baselineUrl) baselineUrl.value = shared.baselineUrl;
     if (shared.candidateUrl) candidateUrl.value = shared.candidateUrl;
-    if (shared.mode === 'history' && !shared.hadInvalid) state.mode = 'history';
+    if (shared.mode === 'pair' && shared.baselineUrl && shared.candidateUrl) state.mode = 'pair';
     if (shared.hadInvalid) {
       setFormStatus("Ignored invalid or unsupported share link parameters.");
     }

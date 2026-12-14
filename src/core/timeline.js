@@ -7,20 +7,33 @@ function interval(item, origin) {
   const start = parseTimestamp(item.startedAt);
   const end = parseTimestamp(item.completedAt);
   if (start === null || end === null || end < start) return null;
-  return { startMs: Math.max(0, start - origin), endMs: Math.max(0, end - origin) };
+  return { startMs: start - origin, endMs: end - origin };
 }
 
-function timedJob(item, origin) {
+function finishedBeforeStart(span) {
+  return span !== null && span.startMs < 0 && span.endMs <= 0;
+}
+
+function clipToStart(span) {
+  return { startMs: Math.max(0, span.startMs), endMs: span.endMs };
+}
+
+function jobTiming(item, origin) {
   const span = interval(item, origin);
-  if (!span) return null;
+  const beforeStart = finishedBeforeStart(span);
+  if (!span || beforeStart) return { span: null, beforeStart };
   return {
-    ...span,
-    steps: Array.isArray(item.steps)
-      ? item.steps.map((step) => {
-          const stepSpan = interval(step, origin);
-          return stepSpan ? { name: step.name, ...stepSpan } : null;
-        }).filter(Boolean)
-      : [],
+    beforeStart,
+    span: {
+      ...clipToStart(span),
+      steps: Array.isArray(item.steps)
+        ? item.steps.flatMap((step) => {
+            const stepSpan = interval(step, origin);
+            return stepSpan && !finishedBeforeStart(stepSpan)
+              ? [{ name: step.name, ...clipToStart(stepSpan) }] : [];
+          })
+        : [],
+    },
   };
 }
 
@@ -36,15 +49,21 @@ export function buildTimeline(comparison) {
   }
 
   const allRows = Array.isArray(comparison.jobs) ? comparison.jobs : [];
-  const activityRows = allRows.map((row) => ({
-    key: row.key,
-    name: row.name,
-    change: row.change,
-    baselinePresent: row.baseline != null,
-    candidatePresent: row.candidate != null,
-    baseline: timedJob(row.baseline, baselineStart),
-    candidate: timedJob(row.candidate, candidateStart),
-  }));
+  const activityRows = allRows.map((row) => {
+    const baselineTiming = jobTiming(row.baseline, baselineStart);
+    const candidateTiming = jobTiming(row.candidate, candidateStart);
+    return {
+      key: row.key,
+      name: row.name,
+      change: row.change,
+      baselinePresent: row.baseline != null,
+      candidatePresent: row.candidate != null,
+      baselineBeforeStart: baselineTiming.beforeStart,
+      candidateBeforeStart: candidateTiming.beforeStart,
+      baseline: baselineTiming.span,
+      candidate: candidateTiming.span,
+    };
+  });
   const rows = activityRows.slice(0, MAX_TIMELINE_JOBS);
   const finish = (side, origin) => {
     if (side?.status !== 'completed' || side.conclusion === 'skipped') return null;

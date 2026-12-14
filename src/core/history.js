@@ -18,34 +18,49 @@ export function analyzeHistory(candidate, baselines, { branch = null, excludedRe
     throw new Error('Choose a completed candidate run for history comparison.');
   }
   const baselineIds = new Set();
-  const comparisons = baselines.map((baseline) => {
+  const values = [];
+  const candidateTimesByJob = new Map();
+  const baselineTimesByJob = new Map();
+  let candidateDurationMs = null;
+  const sampleRuns = baselines.map((baseline, index) => {
     if (baseline?.status !== 'completed' || baseline.conclusion !== 'success' || baseline.attempt !== 1 ||
         baseline.repository !== candidate.repository || baseline.runId === candidate.runId) {
       throw new Error('A history baseline changed or is not a first-attempt success in the same repository. Retry later.');
     }
     if (baselineIds.has(baseline.runId)) throw new Error('History includes a duplicate baseline run. Retry later.');
     baselineIds.add(baseline.runId);
-    return compareRuns(baseline, candidate);
+    const { summary, jobs } = compareRuns(baseline, candidate);
+    const durationMs = summary.baselineDurationMs;
+    if (index === 0) candidateDurationMs = summary.candidateDurationMs;
+    if (durationMs !== null) values.push(durationMs);
+
+    for (const row of jobs) {
+      if (index === 0 && row.candidate) {
+        candidateTimesByJob.set(row.name, row.candidateDurationMs);
+      }
+      if (durationMs !== null && row.change === 'matched' && row.baselineDurationMs !== null) {
+        const times = baselineTimesByJob.get(row.name);
+        if (times) times.push(row.baselineDurationMs);
+        else baselineTimesByJob.set(row.name, [row.baselineDurationMs]);
+      }
+    }
+    return { runId: baseline.runId, attempt: baseline.attempt, url: baseline.url, durationMs };
   });
-  const usable = comparisons.filter((item) => item.summary.baselineDurationMs !== null);
-  const values = usable.map((item) => item.summary.baselineDurationMs);
   const baselineMedianMs = median(values);
-  const candidateDurationMs = comparisons[0].summary.candidateDurationMs;
   const deltaMs = baselineMedianMs === null || candidateDurationMs === null
     ? null : candidateDurationMs - baselineMedianMs;
   const deltaPercent = deltaMs === null || baselineMedianMs === 0
     ? null : deltaMs / baselineMedianMs * 100;
-  const counts = new Map();
-  for (const job of candidate.jobs) counts.set(job.name, (counts.get(job.name) ?? 0) + 1);
-  const jobs = [...counts].map(([name, count]) => {
-    if (count !== 1) return { name, ambiguous: true, coverage: 0, candidateDurationMs: null, candidateConclusion: null,
+  const candidateJobsByName = new Map();
+  for (const job of candidate.jobs) {
+    candidateJobsByName.set(job.name, candidateJobsByName.has(job.name) ? null : job);
+  }
+  const jobs = [...candidateJobsByName].map(([name, candidateJob]) => {
+    if (!candidateJob) return { name, ambiguous: true, coverage: 0, candidateDurationMs: null, candidateConclusion: null,
       baselineMedianMs: null, deltaMs: null };
-    const matched = usable.flatMap((comparison) => comparison.jobs.filter((row) =>
-      row.name === name && row.change === 'matched' && row.baselineDurationMs !== null));
-    const jobValues = matched.map((row) => row.baselineDurationMs);
+    const jobValues = baselineTimesByJob.get(name) ?? [];
     const jobMedian = median(jobValues);
-    const candidateJobMs = comparisons[0].jobs.find((row) => row.name === name && row.candidate)?.candidateDurationMs ?? null;
-    const candidateJob = candidate.jobs.find((row) => row.name === name);
+    const candidateJobMs = candidateTimesByJob.get(name) ?? null;
     return { name, ambiguous: false, coverage: jobValues.length, candidateDurationMs: candidateJobMs,
       candidateConclusion: candidateJob.conclusion ?? candidateJob.status ?? null,
       baselineMedianMs: jobMedian,
@@ -60,15 +75,14 @@ export function analyzeHistory(candidate, baselines, { branch = null, excludedRe
   const warnings = [];
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
-  if (usable.length < baselines.length) warnings.push(`${baselines.length - usable.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);
-  if (usable.length < 3) warnings.push('Fewer than three timed baseline runs are available; treat the median as a small sample.');
+  if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);
+  if (values.length < 3) warnings.push('Fewer than three timed baseline runs are available; treat the median as a small sample.');
   if (candidateDurationMs === null) warnings.push('Candidate elapsed time is unknown; no run-level change is calculated.');
   return {
     candidate,
     branch,
-    sampleRuns: baselines.map((run, index) => ({ runId: run.runId, attempt: run.attempt, url: run.url,
-      durationMs: comparisons[index].summary.baselineDurationMs })),
-    sampleCount: usable.length,
+    sampleRuns,
+    sampleCount: values.length,
     discoveredCount: baselines.length,
     baselineMedianMs,
     baselineMinMs: values.length ? Math.min(...values) : null,

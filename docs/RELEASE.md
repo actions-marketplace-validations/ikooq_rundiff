@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.8.0: reliable history and rerun replay
+
+The first screen now opens the one-URL history workflow; explicit pair links still open the two-run form without fetching automatically. History discovery no longer fails automatically after 300 listed successes. It filters by the candidate creation time, divides saturated GitHub API result windows, and returns early only when run numbers prove the nearest eligible baselines. A 24-listing-request ceiling and the anonymous API quota remain practical limits; an unverified result is never presented as nearest.
+
+Replay no longer places jobs that finished before a selected rerun at 0:00. Such jobs are labeled, while jobs spanning the attempt start are clipped to the replay ruler. History job aggregation indexes each comparison once, reducing CPU work for large workflows without changing the calculated result. The verification record and its limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.7.0: history you can inspect and share
 
 Post-deployment Chrome checks on the tagged public Pages site passed for the offline five-run example, a live five-run history, a live two-run comparison, share-link prefill without automatic comparison, Markdown copy, HTML download, keyboard step expansion, and 390 px document width. A follow-up verified public JSON import, the manual-copy fallback when clipboard writing is denied, forced-colors layout, and rejection of an invalid snapshot without retaining an old result. The repository social preview is uploaded and visible in public metadata. Details and links are in [VALIDATION.md](VALIDATION.md).

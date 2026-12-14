@@ -29,7 +29,7 @@ Timing differences are observations, not proof of a root cause. RunDiff does not
 
 Open **Open replay example** to see the shared timeline without any API calls. Move the **Replay time** slider or choose **Jump to baseline finish**. At **4:08**, the baseline is finished while the candidate is still in **Run tests**. The candidate finishes at **8:00**. This view makes parallel work and the order of steps visible; it does not infer dependencies or diagnose a cause.
 
-The timeline aligns each run to its own start and displays the first 12 jobs. The full job and step comparison remains below it. Missing or invalid timestamps are marked as unknown. Reruns can contain only selected jobs, so a timeline of one attempt may describe only a partial rerun.
+The timeline aligns each run to its own start and displays the first 12 jobs. The full job and step comparison remains below it. Missing or invalid timestamps are marked as unknown. Jobs already finished before a selected rerun began are labeled instead of drawn at 0:00. Reruns can contain only selected jobs, so a timeline of one attempt may describe only a partial rerun.
 
 ![RunDiff replay at the baseline finish, showing the candidate still running tests](docs/images/replay.png)
 
@@ -47,7 +47,7 @@ cd rundiff
 npm start
 ```
 
-Open **http://127.0.0.1:4173**. Use the built-in example to explore a synthetic comparison without contacting GitHub. For live data paste two public run URLs:
+Open **http://127.0.0.1:4173**. The first screen accepts one public run URL for history analysis. Use **Try history example** to explore it without contacting GitHub. To compare a specific pair, choose **Compare two runs** and paste both URLs:
 
 ```text
 https://github.com/OWNER/REPO/actions/runs/BASELINE_ID
@@ -58,7 +58,7 @@ An explicit attempt URL ending in `/attempts/2` is supported. Without it, RunDif
 
 ## Compare with the previous successful run
 
-Choose **Previous successful run**, paste the candidate URL, then choose **Find & compare**. RunDiff searches up to 300 successful runs of the same workflow, source repository, and branch, selects the one with the highest run number below the candidate, and compares both selected attempts. A fork's branch with the same name is not treated as the candidate's branch. The chosen pair appears in the two-URL form, where you can copy a share link. If the source repository or branch cannot be identified, or no earlier success is found within the search limit, RunDiff explains the problem and you can compare two URLs manually.
+Choose **Previous successful run**, paste the candidate URL, then choose **Find & compare**. RunDiff searches successful runs of the same workflow, source repository, and branch, selects the one with the highest run number below the candidate, and compares both selected attempts. A fork's branch with the same name is not treated as the candidate's branch. The chosen pair appears in the two-URL form, where you can copy a share link. If the source repository or branch cannot be identified, or the bounded search cannot verify a result, RunDiff explains the problem and you can compare two URLs manually.
 
 For a real example, use `https://github.com/ikooq/rundiff/actions/runs/48073941369`. The previous successful run on `main` for that workflow is `48073243238`. GitHub API quotas can prevent a fresh anonymous comparison until they reset.
 
@@ -72,7 +72,7 @@ Choose **Compare with history**, paste one public completed run URL, and select 
 
 Try [the prefilled RunDiff history example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fikooq%2Frundiff%2Factions%2Fruns%2F48256689554) or the offline **Try five-run history**. The link selects history and fills one URL; it requests no GitHub data until you choose **Analyze history**. The public example had a five-run median of 18 s and a 14 s candidate when checked on 2026-12-09. The [case notes](docs/CASES.md) include the exact baseline runs. A median is context for investigating an observed change; it does not establish a cause or statistical significance.
 
-History search scans at most 300 successful listings and stops with a clear error if more exist. It usually requires 13–15 API requests with one-page job lists; large workflows can require more. On the public example, `npm run measure:history -- https://github.com/ikooq/rundiff/actions/runs/48256689554` measured 13 requests and 4.8 seconds on 2026-12-09; network conditions vary. The browser's anonymous GitHub quota is shared with other users on the same IP. Use the offline example if live requests are unavailable.
+History search filters runs by the candidate's creation time and splits saturated date ranges. It checks run numbers rather than trusting API response order and limits the search to 24 listing requests; unusually large or sparse histories can still exceed that bound. It usually requires 13–15 API requests with one-page job lists; large workflows can require more. On the public example, `npm run measure:history -- https://github.com/ikooq/rundiff/actions/runs/48256689554` measured 13 requests on 2026-12-14; network conditions vary. The browser's anonymous GitHub quota is shared with other users on the same IP. Use the offline example if live requests are unavailable.
 
 ## Share a comparison
 
@@ -111,14 +111,14 @@ If clipboard access is unavailable, RunDiff displays a text field for manual cop
 - Unknown timing stays unknown. A genuine zero duration remains zero; percentages are unavailable when the baseline is zero.
 - Run elapsed time is measured from `run_started_at` to the latest known non-skipped job completion. It never sums parallel job times or uses mutable `updated_at` as completion time.
 - Added/removed means presence in the selected attempts. A partial rerun can omit jobs whose earlier outputs were reused; it does not establish a workflow definition change. Reruns show a warning.
-- Previous-success search uses the candidate's workflow ID and branch. It chooses the greatest run number below the candidate among up to 300 successful listings; if more results exist, it reports the search limit instead of guessing.
+- Previous-success search uses the candidate's workflow ID, source repository, and branch. It chooses the greatest earlier successful run number it can verify within 24 listing requests; if the bound is reached, it reports the limit instead of guessing.
 - History mode applies the same workflow and branch search, selects up to five earlier successes by run number, and excludes rerun attempts from its baseline. Only completed successful runs with known elapsed timing contribute to the median. Job coverage shows how many timed baselines had an unambiguous matching job.
 
 ## Privacy and limits
 
 - Live fetching supports public repositories on **github.com**. Private repositories and GitHub Enterprise hosts are outside the current release.
 - Live requests go from your browser directly to `api.github.com`, without credentials. No backend, analytics, or token storage is used.
-- Anonymous GitHub REST access is usually limited to **60 requests per hour per IP**. Each two-URL comparison needs metadata plus every page of jobs for each run (100 jobs per page). Previous-success and history searches also request candidate metadata and up to three pages of workflow runs. History then loads the candidate and up to five baselines, so it uses more of that quota. Errors explain quota and network failures.
+- Anonymous GitHub REST access is usually limited to **60 requests per hour per IP**. Each two-URL comparison needs metadata plus every page of jobs for each run (100 jobs per page). Previous-success and history searches also request candidate metadata and workflow-run listings, up to 24 listing requests for busy or sparse histories. History then loads the candidate and up to five baselines, so it uses more of that quota. Errors explain quota and network failures.
 - Imported files are processed locally. The demo works after the app has loaded, even when the network is disabled. First loading the hosted application still requires access to the host; there is no service-worker installation.
 - Live fetching has a 10,000-job cap per attempt. Snapshots have a 20,000 combined job/step cap per file. Run names, steps and imported text are displayed as text, never executed.
 - Browser-native modules and modern AbortSignal APIs require a current browser.
@@ -154,7 +154,7 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 
 ## Positioning
 
-Existing tools include [ghadiff](https://github.com/Aswincloud/ghadiff) and [github-actions-ui](https://github.com/GauJosh/github-actions-ui). RunDiff focuses on a browser workflow: two public run links in, a visual comparison out, without installing a CLI or modifying workflows. This distinction still needs user validation.
+Existing tools include [ghadiff](https://github.com/Aswincloud/ghadiff) and [github-actions-ui](https://github.com/GauJosh/github-actions-ui). RunDiff focuses on a browser workflow: one public run link for recent-history context or two links for a direct comparison, without installing a CLI or modifying workflows. This distinction still needs user validation.
 
 ## License
 

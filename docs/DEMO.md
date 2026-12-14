@@ -8,4 +8,4 @@ This is a two-minute walkthrough using only the synthetic data bundled with the 
 4. Open the test job below the timeline. **Install dependencies** grew from 42 seconds to 2:26 (+1:44), and **Run tests** grew from 2:10 to 4:21 (+2:11). The total elapsed change is **+3:52**. These are observations, not an explanation of why they happened.
 5. Copy the Markdown summary from either view as a PR/issue handoff, or export the standalone HTML report. In history mode you can also copy a link that preselects the mode and fills the public candidate URL; the recipient starts analysis explicitly. RunDiff does not post anything automatically.
 
-For a live extension, compare two public GitHub Actions run URLs. That path uses anonymous GitHub REST requests and can be limited by the shared IP's quota. The synthetic walkthrough is the dependable presentation path.
+For a live extension, paste one public GitHub Actions run URL into the default history form, or choose **Compare two runs** for a specific pair. Both paths use anonymous GitHub REST requests and can be limited by the shared IP's quota. The synthetic walkthrough is the dependable presentation path.

@@ -23,9 +23,42 @@ test('invalid or unknown intervals stay absent; zero intervals never show active
   candidate.jobs[0].steps[0].completedAt = candidate.jobs[0].steps[0].startedAt;
   const timeline = buildTimeline(compareRuns(baseline, candidate));
   assert.equal(timeline.rows[0].baseline, null);
+  assert.equal(timeline.rows[0].baselineBeforeStart, false);
   assert.equal(timeline.rows[0].candidate.steps[0].endMs, 0);
   assert.equal(activityAt(timeline, 0).candidate[0].step, null);
   candidate.startedAt = null;
+  assert.equal(buildTimeline(compareRuns(baseline, candidate)).available, false);
+});
+
+test('replay excludes earlier rerun work and clips valid spans that cross the attempt start', () => {
+  const { baseline, candidate } = createDemo();
+  candidate.attempt = 2;
+  candidate.startedAt = '2026-01-15T12:00:52.000Z';
+
+  const timeline = buildTimeline(compareRuns(baseline, candidate));
+  for (const name of ['lint', 'typecheck']) {
+    const row = timeline.rows.find((item) => item.name === name);
+    assert.equal(row.candidatePresent, true);
+    assert.equal(row.candidateBeforeStart, true);
+    assert.equal(row.candidate, null);
+  }
+
+  const testJob = timeline.rows.find((row) => row.name === 'test (ubuntu, Node 22)').candidate;
+  assert.equal(testJob.startMs, 0);
+  assert.equal(testJob.endMs, 428000);
+  assert.deepEqual(testJob.steps[0], { name: 'Install dependencies', startMs: 0, endMs: 102000 });
+  assert.deepEqual(activityAt(timeline, 0).candidate,
+    [{ name: 'test (ubuntu, Node 22)', step: 'Install dependencies' }]);
+});
+
+test('earlier work alone does not produce an artificial zero-time frame', () => {
+  const { baseline, candidate } = createDemo();
+  candidate.attempt = 2;
+  candidate.startedAt = '2026-01-15T12:09:00.000Z';
+  candidate.completedAt = null;
+  baseline.completedAt = null;
+  baseline.jobs = [];
+
   assert.equal(buildTimeline(compareRuns(baseline, candidate)).available, false);
 });
 
