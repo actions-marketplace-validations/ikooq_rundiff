@@ -43,12 +43,20 @@ export function formatPercent(value) {
   return `${sign}${text}%`;
 }
 
-export function describeDelta(deltaMs, deltaPercent) {
+/** `stopped` marks a difference whose shorter side did not succeed. */
+export function describeDelta(deltaMs, deltaPercent, stopped = false) {
   if (typeof deltaMs !== "number" || !Number.isFinite(deltaMs)) {
     return { text: "Time change unknown", tone: "unknown", mark: "?" };
   }
   if (deltaMs === 0) return { text: "Same duration", tone: "same", mark: "=" };
   const slower = deltaMs > 0;
+  if (stopped) {
+    return {
+      text: `${formatSignedDuration(deltaMs)}, ${slower ? "baseline" : "candidate"} did not succeed`,
+      tone: "neutral",
+      mark: "•",
+    };
+  }
   const percent = formatPercent(deltaPercent);
   const percentText = percent === "Unknown" ? "" : `, ${percent}`;
   return {
@@ -58,7 +66,7 @@ export function describeDelta(deltaMs, deltaPercent) {
   };
 }
 
-export function summarizeChange(summary) {
+export function summarizeChange(summary, stopped = false) {
   const baseline = formatDuration(summary?.baselineDurationMs);
   const candidate = formatDuration(summary?.candidateDurationMs);
   const deltaMs = summary?.deltaMs;
@@ -87,6 +95,21 @@ export function summarizeChange(summary) {
     };
   }
   const slower = deltaMs > 0;
+  if (stopped) {
+    const amount = formatDuration(Math.abs(deltaMs));
+    return {
+      baseline,
+      candidate,
+      change: formatSignedDuration(deltaMs),
+      qualifier: slower ? "Not a slowdown" : "Not a speedup",
+      percent: null,
+      sentence: slower
+        ? `The candidate run took ${amount} longer than a baseline that did not succeed.`
+        : `The candidate run did not succeed. It ended ${amount} sooner than the baseline.`,
+      tone: "neutral",
+      mark: "•",
+    };
+  }
   const percent = formatPercent(summary?.deltaPercent);
   const percentText = percent === "Unknown" ? "" : ` (${percent})`;
   return {

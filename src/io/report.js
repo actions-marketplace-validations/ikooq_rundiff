@@ -1,7 +1,16 @@
+import { describeFailures } from '../core/outcome.js';
+import { isSyntheticDemoUrl } from '../samples/demo.js';
+
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 const duration = value => value === null ? 'Unknown' : `${(value / 1000).toFixed(2)} s`;
 const delta = value => value === null ? '—' : `${value > 0 ? '+' : ''}${(value / 1000).toFixed(2)} s`;
+function failureSection(run) {
+  const { items } = describeFailures(run);
+  if (!items.length) return '';
+  return `<h2>${items[0].conclusion === 'cancelled' ? 'What was cancelled' : 'What failed first'}</h2><ol>${items.slice(0, 20).map(item =>
+    `<li><strong>${escapeHtml(item.name)}</strong> / ${escapeHtml(item.step ?? 'no failed step reported')} — ${escapeHtml(item.conclusion)}${item.elapsedMs === null ? '' : ` after ${duration(item.elapsedMs)}`}${!item.url || isSyntheticDemoUrl(item.url) ? '' : `<br><small>${escapeHtml(item.url)}</small>`}</li>`).join('')}</ol>${items.length > 20 ? `<p>${items.length - 20} more not shown.</p>` : ''}`;
+}
 function cells(row, isStep = false) {
   return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${duration(row.baselineDurationMs)}</td><td>${duration(row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
 }
@@ -15,6 +24,7 @@ export function renderReport(result) {
 <title>RunDiff comparison report</title><style>body{font:16px/1.6 system-ui,sans-serif;margin:auto;padding:32px;max-width:1100px;color:#17212f;background:#f7f9fc}h1{letter-spacing:-.04em}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid #cad3df;overflow-wrap:anywhere}th{font-weight:600}p,li{overflow-wrap:anywhere}.table{overflow-x:auto}small{color:#465467}@media print{body{padding:0;background:white}}</style></head>
 <body><h1>RunDiff comparison</h1><p><strong>Baseline:</strong> ${baseline}<br><strong>Candidate:</strong> ${candidate}</p>
 <p>Run elapsed time: ${duration(result.summary.baselineDurationMs)} → ${duration(result.summary.candidateDurationMs)} (${delta(result.summary.deltaMs)}).</p>
+${failureSection(result.candidate)}
 <p>Observed timing differences do not establish a root cause. GitHub run elapsed time ends at the latest known job completion; parallel job times are never summed.</p>
 ${result.warnings.length ? `<h2>Warnings</h2><ul>${result.warnings.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
 <div class="table"><table><thead><tr><th>Job / step</th><th>Change</th><th>Outcome (before → after)</th><th>Baseline</th><th>Candidate</th><th>Delta</th></tr></thead><tbody>
@@ -37,6 +47,7 @@ export function renderHistoryReport(history) {
 <h1>RunDiff history</h1><p><strong>Candidate:</strong> ${escapeHtml(candidate.repository)} · ${escapeHtml(candidate.workflowName)} · #${escapeHtml(candidate.runId)} / attempt ${escapeHtml(candidate.attempt)} · ${escapeHtml(candidate.conclusion ?? candidate.status ?? 'Unknown')}</p>
 <p><strong>Baseline branch:</strong> ${escapeHtml(history.branch ?? 'Unknown')}. ${escapeHtml(history.sampleCount)} of ${escapeHtml(history.discoveredCount)} earlier successes have known elapsed time.</p>
 <p>Earlier median ${duration(history.baselineMedianMs)} (range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}); candidate ${duration(history.candidateDurationMs)}; observed change ${delta(history.deltaMs)}.</p>
+${failureSection(candidate)}
 <p>Each run is one observation. Timing differences do not establish a cause. Parallel job durations are not summed.</p>
 <h2>Earlier runs</h2><table><thead><tr><th>Run</th><th>Attempt</th><th>Elapsed time</th></tr></thead><tbody>${rows}</tbody></table>
 <h2>Candidate jobs</h2><table><thead><tr><th>Job</th><th>Outcome</th><th>Earlier median</th><th>Candidate</th><th>Change</th><th>Coverage</th></tr></thead><tbody>${jobs}</tbody></table>

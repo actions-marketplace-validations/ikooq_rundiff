@@ -19,6 +19,7 @@ For an immediate offline demonstration, choose **Try five-run history**. The syn
 - Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
 - Copy a link that fills two run URLs or opens one-URL history mode; the visitor starts the comparison explicitly.
 - See job and step durations, status changes, and added or removed items.
+- See which job and step failed first in an unsuccessful run, with a link to its log on GitHub.
 - Replay both runs against one shared elapsed-time ruler to see which jobs and steps were active at a selected moment.
 - Try a built-in synthetic example without authentication or API calls.
 - Import normalized JSON snapshots and export a standalone HTML report.
@@ -77,6 +78,14 @@ If the candidate's own branch has no usable earlier success, both one-URL modes 
 For example, [this pallets/flask pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268) is compared with `main`.
 
 ![RunDiff comparing a flask pull request run with five earlier successes on main, with a notice that the branches differ](docs/images/pull-request.png)
+
+### Failed and cancelled runs
+
+A run that fails early is short, not fast. When the shorter side of a comparison did not succeed, RunDiff labels the difference **Not a speedup** (or **Not a slowdown** for an unsuccessful baseline) instead of calling it faster or slower. The same rule applies to each job and step. A failed run that took longer keeps its measured difference.
+
+**What failed first** lists up to five unsuccessful jobs of the candidate by finish time, with the first failed step and a link to the job log. Markdown and HTML exports include the list. An earlier failure can lead to later ones, but the order does not prove it. RunDiff does not read logs; opening one on GitHub may require signing in.
+
+For example, [this tokio run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Ftokio-rs%2Ftokio%2Factions%2Fruns%2F49199619419) ended in 1 m 26 s against an earlier 24 m 19 s. Three of its jobs failed, the formatting check first.
 
 ### Open an earlier run in the replay
 

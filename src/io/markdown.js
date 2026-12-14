@@ -1,9 +1,11 @@
 import { parseRunUrl } from '../github/client.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { describeFailures } from '../core/outcome.js';
 
 const MAX_JOBS = 10;
 const MAX_WARNINGS = 5;
-const MAX_OUTPUT = 12000;
+const MAX_FAILURES = 5;
+const MAX_OUTPUT = 16000;
 
 export function safeText(value, limit = 160) {
   const plain = String(value ?? 'Unknown')
@@ -59,6 +61,18 @@ function outcome(item) {
   return safeText(item.conclusion ?? item.status ?? 'Unknown', 60);
 }
 
+function failureLines(run) {
+  const { items } = describeFailures(run);
+  if (!items.length) return [];
+  return ['', `### ${items[0].conclusion === 'cancelled' ? 'What was cancelled' : 'What failed first'}`, '',
+    ...items.slice(0, MAX_FAILURES).map(item => {
+      const label = `${safeText(item.name, 80)} / ${safeText(item.step ?? 'no failed step reported', 80)}`;
+      const when = item.elapsedMs === null ? '' : ` after ${duration(item.elapsedMs)}`;
+      return `- ${label} — ${safeText(item.conclusion, 40)}${when}${!item.url || isSyntheticDemoUrl(item.url) ? '' : ` ([log](${item.url}))`}`;
+    }),
+    ...(items.length > MAX_FAILURES ? [`- ${items.length - MAX_FAILURES} more not shown.`] : [])];
+}
+
 function priority(row) {
   if (row.statusChanged) return 0;
   if (row.change !== 'matched') return 1;
@@ -88,6 +102,7 @@ export function renderMarkdownSummary(comparison) {
     `- **Candidate:** ${runReference(comparison.candidate)} — ${outcome(comparison.candidate)}`,
     `- **Workflow:** ${safeText(comparison.candidate.workflowName, 120)} (${safeText(comparison.candidate.repository, 120)})`,
     `- **Elapsed wall time:** ${duration(summary.baselineDurationMs)} → ${duration(summary.candidateDurationMs)}; change ${signedDuration(summary.deltaMs)} (${percentage(summary.deltaPercent)}).`,
+    ...failureLines(comparison.candidate),
     '',
     'Job durations can overlap. Elapsed time is not the sum of parallel jobs. Timing changes do not establish a cause.',
     '',
@@ -122,6 +137,7 @@ export function renderHistoryMarkdownSummary(history) {
     `- **Baseline branch:** ${safeText(history.branch, 120)}`,
     `- **Earlier first-attempt successes:** ${history.sampleCount} timed of ${history.discoveredCount} found; median ${duration(history.baselineMedianMs)}; range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}.`,
     `- **Candidate elapsed time:** ${duration(history.candidateDurationMs)}; observed change versus median ${signedDuration(history.deltaMs)} (${percentage(history.deltaPercent)}).`,
+    ...failureLines(history.candidate),
     '',
     'Each run is one observation. Parallel jobs can overlap. Timing differences do not establish a cause.',
     '', '### Earlier runs', '',

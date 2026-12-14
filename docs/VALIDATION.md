@@ -1,5 +1,13 @@
 # RunDiff validation record
 
+## Failed and cancelled candidates — 2026-12-14
+
+- Problem: in a survey of recent public runs, failed candidates were reported as large speedups. [tokio CI](https://github.com/tokio-rs/tokio/actions/runs/49199619419) failed in 1 m 26 s and was shown 22 m 53 s faster than its baseline; the failed job was not named near the result.
+- Eleven public unsuccessful runs were loaded with the app's code and an authenticated read-only transport. Ten loaded and one (denoland/deno) returned HTTP 502. Seven shorter runs were labeled as not comparable. Two kept their measured result: withastro/astro was longer, as was sveltejs/svelte. cli/cli had no jobs and no elapsed difference. The first failed job and step matched the GitHub jobs API in the eight runs checked separately.
+- Built site in the browser at 390 px, anonymous: the tokio run used 4 requests, listed three failures in finish order with log links, and never called the run faster. Jobs that did succeed keep their own timing labels. There was no horizontal overflow or console error, and the offline examples were unchanged.
+- Tests cover both directions, cancelled runs, runs without jobs, unknown times, exports, hostile names, and an imported repository name that tries to inject a link. The Markdown size limit rose from 12,000 to 16,000 characters to hold the failure list.
+- Local verification: `npm run check` checked 44 JavaScript files, `npm test` passed 105 tests, and `npm run build` produced the static site.
+
 ## Versioned assets and current images — 2026-12-14
 
 - Cause: during the v0.10.0 public check, the browser kept the v0.9.0 `previous.js` beside newer files. The build now adds `?v=<content hash>` to the entry module, every static import, and the stylesheet.
