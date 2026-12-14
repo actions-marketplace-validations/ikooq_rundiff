@@ -21,7 +21,12 @@ function rateLimitGuidance(headers) {
   return guidance.join(' ');
 }
 
-export async function getGithubJson(path, { fetchImpl = globalThis.fetch, signal } = {}) {
+/** A failure that another request may not repeat. */
+function transientError(message) {
+  return Object.assign(new Error(message), { transient: true });
+}
+
+async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) {
   let response;
   try {
     response = await fetchImpl(`https://api.github.com${path}`, {
@@ -31,7 +36,9 @@ export async function getGithubJson(path, { fetchImpl = globalThis.fetch, signal
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error('Could not reach GitHub. Check your connection, then retry or use the built-in demo.');
+    // Browsers also land here for a gateway timeout: GitHub sends it without
+    // CORS headers, so its status cannot be read.
+    throw transientError('Could not reach GitHub, or it did not answer in time. Check your connection, then retry or use the built-in demo.');
   }
   if (!response.ok) {
     if (response.status === 404) {
@@ -45,9 +52,47 @@ export async function getGithubJson(path, { fetchImpl = globalThis.fetch, signal
         ? `GitHub API rate limit reached. ${rateLimitGuidance(response.headers)} Try again later or use the built-in demo or local JSON snapshots. Anonymous access is usually limited to 60 requests per hour per IP.`.replace(/\s+/g, ' ')
         : 'GitHub denied access. Check that the repository and its Actions runs are public.');
     }
-    throw new Error(`GitHub returned HTTP ${response.status}. Try again later.`);
+    const message = `GitHub returned HTTP ${response.status}. Try again later.`;
+    throw [502, 503, 504].includes(response.status) ? transientError(message) : new Error(message);
   }
-  try { return await response.json(); } catch { throw new Error('GitHub returned an invalid JSON response.'); }
+  try { return await response.json(); } catch (error) {
+    if (signal?.aborted) throw error;
+    throw transientError('GitHub returned an incomplete or invalid JSON response. Try again later.');
+  }
+}
+
+/** Read one GitHub resource, repeating the request once after a transient failure. */
+export async function getGithubJson(path, options = {}) {
+  try { return await requestJson(path, options); } catch (error) {
+    if (!error.transient || options.signal?.aborted) throw error;
+    return requestJson(path, options);
+  }
+}
+
+// GitHub gives up on a response after about ten seconds, and 100 jobs with many
+// steps can take that long. Smaller pages of the same list answer sooner.
+const JOB_PAGE_SIZES = [100, 50, 25];
+const MAX_JOBS = 10000;
+
+/** Share one between the runs of an analysis, so a slow list is learned once. */
+export function createJobPaging() {
+  return { sizeIndex: 0 };
+}
+
+/** Read the jobs after the first `loaded`, with smaller pages when GitHub fails. */
+async function fetchJobPage(path, loaded, paging, options) {
+  for (;;) {
+    const size = JOB_PAGE_SIZES[paging.sizeIndex];
+    try {
+      return { size, result: await requestJson(`${path}?per_page=${size}&page=${loaded / size + 1}`, options) };
+    } catch (error) {
+      if (!error.transient || options.signal?.aborted) throw error;
+      // Another run of this analysis may have lowered the size meanwhile.
+      if (JOB_PAGE_SIZES[paging.sizeIndex] < size) continue;
+      if (paging.sizeIndex === JOB_PAGE_SIZES.length - 1) throw error;
+      paging.sizeIndex++;
+    }
+  }
 }
 
 const RUN_PATH = /^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?(?:\/job\/(\d+)|\/workflow|\/usage)?\/?$/;
@@ -101,9 +146,8 @@ export async function fetchRunMetadata(value, { fetchImpl = globalThis.fetch, si
   return job.run_attempt === run.run_attempt ? run : get(`${base}/attempts/${job.run_attempt}`);
 }
 
-export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, runMetadata = null } = {}) {
+export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, runMetadata = null, paging = createJobPaging() } = {}) {
   const { repository, runId, attempt } = parseRunUrl(value);
-  const get = path => getGithubJson(path, { fetchImpl, signal });
   const base = `/repos/${repository}/actions/runs/${runId}`;
   const run = runMetadata ?? await fetchRunMetadata(value, { fetchImpl, signal });
   if (!run || typeof run !== 'object' || Array.isArray(run)) {
@@ -116,13 +160,14 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
   const jobs = [];
   let expectedTotal = null;
   const seenIds = new Set();
-  for (let page = 1; page <= 100; page++) {
-    const result = await get(`${base}/attempts/${selectedAttempt}/jobs?per_page=100&page=${page}`);
-    if (!result || typeof result !== 'object' || Array.isArray(result) || !Array.isArray(result.jobs) || !Number.isSafeInteger(result.total_count) || result.total_count < 0 || result.jobs.length > 100) {
+  for (;;) {
+    const { size, result } = await fetchJobPage(`${base}/attempts/${selectedAttempt}/jobs`, jobs.length, paging, { fetchImpl, signal });
+    if (!result || typeof result !== 'object' || Array.isArray(result) || !Array.isArray(result.jobs) || !Number.isSafeInteger(result.total_count) || result.total_count < 0 || result.jobs.length > size) {
       throw new Error('GitHub returned an invalid jobs page.');
     }
     if (expectedTotal !== null && result.total_count !== expectedTotal) throw new Error('Run jobs changed while loading. Retry after the run has completed.');
     expectedTotal = result.total_count;
+    if (expectedTotal > MAX_JOBS) throw new Error('This run exceeds the 10,000-job safety limit. Use a smaller run or import a snapshot.');
     for (const job of result.jobs) {
       if (seenIds.has(job.id)) throw new Error('GitHub returned duplicate jobs across pages. Retry this comparison.');
       seenIds.add(job.id);
@@ -130,7 +175,7 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
     }
     if (jobs.length > expectedTotal) throw new Error('GitHub returned inconsistent job counts.');
     if (jobs.length === expectedTotal) return normalizeRun(run, jobs, repository);
-    if (result.jobs.length === 0) throw new Error('GitHub returned an incomplete jobs listing. Retry this comparison.');
+    // Only the last page may be short; the next offset depends on it.
+    if (result.jobs.length < size) throw new Error('GitHub returned an incomplete jobs listing. Retry this comparison.');
   }
-  throw new Error('This run exceeds the 10,000-job safety limit. Use a smaller run or import a snapshot.');
 }

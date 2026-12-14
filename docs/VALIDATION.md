@@ -1,5 +1,21 @@
 # RunDiff validation record
 
+## Large runs — 2026-12-15
+
+- Problem: one HTTP 502 for a job list ended the whole analysis. Of 48 job lists from 8 public workflows, 2 (both from deno, with about 110 jobs) returned 502 after about 10 seconds at 100 jobs per page. None failed at 50 or 25 per page. GitHub sends that 502 without CORS headers, so a browser reports only a failed fetch.
+- Ten runs of deno, react, and next.js (36 to 234 jobs) were analyzed twice by each version, with an authenticated read-only transport:
+
+| Version | First round | Second round |
+| --- | --- | --- |
+| v0.14.0 | 4 of 10 completed | 9 of 10 completed |
+| This change | 10 of 10 completed | 10 of 10 completed |
+
+- The failures are intermittent. Most first-round failures of v0.14.0 were connection errors without an HTTP status, and some may come from the local network, so the table is not a failure rate. Each round of this change received at least two error responses and recovered.
+- Built site in the browser at 390 px, anonymous: for [this deno run](https://github.com/denoland/deno/actions/runs/23815860345) GitHub dropped the first job list after 10.8 seconds. RunDiff continued with 50 jobs per page and showed the result after 76 seconds and 24 requests. The browser console records the dropped response as a CORS error.
+- With every job list failing, the page made three attempts and reported the error. Tests cover each page size, a failure on a later page, parallel runs, quota errors, and cancellation.
+- Limit: such an analysis can use a large part of the anonymous hourly quota.
+- Local verification: `npm run check` checked 49 JavaScript files, `npm test` passed 135 tests, and `npm run build` produced the static site.
+
 ## Job links — 2026-12-15
 
 - Problem: GitHub's checks API returns `/actions/runs/ID/job/ID` as the page of a check, and RunDiff rejected every such link, with or without `?pr=` and `#step:`.

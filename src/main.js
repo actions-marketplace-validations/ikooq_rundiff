@@ -1,7 +1,7 @@
 import { compareRuns } from './core/compare.js';
 import { analyzeHistory } from './core/history.js';
 import { mountApp } from './ui/app.js';
-import { fetchRun } from './github/client.js';
+import { createJobPaging, fetchRun } from './github/client.js';
 import { loadHistory, loadPrevious } from './github/load.js';
 import { importSnapshot } from './github/snapshot.js';
 import { createDemo, createHistoryDemo, isSyntheticDemoUrl } from './samples/demo.js';
@@ -77,9 +77,10 @@ async function compareHistory(load) {
 }
 
 const ui = mountApp(document.querySelector('#app'), {
-  onCompare: ({ baselineUrl, candidateUrl }) => compare(signal => Promise.all([
-    fetchRun(baselineUrl, { signal }), fetchRun(candidateUrl, { signal })
-  ])),
+  onCompare: ({ baselineUrl, candidateUrl }) => compare(signal => {
+    const paging = createJobPaging();
+    return Promise.all([fetchRun(baselineUrl, { signal, paging }), fetchRun(candidateUrl, { signal, paging })]);
+  }),
   onComparePrevious: ({ candidateUrl }) => compare(async signal => {
     const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal });
     return [baseline, candidate, resolvedUrls, branchNote];
