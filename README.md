@@ -76,6 +76,8 @@ If the candidate's own branch has no usable earlier success, both one-URL modes 
 
 For example, [this pallets/flask pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268) is compared with `main`.
 
+![RunDiff comparing a flask pull request run with five earlier successes on main, with a notice that the branches differ](docs/images/pull-request.png)
+
 ### Open an earlier run in the replay
 
 Choose **Replay** beside an earlier run to see its jobs and steps next to the candidate on one clock. **Back to history** returns to the same result. Both steps use the snapshots already in memory and make no API request. While the pair is open, its share link, Markdown summary, and report describe that pair.
@@ -146,7 +148,7 @@ npm run build
 node scripts/serve.js --dist
 ```
 
-`npm test` uses Node's built-in runner and mocked network responses; it needs no live GitHub access. `dist/` is a static site with relative asset paths, suitable for a GitHub Pages project site. Stop the development server before serving the build on the same port.
+`npm test` uses Node's built-in runner and mocked network responses; it needs no live GitHub access. `dist/` is a static site with relative asset paths, suitable for a GitHub Pages project site. The build adds one content-based version to every module and stylesheet link, so a new page does not load modules cached from an earlier release. Stop the development server before serving the build on the same port.
 
 An optional real-data smoke check downloads snapshots and a report into ignored `work/live/`:
 

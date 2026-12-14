@@ -1,5 +1,12 @@
 # RunDiff validation record
 
+## Versioned assets and current images — 2026-12-14
+
+- Cause: during the v0.10.0 public check, the browser kept the v0.9.0 `previous.js` beside newer files. The build now adds `?v=<content hash>` to the entry module, every static import, and the stylesheet.
+- Tests build a copy of the site and follow its module graph from the page. Every module is reached under exactly one URL with the same version, the version is stable for identical files, and changing one module changes it everywhere.
+- [home.png](images/home.png), [previous.png](images/previous.png), and [pull-request.png](images/pull-request.png) were captured from the built site and inspected. The last two show live anonymous results.
+- Local verification: `npm run check` checked 42 JavaScript files, `npm test` passed 98 tests, and `npm run build` produced the static site.
+
 ## Default-branch baseline for new branches — 2026-12-14
 
 - Seven public pull request runs were checked with the app's loading code and an authenticated read-only transport. Two vitejs/vite runs had earlier successes on their own branch and did not use the fallback. The other five did:

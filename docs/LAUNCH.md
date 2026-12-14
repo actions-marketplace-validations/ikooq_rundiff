@@ -1,5 +1,25 @@
 # Launch drafts
 
+## v0.10 request for feedback — not posted
+
+For personal messages to developers who have recently investigated slow CI. Ask for a description of what happened, not for stars.
+
+**English:**
+
+> Hi! You mentioned a slow GitHub Actions run. I made a small browser tool that compares one public run with earlier successful runs of the same workflow, and then shows the jobs and steps side by side. For a new pull request it compares with the default branch. [Here is a real example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268): choose **Analyze history**. Could you try it on one of your public runs and tell me where you got stuck, or what you still had to look up on GitHub?
+
+**Russian:**
+
+> Привет! Ты упоминал медленный запуск GitHub Actions. Я сделал небольшой инструмент в браузере: он сравнивает один публичный запуск с прошлыми успешными запусками того же workflow и показывает jobs и шаги рядом. Новый PR сравнивается с основной веткой. [Вот настоящий пример](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268), нужно нажать **Analyze history**. Попробуй на своём публичном запуске и напиши, где застрял или что всё равно пришлось искать на GitHub.
+
+**What to ask afterwards:**
+
+1. What were you trying to find out about that run?
+2. Did the result change what you looked at next?
+3. What was missing or unclear?
+
+Private repositories are not supported, so check that the person has a public run first. Record answers only with their consent.
+
 ## v0.7 technical note draft — not posted
 
 **Title:** Five CI runs are more useful when you can see all five
