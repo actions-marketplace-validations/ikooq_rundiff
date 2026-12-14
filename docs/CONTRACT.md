@@ -131,6 +131,10 @@ When the shorter run of a comparison has an unsuccessful conclusion, `compareRun
 
 When the candidate was read but has no usable baseline, `loadHistory` returns it with empty `baselines` and a `noBaselineReason` string; otherwise the reason is `null`. `analyzeHistory` accepts an empty sample only with that reason and returns it. Baseline values and deltas are then `null`, and jobs are ordered by outcome and duration. The UI and exports present such a result as a single run, without comparison figures. Network, quota, and malformed-response errors, and unfinished candidates, still reject. `loadPrevious` still rejects without a baseline.
 
+## v0.13 different jobs
+
+`compareRuns` and `analyzeHistory` return `differentJobs`: `null`, or `{ onlyIn, jobs: [{ name, count }], affected, compared }`. It is set when jobs that ran only in the longer run finished after the shorter run's whole elapsed time, in at least half of the timed baselines. `onlyIn` is `"baseline"` or `"candidate"`. A skipped job did not run. The result also adds a warning, and presentation must not label such a run-level difference faster or slower. Signed deltas and percentages are unchanged. It is `null` when the shorter run did not succeed, which has its own warning.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

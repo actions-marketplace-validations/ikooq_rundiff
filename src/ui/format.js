@@ -66,7 +66,8 @@ export function describeDelta(deltaMs, deltaPercent, stopped = false) {
   };
 }
 
-export function summarizeChange(summary, stopped = false) {
+/** `stopped` as above; `differentJobs` marks a difference over different work. */
+export function summarizeChange(summary, stopped = false, differentJobs = false) {
   const baseline = formatDuration(summary?.baselineDurationMs);
   const candidate = formatDuration(summary?.candidateDurationMs);
   const deltaMs = summary?.deltaMs;
@@ -106,6 +107,18 @@ export function summarizeChange(summary, stopped = false) {
       sentence: slower
         ? `The candidate run took ${amount} longer than a baseline that did not succeed.`
         : `The candidate run did not succeed. It ended ${amount} sooner than the baseline.`,
+      tone: "neutral",
+      mark: "•",
+    };
+  }
+  if (differentJobs) {
+    return {
+      baseline,
+      candidate,
+      change: formatSignedDuration(deltaMs),
+      qualifier: "Different jobs ran",
+      percent: null,
+      sentence: `The candidate run took ${formatDuration(Math.abs(deltaMs))} ${slower ? "longer" : "less"} than the baseline, but different jobs ran.`,
       tone: "neutral",
       mark: "•",
     };

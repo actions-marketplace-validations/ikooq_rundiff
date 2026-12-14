@@ -1,5 +1,6 @@
 import { compareRuns } from './compare.js';
 import { stoppedEarlyWarning } from './outcome.js';
+import { differentJobsWarning, findDifferentJobs } from './coverage.js';
 
 export const HISTORY_SAMPLE_LIMIT = 5;
 
@@ -87,6 +88,9 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   if (branchNote) warnings.push(branchNote);
   const stopped = stoppedEarlyWarning(deltaMs, null, candidate);
   if (stopped) warnings.push(stopped);
+  const differentJobs = stopped ? null : findDifferentJobs(deltaMs, candidate, candidateDurationMs,
+    baselines.map((run, index) => ({ run, durationMs: sampleRuns[index].durationMs })).filter(item => item.durationMs !== null));
+  if (differentJobs) warnings.push(differentJobsWarning(differentJobs));
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);
@@ -106,6 +110,7 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
     candidateDurationMs,
     deltaMs,
     deltaPercent,
+    differentJobs,
     jobs,
     warnings,
   };

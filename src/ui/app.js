@@ -13,6 +13,7 @@ import { parseRunUrl as parseGithubRunUrl } from '../github/client.js';
 
 let nextMountId = 1;
 const MAX_FAILURES = 5;
+const MAX_DIFFERENT_JOBS = 5;
 
 function appendNodes(node, child) {
   if (child == null || child === false) return;
@@ -736,6 +737,26 @@ export function mountApp(root, callbacks = {}) {
     ]);
   }
 
+  function renderDifferentJobs(different) {
+    if (!different) return null;
+    const { onlyIn, jobs, compared } = different;
+    const headingId = `${uid}-different`;
+    const shown = jobs.slice(0, MAX_DIFFERENT_JOBS);
+    const where = compared === 1 ? "the baseline" : "earlier runs";
+    return h("section", { className: "section different-jobs", attrs: { "aria-labelledby": headingId } }, [
+      h("h2", { id: headingId, text: "Different jobs ran" }),
+      h("p", { text: onlyIn === "baseline"
+        ? `These jobs ran in ${where} but not in the candidate, and finished after the candidate's whole elapsed time. This is not a speedup of the same work.`
+        : `These jobs ran in the candidate but not in ${where}, and finished after the whole elapsed time there. This is not a slowdown of the same work.` }),
+      h("ul", {}, shown.map(({ name, count }) => h("li", {}, [
+        h("strong", { text: name }),
+        compared > 1 ? h("span", { text: ` · ${onlyIn === "baseline" ? "in" : "missing from"} ${count} of ${compared} earlier runs` }) : null,
+      ]))),
+      jobs.length > shown.length ? h("p", { className: "note", text: `${jobs.length - shown.length} more not shown here.` }) : null,
+      h("p", { className: "note", text: "Jobs are matched by exact name, so a renamed job also appears here. Jobs can be skipped by path filters, conditions, or a changed workflow." }),
+    ]);
+  }
+
   function renderFailures(run) {
     const failures = describeFailures(run);
     if (!failures.unsuccessful) return null;
@@ -808,7 +829,7 @@ export function mountApp(root, callbacks = {}) {
       return;
     }
     const stopped = stoppedEarly(history.deltaMs, null, history.candidate);
-    const delta = describeDelta(history.deltaMs, history.deltaPercent, stopped);
+    const delta = describeDelta(history.deltaMs, history.deltaPercent, stopped || Boolean(history.differentJobs));
     const warnings = history.warnings ?? [];
     const sampleLinks = history.sampleRuns.map((run) => {
       const url = normalizePublicRunUrl(run.url);
@@ -858,8 +879,9 @@ export function mountApp(root, callbacks = {}) {
         h("div", { className: "figures" }, [
           figure("Earlier median", formatDuration(history.baselineMedianMs), "neutral", "•"),
           figure("Candidate", formatDuration(history.candidateDurationMs), "neutral", "•"),
-          figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, stopped ? "Not a speedup" : formatPercent(history.deltaPercent)),
+          figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, stopped ? "Not a speedup" : history.differentJobs ? "Different jobs ran" : formatPercent(history.deltaPercent)),
         ]),
+        renderDifferentJobs(history.differentJobs),
         renderFailures(history.candidate),
         h("p", { className: "history-spread", text: `Earlier elapsed range: ${formatDuration(history.baselineMinMs)}–${formatDuration(history.baselineMaxMs)}. ${history.sampleCount}/${history.discoveredCount} discovered runs have known elapsed time.` }),
         h("section", { className: "history-chart", attrs: { "aria-label": "Individual elapsed run times" } }, [
@@ -904,7 +926,8 @@ export function mountApp(root, callbacks = {}) {
 
     state.replayTimeline = buildTimeline(state.comparison);
     const summary = summarizeChange(state.comparison.summary,
-      stoppedEarly(state.comparison.summary?.deltaMs, state.comparison.baseline, state.comparison.candidate));
+      stoppedEarly(state.comparison.summary?.deltaMs, state.comparison.baseline, state.comparison.candidate),
+      Boolean(state.comparison.differentJobs));
     outcome.append(
       h("span", { className: "mark", attrs: { "aria-hidden": "true" }, text: summary.mark }),
       h("span", { text: ` ${summary.sentence}` }),
@@ -948,6 +971,7 @@ export function mountApp(root, callbacks = {}) {
           text: "These times are elapsed durations. Parallel jobs are not added together.",
         }),
       ]),
+      renderDifferentJobs(state.comparison.differentJobs),
       renderFailures(state.comparison.candidate),
       renderReplay(),
       warningBlock,

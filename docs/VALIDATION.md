@@ -1,5 +1,25 @@
 # RunDiff validation record
 
+## Different jobs — 2026-12-15
+
+- Problem: 81 recent successful runs with at least three jobs and a baseline were analyzed across 18 public repositories. In 18 the elapsed time differed by at least 25% and 30 s, and in 5 of those at least half of the baselines had run a different set of jobs. History did not mention the missing jobs. [biome Benchmarks](https://github.com/biomejs/biome/actions/runs/49243992398) ran one job in 20 s and was reported as −98.7%.
+- The rule was checked on 14 of these runs and on the flask example, with an authenticated read-only transport:
+
+| Run | Change | Result |
+| --- | ---: | --- |
+| [biome Benchmarks](https://github.com/biomejs/biome/actions/runs/49243992398) | −98.7% | Different jobs ran |
+| [home-assistant Zizmor](https://github.com/home-assistant/core/actions/runs/49373098814) | −88.6% | Different jobs ran |
+| [tokio Loom](https://github.com/tokio-rs/tokio/actions/runs/49360448475) | −79.5% | Different jobs ran |
+| [next.js build-and-deploy](https://github.com/vercel/next.js/actions/runs/49371258912) | −60.7% | Different jobs ran |
+| [react Build and Test](https://github.com/facebook/react/actions/runs/49298081974) | −49.4% | Measured change kept: its one extra job cannot explain a shorter run |
+
+The other ten kept their measured change. A failed tokio run kept its "Not a speedup" explanation.
+
+- Built site in the browser at 390 px, anonymous: the biome run used 9 requests and listed the missing jobs in history and replay, with no horizontal overflow or console error.
+- Tests cover both directions, a shared final job, jobs too short to matter, the half-of-sample rule, unknown times, failed runs, and long hostile names.
+- Limits: a mixed sample in which fewer than half of the earlier runs differ still produces one median. Renamed jobs count as different.
+- Local verification: `npm run check` checked 47 JavaScript files, `npm test` passed 121 tests, and `npm run build` produced the static site.
+
 ## Runs without a baseline — 2026-12-15
 
 - Problem: of 125 recent runs across 16 public repositories (one per workflow, 62 failed and 63 successful), 15 ended with only an error: 7 failed and 8 successful. For 12, no earlier success was found. For 3, GitHub answered 404 for the workflow's run list because the organization requires the workflow, and RunDiff wrongly said the run was not found.

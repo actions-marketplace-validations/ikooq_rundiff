@@ -1,5 +1,6 @@
 import { parseTimestamp } from './time.js';
 import { stoppedEarlyWarning } from './outcome.js';
+import { differentJobsWarning, findDifferentJobs } from './coverage.js';
 
 /**
  * Pure deterministic comparison engine for two normalized GitHub Actions RunSnapshots.
@@ -330,6 +331,10 @@ export function compareRuns(baseline, candidate) {
 
   const stopped = stoppedEarlyWarning(summaryDelta.deltaMs, baseline, candidate);
   if (stopped) addWarning(stopped);
+  // A run that stopped early is already explained; its later jobs never started.
+  const differentJobs = stopped ? null : findDifferentJobs(summaryDelta.deltaMs, candidate, summaryCandidateDurationMs,
+    [{ run: baseline, durationMs: summaryBaselineDurationMs }]);
+  if (differentJobs) addWarning(differentJobsWarning(differentJobs));
   if (summaryBaselineDurationMs === null) {
     addWarning('Baseline run duration is unknown.');
   }
@@ -403,6 +408,7 @@ export function compareRuns(baseline, candidate) {
     baseline,
     candidate,
     warnings,
+    differentJobs,
     summary: {
       baselineDurationMs: summaryBaselineDurationMs,
       candidateDurationMs: summaryCandidateDurationMs,

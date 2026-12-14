@@ -73,7 +73,8 @@ test('history mode validates one URL, routes callbacks, shows sample, and clears
     const hostile = createHistoryDemo();
     hostile.candidate.jobs[0].name = '<img src=x onerror=alert(1)>';
     ui.setHistoryResult(analyzeHistory(hostile.candidate, hostile.baselines, { branch: '<script>' }));
-    assert.equal(find(root, (node) => node.textContent === '<img src=x onerror=alert(1)>').length, 1);
+    // Once as a job, once among the jobs that only the candidate ran.
+    assert.equal(find(root, (node) => node.textContent === '<img src=x onerror=alert(1)>').length, 2);
     assert.equal(find(root, (node) => node.tagName === 'IMG').length, 0);
     assert.equal(button('Export report').disabled, false);
     assert.equal(button('Copy Markdown summary').disabled, false);
@@ -307,6 +308,31 @@ test('a run without a baseline shows its reason, failure, and jobs without empty
     }
     assert.ok(!texts.some((text) => /Earlier median|Observed change|Every measured run|^Replay$/.test(text)));
     assert.equal(find(root, (node) => node.textContent === 'Copy Markdown summary')[0].disabled, false);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});
+
+test('a candidate that skipped the long job names it and drops the speedup in both views', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const { baselines } = createHistoryDemo();
+    const candidate = { ...structuredClone(baselines[0]), runId: 500, completedAt: baselines[0].jobs[1].completedAt, jobs: [baselines[0].jobs[1]] };
+    const texts = () => find(root, (node) => typeof node.textContent === 'string' && node.textContent).map((node) => node.textContent);
+    const check = () => {
+      assert.ok(texts().filter((text) => text === 'Different jobs ran').length >= 2);
+      assert.ok(texts().includes(baselines[0].jobs[0].name));
+      assert.ok(!texts().some((text) => /^Faster$|^▼/.test(text)));
+    };
+    ui.setHistoryResult(analyzeHistory(candidate, baselines));
+    check();
+    assert.ok(texts().includes(' · in 5 of 5 earlier runs'));
+    ui.setResult(compareRuns(baselines[0], candidate));
+    check();
     ui.destroy();
   } finally {
     globalThis.document = oldDocument;
