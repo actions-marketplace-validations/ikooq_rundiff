@@ -4,6 +4,8 @@
 
 A run that failed after one minute used to be shown as more than 90% faster than a complete one. RunDiff now labels such a difference **Not a speedup** and shows **What failed first**: the unsuccessful jobs by finish time, the failed step, and a link to the log. Both appear in history, pairs, Markdown, and HTML exports. Order is an observation, not a proven cause. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49364898692) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49364898677) passed on the merge commit, followed by a public browser check. No community announcement is part of this release.
+
 ## v0.10.1: no mixed files after a release
 
 GitHub Pages lets browsers keep files for ten minutes, so someone who used the app just before a release could get a new page running old modules. The build now gives every module and stylesheet link one version derived from their content. A cached page can still show the previous release for up to ten minutes. The README and first-screen images now match the current interface.

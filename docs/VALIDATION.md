@@ -7,6 +7,7 @@
 - Built site in the browser at 390 px, anonymous: the tokio run used 4 requests, listed three failures in finish order with log links, and never called the run faster. Jobs that did succeed keep their own timing labels. There was no horizontal overflow or console error, and the offline examples were unchanged.
 - Tests cover both directions, cancelled runs, runs without jobs, unknown times, exports, hostile names, and an imported repository name that tries to inject a link. The Markdown size limit rose from 12,000 to 16,000 characters to hold the failure list.
 - Local verification: `npm run check` checked 44 JavaScript files, `npm test` passed 105 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `7ee294b`, at 390 px: all 19 scripts and styles carried one version. The tokio run used 4 anonymous requests and showed "Not a speedup" with three failures and log links; replay, return, and the offline example made no more. The console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49364898692) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49364898677) passed.
 
 ## Versioned assets and current images — 2026-12-14
 
