@@ -768,8 +768,45 @@ export function mountApp(root, callbacks = {}) {
     ]);
   }
 
+  function historyWarnings(warnings) {
+    return warnings.length ? h("div", { className: "history-warnings" }, [
+      h("h3", { text: "Read before sharing" }),
+      h("ul", {}, warnings.slice(0, 5).map((warning) => h("li", { text: warning }))),
+    ]) : null;
+  }
+
+  function renderRunAlone() {
+    const history = state.history;
+    const jobs = history.jobs.slice(0, 10);
+    results.replaceChildren(h("section", { className: "section history-results", attrs: { "aria-labelledby": `${uid}-history` } }, [
+      h("div", { className: "history-intro" }, [
+        h("h2", { id: `${uid}-history`, attrs: { tabindex: "-1" }, text: "This run on its own" }),
+        h("div", {}, [chip(describeStatus(history.candidate), `Candidate ${statusText(history.candidate)}`),
+          h("p", { text: `No baseline to compare with. ${history.noBaselineReason}` })]),
+      ]),
+      h("div", { className: "figures" }, [
+        figure("Elapsed time", formatDuration(history.candidateDurationMs), "neutral", "•"),
+      ]),
+      renderFailures(history.candidate),
+      historyWarnings(history.warnings ?? []),
+      h("h3", { text: "Jobs in this run" }),
+      h("p", { className: "note", text: "Unsuccessful jobs first, then the longest. Without a baseline, a long job is not necessarily unusual. Parallel job times are not summed." }),
+      jobs.length ? h("ol", { className: "history-jobs" }, jobs.map((job) => h("li", { className: "history-job" }, [
+        h("strong", { className: "history-job-name", text: job.name }),
+        h("span", { className: "history-job-values", text: job.ambiguous
+          ? "Ambiguous name — several jobs share it"
+          : `${job.candidateConclusion ?? "Unknown"} · ${formatDuration(job.candidateDurationMs)}` }),
+      ]))) : h("p", { text: "GitHub lists no jobs for this run." }),
+      history.jobs.length > jobs.length ? h("p", { className: "note", text: `${history.jobs.length - jobs.length} more jobs omitted from this overview.` }) : null,
+    ]));
+  }
+
   function renderHistory() {
     const history = state.history;
+    if (history.noBaselineReason) {
+      renderRunAlone();
+      return;
+    }
     const stopped = stoppedEarly(history.deltaMs, null, history.candidate);
     const delta = describeDelta(history.deltaMs, history.deltaPercent, stopped);
     const warnings = history.warnings ?? [];
@@ -832,10 +869,7 @@ export function mountApp(root, callbacks = {}) {
           h("ol", { className: "history-points" }, points),
         ]),
         h("p", { className: "note", text: "The median helps show normal variation. An observed difference is not a diagnosis or proof of a regression. Parallel job times are not summed." }),
-        warnings.length ? h("div", { className: "history-warnings" }, [
-          h("h3", { text: "Read before sharing" }),
-          h("ul", {}, warnings.slice(0, 5).map((warning) => h("li", { text: warning }))),
-        ]) : null,
+        historyWarnings(warnings),
         h("h3", { text: "Jobs with the largest measured changes" }),
         h("p", { className: "note", text: "Each job median uses only matching, uniquely named jobs with known durations. Coverage is shown per row." }),
         h("ol", { className: "history-jobs" }, jobCards),

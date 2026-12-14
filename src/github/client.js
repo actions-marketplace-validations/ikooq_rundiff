@@ -34,7 +34,9 @@ export async function getGithubJson(path, { fetchImpl = globalThis.fetch, signal
     throw new Error('Could not reach GitHub. Check your connection, then retry or use the built-in demo.');
   }
   if (!response.ok) {
-    if (response.status === 404) throw new Error('Run or attempt not found. This version supports public repositories only.');
+    if (response.status === 404) {
+      throw Object.assign(new Error('Run or attempt not found. This version supports public repositories only.'), { status: 404 });
+    }
     if (response.status === 403 || response.status === 429) {
       let secondaryLimit = false;
       try { secondaryLimit = /secondary rate limit|abuse detection/i.test((await response.json())?.message ?? ''); } catch { /* Status and headers still provide a useful fallback. */ }

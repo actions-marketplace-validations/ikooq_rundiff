@@ -10,9 +10,12 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-/** Summarize observed candidate timing against up to five completed successes. */
-export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0 } = {}) {
-  if (!Array.isArray(baselines) || baselines.length < 1 || baselines.length > HISTORY_SAMPLE_LIMIT) {
+/**
+ * Summarize observed candidate timing against up to five completed successes.
+ * An empty sample needs noBaselineReason and describes the candidate alone.
+ */
+export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0, noBaselineReason = null } = {}) {
+  if (!Array.isArray(baselines) || (baselines.length < 1) !== Boolean(noBaselineReason) || baselines.length > HISTORY_SAMPLE_LIMIT) {
     throw new Error('History needs between one and five baseline runs.');
   }
   if (!candidate || candidate.status !== 'completed') {
@@ -47,6 +50,11 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
     }
     return { runId: baseline.runId, attempt: baseline.attempt, url: baseline.url, durationMs };
   });
+  if (!baselines.length) {
+    const { summary, jobs } = compareRuns(candidate, candidate);
+    candidateDurationMs = summary.candidateDurationMs;
+    for (const row of jobs) if (row.candidate) candidateTimesByJob.set(row.name, row.candidateDurationMs);
+  }
   const baselineMedianMs = median(values);
   const deltaMs = baselineMedianMs === null || candidateDurationMs === null
     ? null : candidateDurationMs - baselineMedianMs;
@@ -71,7 +79,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
     if (notable(a) !== notable(b)) return notable(b) - notable(a);
     const aMagnitude = a.deltaMs === null ? -1 : Math.abs(a.deltaMs);
     const bMagnitude = b.deltaMs === null ? -1 : Math.abs(b.deltaMs);
-    return bMagnitude - aMagnitude || a.name.localeCompare(b.name, 'en');
+    const byDuration = baselines.length ? 0 : (b.candidateDurationMs ?? -1) - (a.candidateDurationMs ?? -1);
+    return bMagnitude - aMagnitude || byDuration || a.name.localeCompare(b.name, 'en');
   });
   const warnings = [];
   // First, so bounded exports always keep it.
@@ -81,12 +90,13 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);
-  if (values.length < 3) warnings.push('Fewer than three timed baseline runs are available; treat the median as a small sample.');
+  if (baselines.length && values.length < 3) warnings.push('Fewer than three timed baseline runs are available; treat the median as a small sample.');
   if (candidateDurationMs === null) warnings.push('Candidate elapsed time is unknown; no run-level change is calculated.');
   return {
     candidate,
     branch,
     branchNote,
+    noBaselineReason,
     sampleRuns,
     sampleCount: values.length,
     discoveredCount: baselines.length,

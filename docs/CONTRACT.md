@@ -127,6 +127,10 @@ When the candidate's own branch has no usable earlier success, discovery searche
 
 When the shorter run of a comparison has an unsuccessful conclusion, `compareRuns` and `analyzeHistory` add a warning that the difference is not a speedup or slowdown. Signed deltas and percentages are unchanged; presentation must not label such a difference faster or slower.
 
+## v0.12 runs without a baseline
+
+When the candidate was read but has no usable baseline, `loadHistory` returns it with empty `baselines` and a `noBaselineReason` string; otherwise the reason is `null`. `analyzeHistory` accepts an empty sample only with that reason and returns it. Baseline values and deltas are then `null`, and jobs are ordered by outcome and duration. The UI and exports present such a result as a single run, without comparison figures. Network, quota, and malformed-response errors, and unfinished candidates, still reject. `loadPrevious` still rejects without a baseline.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

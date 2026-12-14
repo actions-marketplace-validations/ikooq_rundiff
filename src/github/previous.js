@@ -6,6 +6,15 @@ const MAX_LIST_REQUESTS = 24;
 const DAY_SECONDS = 86400;
 const SEARCH_LIMIT_ERROR = 'GitHub history search reached its request limit before it could verify the closest earlier runs. Compare two run URLs manually.';
 
+/**
+ * The candidate was read, but no earlier success can be compared with it.
+ * Network, quota, and malformed-response errors are never of this type.
+ */
+export class NoBaselineError extends Error {
+  candidateRun = null;
+  candidateUrl = null;
+}
+
 function positiveInteger(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
@@ -61,10 +70,17 @@ async function searchBranch({ get, repository, candidate, branch, headRepository
     const seen = new Set();
     let expectedTotal = null;
     for (let page = 1; ; page++) {
-      if (budget.remaining === 0) throw new Error(SEARCH_LIMIT_ERROR);
+      if (budget.remaining === 0) throw new NoBaselineError(SEARCH_LIMIT_ERROR);
       budget.remaining--;
       const query = new URLSearchParams({ branch, status: 'success', created, per_page: PAGE_SIZE, page });
-      const listing = await get(`${workflowPath}?${query}`);
+      let listing;
+      try { listing = await get(`${workflowPath}?${query}`); } catch (error) {
+        // The run itself was found, so only its workflow is missing here.
+        if (error.status === 404) {
+          throw new NoBaselineError('GitHub does not list earlier runs of this workflow. An organization can require a workflow that this repository does not define. Compare two run URLs manually.');
+        }
+        throw error;
+      }
       if (!listing || !Number.isSafeInteger(listing.total_count) || listing.total_count < 0 ||
           !Array.isArray(listing.workflow_runs) || listing.workflow_runs.length > PAGE_SIZE ||
           (expectedTotal !== null && listing.total_count !== expectedTotal)) {
@@ -119,7 +135,7 @@ async function searchBranch({ get, repository, candidate, branch, headRepository
       // A saturated search can hide results. Split into disjoint inclusive
       // ranges and inspect the newer one first. Keep comparing by run number.
       if (expectedTotal >= GITHUB_SEARCH_LIMIT) {
-        if (firstSecond === lastSecond) throw new Error(SEARCH_LIMIT_ERROR);
+        if (firstSecond === lastSecond) throw new NoBaselineError(SEARCH_LIMIT_ERROR);
         const split = lastSecond - firstSecond > 30 * DAY_SECONDS
           ? lastSecond - 30 * DAY_SECONDS
           : Math.floor((firstSecond + lastSecond) / 2);
@@ -187,16 +203,28 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
   if (requireCompleted && candidate.status !== 'completed') {
     throw new Error('This run has not finished yet. Choose a completed run, or retry when it is done.');
   }
+  try {
+    return await findBaselines({ get, repository, candidate, limit, firstAttemptsOnly });
+  } catch (error) {
+    if (error instanceof NoBaselineError) {
+      error.candidateRun = candidate;
+      error.candidateUrl = attemptUrl(repository, runId, candidate.run_attempt);
+    }
+    throw error;
+  }
+}
+
+async function findBaselines({ get, repository, candidate, limit, firstAttemptsOnly }) {
   if (typeof candidate.head_branch !== 'string' || !candidate.head_branch.trim()) {
-    throw new Error('This run has no branch to search. Compare two run URLs manually.');
+    throw new NoBaselineError('This run has no branch to search. Compare two run URLs manually.');
   }
   const headRepositoryId = candidate.head_repository?.id;
   if (!positiveInteger(headRepositoryId)) {
-    throw new Error('This run has no identifiable head repository. Compare two run URLs manually.');
+    throw new NoBaselineError('This run has no identifiable head repository. Compare two run URLs manually.');
   }
   const createdAt = typeof candidate.created_at === 'string' ? Date.parse(candidate.created_at) : NaN;
   if (!Number.isFinite(createdAt) || createdAt <= 0) {
-    throw new Error('This run has no valid creation time to search. Compare two run URLs manually.');
+    throw new NoBaselineError('This run has no valid creation time to search. Compare two run URLs manually.');
   }
 
   const budget = { remaining: MAX_LIST_REQUESTS };
@@ -208,7 +236,7 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
     const fallback = await findDefaultBranch({ get, repository, candidate });
     if (fallback) found = await searchBranch({ ...search, ...fallback });
     if (!found.selected.length) {
-      throw new Error(onlyReruns || found.excludedReruns
+      throw new NoBaselineError(onlyReruns || found.excludedReruns
         ? 'Earlier successes found only as reruns, which may contain partial jobs. Compare two run URLs manually.'
         : `No previous successful run found for this workflow on this branch${fallback ? ' or the default branch' : ''}. Compare two run URLs manually.`);
     }
@@ -218,7 +246,7 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
   return {
     baselineUrls: found.selected.map((run) => attemptUrl(repository, run.id, run.run_attempt)),
     baselineRuns: found.selected,
-    candidateUrl: attemptUrl(repository, runId, candidate.run_attempt),
+    candidateUrl: attemptUrl(repository, candidate.id, candidate.run_attempt),
     excludedReruns: found.excludedReruns,
     branch: found.branch,
     branchNote,

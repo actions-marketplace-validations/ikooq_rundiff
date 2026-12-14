@@ -61,12 +61,12 @@ test('a fork branch named like the default branch is compared with the base repo
   assert.match(loaded.branchNote, /contributor:main has no usable earlier success.*from main/);
 });
 
-test('the default branch itself and an empty default branch keep clear errors', async () => {
+test('the default branch itself and an empty default branch keep clear reasons', async () => {
   const own = github([], { subject: run(900, 50) });
-  await assert.rejects(loadHistory(url, own), /on this branch\. Compare/);
+  assert.match((await loadHistory(url, own)).noBaselineReason, /on this branch\. Compare/);
   assert.equal(own.calls.filter(call => call.startsWith('list')).length, 1);
-  await assert.rejects(loadHistory(url, github([])), /on this branch or the default branch/);
-  await assert.rejects(loadHistory(url, github([run(1, 40, { run_attempt: 2 })])), /only as reruns/);
+  assert.match((await loadHistory(url, github([]))).noBaselineReason, /on this branch or the default branch/);
+  assert.match((await loadHistory(url, github([run(1, 40, { run_attempt: 2 })]))).noBaselineReason, /only as reruns/);
   await assert.rejects(loadHistory(url, github([run(1, 40)], { repositoryId: 43 })), /invalid repository metadata/);
 });
 
@@ -81,7 +81,7 @@ test('both branch searches share one request limit', async () => {
     const rows = own ? [] : Array.from({ length: 100 }, (_, i) => run(1000 + i, 1000 + i));
     return new Response(JSON.stringify({ total_count: own ? 0 : 1000, workflow_runs: rows }));
   };
-  await assert.rejects(loadHistory(url, { fetchImpl }), /request limit/);
+  assert.match((await loadHistory(url, { fetchImpl })).noBaselineReason, /request limit/);
   assert.equal(listings, 24);
 });
 

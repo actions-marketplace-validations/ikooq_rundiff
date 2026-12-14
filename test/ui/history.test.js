@@ -290,3 +290,25 @@ test('a failed candidate shows the first failure and neutral timing in both view
     globalThis.document = oldDocument;
   }
 });
+
+test('a run without a baseline shows its reason, failure, and jobs without empty comparison figures', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, { onReplayBaseline: () => {}, onCopyMarkdown: () => 'summary' });
+    const { candidate } = createHistoryDemo();
+    candidate.conclusion = 'failure';
+    candidate.jobs[0].conclusion = 'failure';
+    ui.setHistoryResult(analyzeHistory(candidate, [], { noBaselineReason: '<b>No earlier success.</b>' }));
+    const texts = find(root, (node) => typeof node.textContent === 'string' && node.textContent).map((node) => node.textContent);
+    for (const text of ['This run on its own', 'What failed first', 'Jobs in this run', 'No baseline to compare with. <b>No earlier success.</b>']) {
+      assert.ok(texts.includes(text), text);
+    }
+    assert.ok(!texts.some((text) => /Earlier median|Observed change|Every measured run|^Replay$/.test(text)));
+    assert.equal(find(root, (node) => node.textContent === 'Copy Markdown summary')[0].disabled, false);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});
