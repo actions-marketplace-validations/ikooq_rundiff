@@ -6,11 +6,11 @@ For personal messages to developers who have recently investigated slow CI. Ask 
 
 **English:**
 
-> Hi! You mentioned a slow GitHub Actions run. I made a small browser tool that compares one public run with earlier successful runs of the same workflow, and then shows the jobs and steps side by side. For a new pull request it compares with the default branch. [Here is a real example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268): choose **Analyze history**. Could you try it on one of your public runs and tell me where you got stuck, or what you still had to look up on GitHub?
+> Hi! You mentioned a slow GitHub Actions run. I made a small browser tool that compares one public run with earlier successful runs of the same workflow, and then shows the jobs and steps side by side. For a new pull request it compares with the default branch. [Here is a real example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268): choose **Analyze history**. Could you paste the link of a failed or slow check from one of your public repositories and tell me where you got stuck, or what you still had to look up on GitHub?
 
 **Russian:**
 
-> Привет! Ты упоминал медленный запуск GitHub Actions. Я сделал небольшой инструмент в браузере: он сравнивает один публичный запуск с прошлыми успешными запусками того же workflow и показывает jobs и шаги рядом. Новый PR сравнивается с основной веткой. [Вот настоящий пример](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268), нужно нажать **Analyze history**. Попробуй на своём публичном запуске и напиши, где застрял или что всё равно пришлось искать на GitHub.
+> Привет! Ты упоминал медленный запуск GitHub Actions. Я сделал небольшой инструмент в браузере: он сравнивает один публичный запуск с прошлыми успешными запусками того же workflow и показывает jobs и шаги рядом. Новый PR сравнивается с основной веткой. [Вот настоящий пример](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268), нужно нажать **Analyze history**. Вставь ссылку на упавшую или медленную проверку из своего публичного репозитория и напиши, где застрял или что всё равно пришлось искать на GitHub.
 
 **What to ask afterwards:**
 

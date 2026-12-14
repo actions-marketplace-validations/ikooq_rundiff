@@ -1,5 +1,20 @@
 # RunDiff validation record
 
+## Job links — 2026-12-15
+
+- Problem: GitHub's checks API returns `/actions/runs/ID/job/ID` as the page of a check, and RunDiff rejected every such link, with or without `?pr=` and `#step:`.
+- A job belongs to one attempt. Two real runs whose first attempt failed and second succeeded were loaded by both links, with an authenticated read-only transport:
+
+| Run | Run link | Failed job link |
+| --- | --- | --- |
+| [k6 Build](https://github.com/grafana/k6/actions/runs/49337145700) | attempt 2, success, 9 requests | attempt 1, failure in `sign-binaries`, 11 requests |
+| [svelte CI](https://github.com/sveltejs/svelte/actions/runs/49359668076) | attempt 2, success, 6 requests | attempt 1, failure in `Tests (20, macOS-latest)`, 8 requests |
+
+- A tokio job link with a step fragment, whose run has one attempt, used 4 requests, the same as its run link.
+- Built site in the browser at 390 px, anonymous: the k6 job link was entered in the form and showed the failed first attempt in 11 requests. A pull request link showed its explanation and made no request. There was no horizontal overflow or console error.
+- Tests cover malformed links, a missing job, inconsistent job metadata, and share links. If the job cannot be tied to an attempt, RunDiff reports that instead of showing the latest attempt.
+- Local verification: `npm run check` checked 48 JavaScript files, `npm test` passed 128 tests, and `npm run build` produced the static site.
+
 ## Different jobs — 2026-12-15
 
 - Problem: 81 recent successful runs with at least three jobs and a baseline were analyzed across 18 public repositories. In 18 the elapsed time differed by at least 25% and 30 s, and in 5 of those at least half of the baselines had run a different set of jobs. History did not mention the missing jobs. [biome Benchmarks](https://github.com/biomejs/biome/actions/runs/49243992398) ran one job in 20 s and was reported as −98.7%.

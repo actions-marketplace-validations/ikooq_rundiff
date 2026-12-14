@@ -1,4 +1,4 @@
-import { getGithubJson, parseRunUrl } from './client.js';
+import { fetchRunMetadata, getGithubJson, parseRunUrl } from './client.js';
 
 const PAGE_SIZE = 100;
 const GITHUB_SEARCH_LIMIT = 1000;
@@ -192,8 +192,7 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
   }
   const { repository, runId, attempt } = parseRunUrl(candidateUrl);
   const get = path => getGithubJson(path, { fetchImpl, signal });
-  const runPath = `/repos/${repository}/actions/runs/${runId}`;
-  const candidate = await get(attempt === null ? runPath : `${runPath}/attempts/${attempt}`);
+  const candidate = await fetchRunMetadata(candidateUrl, { fetchImpl, signal });
   if (!candidate || candidate.id !== runId || !positiveInteger(candidate.run_attempt) ||
       (attempt !== null && candidate.run_attempt !== attempt) ||
       !positiveInteger(candidate.workflow_id) || !positiveInteger(candidate.run_number)) {

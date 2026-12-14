@@ -338,3 +338,28 @@ test('a candidate that skipped the long job names it and drops the speedup in bo
     globalThis.document = oldDocument;
   }
 });
+
+test('the form accepts a job link and explains a pull request link', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const calls = [];
+    const ui = mountApp(root, { onCompareHistory: (value) => calls.push(value) });
+    const button = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name)[0];
+    const candidate = find(root, (node) => node.tagName === 'INPUT' && node.type === 'url')[1];
+    const form = find(root, (node) => node.tagName === 'FORM')[0];
+    const submit = () => form.dispatchEvent({ type: 'submit', submitter: button('Analyze history'), preventDefault() {} });
+    button('Compare with history').click();
+    candidate.value = 'https://github.com/owner/repo/pull/8/checks';
+    submit();
+    assert.equal(calls.length, 0);
+    assert.ok(find(root, (node) => /opens a pull request/.test(node.textContent)).length);
+    candidate.value = 'https://github.com/owner/repo/actions/runs/123/job/7?pr=8';
+    submit();
+    assert.deepEqual(calls, [{ candidateUrl: 'https://github.com/owner/repo/actions/runs/123/job/7' }]);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});

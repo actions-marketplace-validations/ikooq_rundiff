@@ -9,8 +9,9 @@ const job = id => ({ id, name: `test ${id}`, status: 'completed', conclusion: 's
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers });
 
 test('URL parser accepts attempts, harmless UI query and fragment', () => {
-  assert.deepEqual(parseRunUrl(`${url}/attempts/2?check_suite_focus=true#jobs`), { repository: 'owner/repo', runId: 123, attempt: 2 });
+  assert.deepEqual(parseRunUrl(`${url}/attempts/2?check_suite_focus=true#jobs`), { repository: 'owner/repo', runId: 123, attempt: 2, jobId: null });
   assert.equal(parseRunUrl(url).attempt, null);
+  for (const page of ['/workflow', '/usage']) assert.deepEqual(parseRunUrl(url + page), parseRunUrl(url));
 });
 test('URL parser refuses other origins, credentials, wrong paths, invalid IDs', () => {
   for (const value of [url.replace('https:', 'http:'), url.replace('github.com', 'github.com.evil.org'), url.replace('github.com', 'user:pass@github.com'), `${url}/jobs/4`, `${url}/attempts/0`, url.replace('123', '9007199254740993'), 'javascript:alert(1)', url.replace('/123', '/0'), 'https://github.com/o/r/actions/runs/%31']) {

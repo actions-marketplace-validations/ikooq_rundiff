@@ -141,9 +141,12 @@ function validateCandidateUrl(candidateValue) {
   }
   const candidateUrl = normalizePublicRunUrl(candidateValue);
   if (!candidateUrl) {
+    let message = "Enter a valid public GitHub Actions run URL on github.com.";
+    // A pull request link is a likely paste, and its message says what to do.
+    try { parseGithubRunUrl(candidateValue); } catch (error) { if (/pull request/.test(error.message)) message = error.message; }
     return {
       ok: false,
-      message: "Enter a valid public GitHub Actions run URL on github.com.",
+      message,
       invalid: ["candidate"],
     };
   }
@@ -353,7 +356,7 @@ export function mountApp(root, callbacks = {}) {
     text: "Compare with history",
     attrs: { "aria-pressed": "true" },
   });
-  const urlHelp = "In a public GitHub repository, open Actions, select a workflow run, and copy its URL.";
+  const urlHelp = "In a public GitHub repository, open Actions, select a workflow run, and copy its URL. The link of one job, such as a failed pull request check, works too.";
   const modeHint = h("p", { id: `${uid}-mode-hint`, className: "hint" });
   const baselineGroup = h("div", { className: "run-input" }, [
     h("label", { attrs: { for: baselineUrl.id }, text: "Baseline URL" }),
