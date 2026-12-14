@@ -135,6 +135,10 @@ When the candidate was read but has no usable baseline, `loadHistory` returns it
 
 `compareRuns` and `analyzeHistory` return `differentJobs`: `null`, or `{ onlyIn, jobs: [{ name, count }], affected, compared }`. It is set when jobs that ran only in the longer run finished after the shorter run's whole elapsed time, in at least half of the timed baselines. `onlyIn` is `"baseline"` or `"candidate"`. A skipped job did not run. The result also adds a warning, and presentation must not label such a run-level difference faster or slower. Signed deltas and percentages are unchanged. It is `null` when the shorter run did not succeed, which has its own warning.
 
+## v0.14 run links
+
+`parseRunUrl` accepts the summary, attempt, job, workflow-file, and usage pages of one run, and returns `jobId` (`null` unless the link names a job). `fetchRunMetadata` reads the attempt a link refers to: an explicit attempt, else the attempt of the linked job, else the latest. If a run has several attempts and the job cannot be found, it rejects instead of choosing one. Share links keep `/job/ID` until a result pins the attempt. Run links built by RunDiff always pin an attempt.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.14.0: paste the link of a failed check
+
+GitHub opens a job page from a pull request check, and RunDiff used to reject that link. It now accepts it and analyzes the run in the attempt that job belongs to, so a failed check does not turn into a later successful rerun. A pull request link gets a message that says what to paste instead. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.13.0: a run that skipped its jobs is no longer "faster"
 
 A run that skips its long jobs is short, and RunDiff used to report that as a speedup without mentioning the missing jobs. It now labels the difference **Different jobs ran** and names the jobs, in history, pairs, Markdown, and HTML exports. Measurements and limits are in [VALIDATION.md](VALIDATION.md).

@@ -19,18 +19,15 @@ export function normalizePublicRunUrl(raw) {
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > MAX_PARAM_LENGTH) return null;
   if (isSyntheticDemoUrl(trimmed)) return null;
-  let parsed;
+  let run;
   try {
-    parsed = new URL(trimmed);
+    run = parseRunUrl(trimmed);
   } catch {
     return null;
   }
-  try {
-    parseRunUrl(trimmed);
-  } catch {
-    return null;
-  }
-  return `${parsed.origin}${parsed.pathname.replace(/\/$/, '')}`;
+  // A job stays in the link because it selects the attempt it ran in.
+  const suffix = run.attempt !== null ? `/attempts/${run.attempt}` : run.jobId !== null ? `/job/${run.jobId}` : '';
+  return `https://github.com/${run.repository}/actions/runs/${run.runId}${suffix}`;
 }
 
 /**

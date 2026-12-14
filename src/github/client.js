@@ -50,29 +50,62 @@ export async function getGithubJson(path, { fetchImpl = globalThis.fetch, signal
   try { return await response.json(); } catch { throw new Error('GitHub returned an invalid JSON response.'); }
 }
 
+const RUN_PATH = /^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?(?:\/job\/(\d+)|\/workflow|\/usage)?\/?$/;
+
+/**
+ * Accepts the pages of one run: its summary, an attempt, a job, the workflow
+ * file, and usage. `jobId` is null unless the link names a job.
+ */
 export function parseRunUrl(value) {
   let url;
   try { url = new URL(value.trim()); } catch { throw new Error('Enter a full GitHub Actions run URL.'); }
   if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.port || url.username || url.password) {
     throw new Error('Use an HTTPS run URL on github.com without credentials or a custom port.');
   }
-  const match = url.pathname.match(/^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?\/?$/);
+  if (/^\/[^/]+\/[^/]+\/pull\/\d+(?:\/|$)/.test(url.pathname)) {
+    throw new Error('This link opens a pull request, which can have many runs. Open one of its checks on GitHub and paste that link.');
+  }
+  const match = url.pathname.match(RUN_PATH);
   if (!match || ['.', '..'].includes(match[1]) || ['.', '..'].includes(match[2])) {
-    throw new Error('Expected https://github.com/owner/repo/actions/runs/123, optionally /attempts/2.');
+    throw new Error('Expected https://github.com/owner/repo/actions/runs/123, optionally /attempts/2 or /job/456.');
   }
   const runId = Number(match[3]);
   const attempt = match[4] ? Number(match[4]) : null;
-  if (!Number.isSafeInteger(runId) || runId < 1 || (attempt !== null && (!Number.isSafeInteger(attempt) || attempt < 1))) {
-    throw new Error('Run and attempt IDs must be positive safe integers.');
+  const jobId = match[5] ? Number(match[5]) : null;
+  if (!Number.isSafeInteger(runId) || runId < 1 || [attempt, jobId].some(id => id !== null && (!Number.isSafeInteger(id) || id < 1))) {
+    throw new Error('Run, attempt, and job IDs must be positive safe integers.');
   }
-  return { repository: `${match[1]}/${match[2]}`, runId, attempt };
+  return { repository: `${match[1]}/${match[2]}`, runId, attempt, jobId };
+}
+
+/**
+ * Read a run's metadata for the attempt a link refers to. A job belongs to one
+ * attempt, so after a rerun the link of a failed job must not open the newer
+ * attempt. Runs with a single attempt need no extra request.
+ */
+export async function fetchRunMetadata(value, { fetchImpl = globalThis.fetch, signal } = {}) {
+  const { repository, runId, attempt, jobId } = parseRunUrl(value);
+  const get = path => getGithubJson(path, { fetchImpl, signal });
+  const base = `/repos/${repository}/actions/runs/${runId}`;
+  const run = await get(attempt === null ? base : `${base}/attempts/${attempt}`);
+  if (attempt !== null || jobId === null || !(run?.run_attempt > 1)) return run;
+  let job;
+  try { job = await get(`/repos/${repository}/actions/jobs/${jobId}`); } catch (error) {
+    if (error.status !== 404) throw error;
+    throw new Error('This run has several attempts, and GitHub no longer finds the linked job. Paste the run link, or add /attempts/1 to choose an attempt.');
+  }
+  if (job?.id !== jobId || job.run_id !== runId || !Number.isSafeInteger(job.run_attempt) ||
+      job.run_attempt < 1 || job.run_attempt > run.run_attempt) {
+    throw new Error('GitHub returned inconsistent job metadata.');
+  }
+  return job.run_attempt === run.run_attempt ? run : get(`${base}/attempts/${job.run_attempt}`);
 }
 
 export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, runMetadata = null } = {}) {
   const { repository, runId, attempt } = parseRunUrl(value);
   const get = path => getGithubJson(path, { fetchImpl, signal });
   const base = `/repos/${repository}/actions/runs/${runId}`;
-  const run = runMetadata ?? await get(attempt === null ? base : `${base}/attempts/${attempt}`);
+  const run = runMetadata ?? await fetchRunMetadata(value, { fetchImpl, signal });
   if (!run || typeof run !== 'object' || Array.isArray(run)) {
     throw new Error('GitHub returned invalid run metadata.');
   }

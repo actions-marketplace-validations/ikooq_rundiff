@@ -59,6 +59,8 @@ https://github.com/OWNER/REPO/actions/runs/CANDIDATE_ID
 
 An explicit attempt URL ending in `/attempts/2` is supported. Without it, RunDiff selects and pins the latest attempt reported when loading begins.
 
+The link of one job works too, such as the one GitHub opens from a failed pull request check (`/actions/runs/123/job/456`). RunDiff analyzes the whole run in the attempt that job belongs to, so the link of a failed job does not open a later successful rerun. That lookup costs up to two extra API requests, and only for runs with several attempts. A pull request link is not enough, because one pull request can have many runs: open one of its checks and paste that link.
+
 ## Compare with the previous successful run
 
 Choose **Previous successful run**, paste the candidate URL, then choose **Find & compare**. RunDiff searches successful runs of the same workflow, source repository, and branch, selects the one with the highest run number below the candidate, and compares both selected attempts. A fork's branch with the same name is not treated as the candidate's branch. The chosen pair appears in the two-URL form, where you can copy a share link. If the source repository or branch cannot be identified, or the bounded search cannot verify a result, RunDiff explains the problem and you can compare two URLs manually.
