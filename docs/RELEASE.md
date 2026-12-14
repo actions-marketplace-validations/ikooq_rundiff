@@ -6,6 +6,8 @@ Each earlier run in a history result now has a **Replay** button. It opens that 
 
 A history analysis now needs about 8–9 anonymous API requests instead of 13–19 on the measured public workflows. Run metadata from the listing is reused, and long histories are narrowed by creation time instead of being read page by page. If run numbers and creation times disagree, the complete search still runs. An unfinished candidate is rejected after one request. The count of excluded reruns now covers only reruns that could have entered the sample. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49357957452) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49357958251) passed on the merge commit, followed by a public browser check of the offline and live paths. No community announcement is part of this release.
+
 ## v0.8.0: reliable history and rerun replay
 
 The first screen now opens the one-URL history workflow; explicit pair links still open the two-run form without fetching automatically. History discovery no longer fails automatically after 300 listed successes. It filters by the candidate creation time, divides saturated GitHub API result windows, and returns early only when run numbers prove the nearest eligible baselines. A 24-listing-request ceiling and the anonymous API quota remain practical limits; an unverified result is never presented as nearest.

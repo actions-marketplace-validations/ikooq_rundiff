@@ -15,6 +15,7 @@
 - Two runs on new branches, in vitejs/vite and fastapi/fastapi, ended with "No previous successful run found" because the search stays on the candidate's branch. This remains a limitation for the first run of a pull request.
 - Local built site: an anonymous live analysis of run 49346416759 made 8 requests; **Replay** and **Back to history** made none, filled both attempt URLs, and kept sharing available. The offline example made no requests. At 390 px, document scroll width was 390 px in both views.
 - Local verification: `npm run check` checked 39 JavaScript files, `npm test` passed 89 tests, and `npm run build` produced the static site. New tests cover request counts, unordered pages, contradictory run numbers, unfinished candidates, pinned rerun attempts, and the replay round trip.
+- Public Pages check on merge commit `60e2633`, at 390 px: the offline example showed five **Replay** buttons and made no requests; an anonymous live analysis of run 49346416759 made 8 requests; **Replay** and **Back to history** made none. Document scroll width was 390 px and the console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49357957452) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49357958251) passed.
 
 ## History search, replay, and first-screen follow-up — 2026-12-14
 
