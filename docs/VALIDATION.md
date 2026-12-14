@@ -19,6 +19,7 @@ The other ten kept their measured change. A failed tokio run kept its "Not a spe
 - Tests cover both directions, a shared final job, jobs too short to matter, the half-of-sample rule, unknown times, failed runs, and long hostile names.
 - Limits: a mixed sample in which fewer than half of the earlier runs differ still produces one median. Renamed jobs count as different.
 - Local verification: `npm run check` checked 47 JavaScript files, `npm test` passed 121 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `21c3f0b`, at 390 px: all 20 scripts and styles carried one version. The biome run used 9 anonymous requests and showed "Different jobs ran" in history and replay; replay, return, and the offline example made no more. The console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49376888519) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49376888550) passed.
 
 ## Runs without a baseline — 2026-12-15
 
