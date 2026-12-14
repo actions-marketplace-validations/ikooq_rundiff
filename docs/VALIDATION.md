@@ -8,6 +8,7 @@
 - Tests cover the reason in both exports, organization workflows, a deleted fork, and hostile text. They also check that outages, quota, malformed listings, and unfinished runs remain errors.
 - A queue-time view was considered and left out: only 1 of 56 sampled runs spent over a minute and a fifth of its time with no job running.
 - Local verification: `npm run check` checked 45 JavaScript files, `npm test` passed 113 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `65217da`, at 390 px: all 19 scripts and styles carried one version. The cargo run used 5 anonymous requests and was shown on its own with its failures; the offline example made no more. The console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49367907093) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49367907076) passed.
 
 ## Failed and cancelled candidates — 2026-12-14
 
