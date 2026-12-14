@@ -1,5 +1,21 @@
 # RunDiff validation record
 
+## Default-branch baseline for new branches — 2026-12-14
+
+- Seven public pull request runs were checked with the app's loading code and an authenticated read-only transport. Two vitejs/vite runs had earlier successes on their own branch and did not use the fallback. The other five did:
+
+| Run | Baseline branch | Requests | Candidate jobs with a baseline |
+| --- | --- | ---: | ---: |
+| [fastapi Test](https://github.com/fastapi/fastapi/actions/runs/49354366253) | master | 11 | 22/22 |
+| [fastapi Build Docs](https://github.com/fastapi/fastapi/actions/runs/49354366304) | master | 11 | 16/16 |
+| [flask Tests](https://github.com/pallets/flask/actions/runs/41077327268) | main | 10 | 12/12 |
+| [cli Unit and Integration Tests](https://github.com/cli/cli/actions/runs/49310130167) | trunk | 11 | no candidate jobs |
+| [cli Lint](https://github.com/cli/cli/actions/runs/49310130338) | trunk | 11 | no candidate jobs |
+
+- The two cli runs failed without any jobs, so their baselines load but there is nothing to compare.
+- Local built site at 390 px: an anonymous analysis of the flask run made 10 requests and showed a 38 s median against a 33 s candidate. The different-branch notice appeared in the history, the replay, and the copied Markdown. Replay and return made no requests, and scroll width was 390 px.
+- Local verification: `npm run check` checked 40 JavaScript files, `npm test` passed 95 tests, and `npm run build` produced the static site. New tests cover forks, reruns, the shared request limit, long branch names, and staying on the candidate's branch when it has a success.
+
 ## History replay and API cost — 2026-12-14
 
 - Public workflows were measured before and after the change with the same discovery and loading code. An authenticated read-only transport was used to avoid exhausting the shared anonymous quota; the app itself still sends no credentials. Every workflow measured both times selected the same five baselines.

@@ -121,6 +121,10 @@ The UI additionally accepts `onReplayBaseline({ runId })` and `onReturnToHistory
 
 `loadHistory` and `loadPrevious` in `src/github/load.js` combine discovery and loading. They reuse run metadata from discovery, so each snapshot costs only its job pages. `excludedReruns` counts successful reruns newer than the oldest selected baseline, or all observed ones when the sample is not full. History discovery rejects an unfinished candidate before listing runs.
 
+## v0.10 default-branch fallback
+
+When the candidate's own branch has no usable earlier success, discovery searches the base repository's default branch within the same 24-listing limit. `loadHistory` and `loadPrevious` then return a `branchNote` string; otherwise it is `null`. `analyzeHistory` accepts `branchNote`, returns it, and places it first in `warnings`. Integration adds the same note first to the warnings of a pair found or opened this way. `branch` in a history result is the baseline branch. Baselines from two branches are never combined.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
