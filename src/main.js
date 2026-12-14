@@ -61,9 +61,9 @@ async function compareHistory(load) {
   ui.setHistoryResult(null);
   ui.setLoading(true);
   try {
-    const { candidate, baselines, branch, branchNote, excludedReruns } = await load(controller.signal);
+    const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason } = await load(controller.signal);
     if (currentRequest !== requestNumber) return;
-    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns });
+    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason });
     historySession = { history: historyResult, candidate, baselines };
     ui.setHistoryResult(historyResult);
   } catch (error) {

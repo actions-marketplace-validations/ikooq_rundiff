@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## Runs without a baseline — 2026-12-15
+
+- Problem: of 125 recent runs across 16 public repositories (one per workflow, 62 failed and 63 successful), 15 ended with only an error: 7 failed and 8 successful. For 12, no earlier success was found. For 3, GitHub answered 404 for the workflow's run list because the organization requires the workflow, and RunDiff wrongly said the run was not found.
+- All 15 now load with the app's code and an authenticated read-only transport, in 3–5 requests. Six of the seven failed runs name the first failed job and step; the seventh has no jobs, and its elapsed time stays unknown. The flask run that has a baseline still uses five and 10 requests.
+- Built site in the browser at 390 px, anonymous: [a failed cargo run](https://github.com/rust-lang/cargo/actions/runs/49227196389) used 5 requests and showed 11 failures starting with `rustfmt`. Export was available, the offline example was unchanged, and there was no horizontal overflow or console error.
+- Tests cover the reason in both exports, organization workflows, a deleted fork, and hostile text. They also check that outages, quota, malformed listings, and unfinished runs remain errors.
+- A queue-time view was considered and left out: only 1 of 56 sampled runs spent over a minute and a fifth of its time with no job running.
+- Local verification: `npm run check` checked 45 JavaScript files, `npm test` passed 113 tests, and `npm run build` produced the static site.
+
 ## Failed and cancelled candidates — 2026-12-14
 
 - Problem: in a survey of recent public runs, failed candidates were reported as large speedups. [tokio CI](https://github.com/tokio-rs/tokio/actions/runs/49199619419) failed in 1 m 26 s and was shown 22 m 53 s faster than its baseline; the failed job was not named near the result.

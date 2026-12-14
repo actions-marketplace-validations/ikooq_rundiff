@@ -126,11 +126,25 @@ export function renderMarkdownSummary(comparison) {
   return output;
 }
 
+function runAloneLines(history) {
+  const jobs = history.jobs.slice(0, 10);
+  return [
+    '## RunDiff run summary', '',
+    `- **Run:** ${runReference(history.candidate)} — ${outcome(history.candidate)}`,
+    `- **Workflow:** ${safeText(history.candidate.workflowName, 120)} (${safeText(history.candidate.repository, 120)})`,
+    `- **Elapsed time:** ${duration(history.candidateDurationMs)}.`,
+    `- **No baseline:** ${safeText(history.noBaselineReason, 260)}`,
+    ...failureLines(history.candidate),
+    ...(jobs.length ? ['', '### Jobs (up to 10)', '', '| Job | Outcome | Elapsed |', '| --- | --- | ---: |',
+      ...jobs.map((job) => `| ${safeText(job.name, 120)} | ${safeText(job.ambiguous ? 'Ambiguous name' : job.candidateConclusion ?? 'Unknown', 40)} | ${duration(job.candidateDurationMs)} |`)] : []),
+  ];
+}
+
 /** Bounded, plain Markdown summary of a five-run history investigation. */
 export function renderHistoryMarkdownSummary(history) {
   if (!history?.candidate || !Array.isArray(history.sampleRuns) || !Array.isArray(history.jobs) ||
       !Array.isArray(history.warnings)) throw new Error('Analyze a run history before copying a Markdown summary.');
-  const lines = [
+  const lines = history.noBaselineReason ? runAloneLines(history) : [
     '## RunDiff history', '',
     `- **Candidate:** ${runReference(history.candidate)} — ${outcome(history.candidate)}`,
     `- **Workflow:** ${safeText(history.candidate.workflowName, 120)} (${safeText(history.candidate.repository, 120)})`,

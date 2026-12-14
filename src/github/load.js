@@ -1,24 +1,37 @@
 import { fetchRun } from './client.js';
-import { findHistoricalSuccessfulRuns, findPreviousSuccessfulRun } from './previous.js';
+import { NoBaselineError, findHistoricalSuccessfulRuns, findPreviousSuccessfulRun } from './previous.js';
 
 /**
  * Discover and load a candidate with its earlier successes. Run metadata from
- * discovery is reused, so each snapshot costs only its job pages.
+ * discovery is reused, so each snapshot costs only its job pages. Without a
+ * usable baseline, the candidate is still loaded with the reason.
  */
 export async function loadHistory(candidateUrl, { fetchImpl = globalThis.fetch, signal } = {}) {
-  const found = await findHistoricalSuccessfulRuns(candidateUrl, { fetchImpl, signal });
+  let found;
+  try { found = await findHistoricalSuccessfulRuns(candidateUrl, { fetchImpl, signal }); } catch (error) {
+    if (!(error instanceof NoBaselineError)) throw error;
+    const candidate = await fetchRun(error.candidateUrl, { fetchImpl, signal, runMetadata: error.candidateRun });
+    return { candidate, baselines: [], branch: null, branchNote: null, excludedReruns: 0, noBaselineReason: error.message };
+  }
   const candidate = await fetchRun(found.candidateUrl, { fetchImpl, signal, runMetadata: found.candidateRun });
   const baselines = [];
   for (let index = 0; index < found.baselineUrls.length; index += 2) {
     baselines.push(...await Promise.all(found.baselineUrls.slice(index, index + 2).map((url, offset) =>
       fetchRun(url, { fetchImpl, signal, runMetadata: found.baselineRuns[index + offset] }))));
   }
-  return { candidate, baselines, branch: found.branch, branchNote: found.branchNote, excludedReruns: found.excludedReruns };
+  return { candidate, baselines, branch: found.branch, branchNote: found.branchNote, excludedReruns: found.excludedReruns,
+    noBaselineReason: null };
 }
 
 /** Discover and load the nearest earlier success with its candidate. */
 export async function loadPrevious(candidateUrl, { fetchImpl = globalThis.fetch, signal } = {}) {
-  const found = await findPreviousSuccessfulRun(candidateUrl, { fetchImpl, signal });
+  let found;
+  try { found = await findPreviousSuccessfulRun(candidateUrl, { fetchImpl, signal }); } catch (error) {
+    if (error instanceof NoBaselineError && error.candidateRun?.status === 'completed') {
+      throw new Error(`${error.message} To see this run on its own, choose Compare with history.`);
+    }
+    throw error;
+  }
   const [baseline, candidate] = await Promise.all([
     fetchRun(found.baselineUrl, { fetchImpl, signal, runMetadata: found.baselineRun }),
     fetchRun(found.candidateUrl, { fetchImpl, signal, runMetadata: found.candidateRun }),

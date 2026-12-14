@@ -73,11 +73,17 @@ Choose **Compare with history**, paste one public completed run URL, and select 
 
 ### New branches and pull requests
 
-If the candidate's own branch has no usable earlier success, both one-URL modes look at the repository's default branch instead. One usable success on the candidate's branch is enough to stay there, and the two branches are never mixed in one sample. The result names the baseline branch, and the notice stays in the replay, Markdown summary, and HTML report. A different branch has different code, and a pull request can trigger different jobs, so check job coverage before reading the total. A workflow that never succeeded on the default branch still has no baseline.
+If the candidate's own branch has no usable earlier success, both one-URL modes look at the repository's default branch instead. One usable success on the candidate's branch is enough to stay there, and the two branches are never mixed in one sample. The result names the baseline branch, and the notice stays in the replay, Markdown summary, and HTML report. A different branch has different code, and a pull request can trigger different jobs, so check job coverage before reading the total. A workflow that never succeeded on either branch has no baseline; see the next section.
 
 For example, [this pallets/flask pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268) is compared with `main`.
 
 ![RunDiff comparing a flask pull request run with five earlier successes on main, with a notice that the branches differ](docs/images/pull-request.png)
+
+### Runs without a baseline
+
+Some runs have nothing to compare with: the workflow never succeeded on either branch, only reruns succeeded, the fork was deleted, the search reached its limit, or GitHub does not list earlier runs because the organization requires the workflow. **Compare with history** then shows the run on its own: elapsed time, what failed first, its jobs, and the reason there is no baseline. Markdown and HTML exports work too. Without a baseline, RunDiff does not say whether the run was unusual. Network and quota problems are still reported as errors.
+
+For example, [this failed cargo pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Frust-lang%2Fcargo%2Factions%2Fruns%2F49227196389) had no earlier success when checked on 2026-12-14.
 
 ### Failed and cancelled runs
 

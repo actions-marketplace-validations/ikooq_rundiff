@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.12.0: a useful result without a baseline
+
+A run with no earlier success used to end with only an error, even when GitHub had returned everything about it. **Compare with history** now shows that run on its own: elapsed time, what failed first, its jobs, and why there is no baseline. Workflows required by an organization no longer produce a misleading "Run or attempt not found". Measurements and limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.11.0: failed runs are no longer "faster"
 
 A run that failed after one minute used to be shown as more than 90% faster than a complete one. RunDiff now labels such a difference **Not a speedup** and shows **What failed first**: the unsuccessful jobs by finish time, the failed step, and a link to the log. Both appear in history, pairs, Markdown, and HTML exports. Order is an observation, not a proven cause. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
