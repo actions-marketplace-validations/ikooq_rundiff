@@ -71,6 +71,9 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
   const get = path => getGithubJson(path, { fetchImpl, signal });
   const base = `/repos/${repository}/actions/runs/${runId}`;
   const run = runMetadata ?? await get(attempt === null ? base : `${base}/attempts/${attempt}`);
+  if (!run || typeof run !== 'object' || Array.isArray(run)) {
+    throw new Error('GitHub returned invalid run metadata.');
+  }
   const selectedAttempt = attempt ?? run.run_attempt;
   if (run.id !== runId || !Number.isSafeInteger(selectedAttempt) || selectedAttempt < 1 || run.run_attempt !== selectedAttempt) {
     throw new Error('GitHub returned inconsistent run or attempt metadata.');
@@ -80,7 +83,7 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
   const seenIds = new Set();
   for (let page = 1; page <= 100; page++) {
     const result = await get(`${base}/attempts/${selectedAttempt}/jobs?per_page=100&page=${page}`);
-    if (!Array.isArray(result.jobs) || !Number.isSafeInteger(result.total_count) || result.total_count < 0 || result.jobs.length > 100) {
+    if (!result || typeof result !== 'object' || Array.isArray(result) || !Array.isArray(result.jobs) || !Number.isSafeInteger(result.total_count) || result.total_count < 0 || result.jobs.length > 100) {
       throw new Error('GitHub returned an invalid jobs page.');
     }
     if (expectedTotal !== null && result.total_count !== expectedTotal) throw new Error('Run jobs changed while loading. Retry after the run has completed.');

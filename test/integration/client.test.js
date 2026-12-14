@@ -71,6 +71,12 @@ test('handles empty attempts and rejects mismatched metadata', async () => {
   assert.equal(empty.completedAt, null);
   await assert.rejects(fetchRun(url, { fetchImpl: async () => json({ ...run, id: 456 }) }), /inconsistent/);
 });
+
+test('malformed null API payloads produce useful errors', async () => {
+  await assert.rejects(fetchRun(url, { fetchImpl: async () => json(null) }), /invalid run metadata/);
+  let call = 0;
+  await assert.rejects(fetchRun(url, { fetchImpl: async () => json(call++ === 0 ? run : null) }), /invalid jobs page/);
+});
 test('actionable HTTP and network errors', async () => {
   for (const [status, headers, message] of [[404, {}, /public/], [429, {}, /rate limit/], [403, { 'x-ratelimit-remaining': '0' }, /rate limit/], [403, {}, /denied/], [503, {}, /503/], [504, {}, /504/]]) {
     await assert.rejects(fetchRun(url, { fetchImpl: async () => json({}, status, headers) }), message);
