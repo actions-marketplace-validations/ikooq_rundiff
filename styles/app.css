@@ -1431,3 +1431,13 @@ input[type=file]::file-selector-button {
 .failures h2 { margin:0 0 10px }
 .failures ol { margin:0; padding-left:22px; display:grid; gap:12px }
 .failure-meta { display:flex; flex-wrap:wrap; gap:4px 16px; color:var(--muted); font-size:13px }
+.different-jobs {
+  border-left:4px solid var(--muted);
+  background:var(--surface);
+  border-radius:0 12px 12px 0;
+  padding:18px 22px;
+  margin-top:20px;
+  overflow-wrap:anywhere
+}
+.different-jobs h2 { margin:0 0 10px }
+.different-jobs ul { padding-left:22px }

@@ -23,7 +23,7 @@ export function renderReport(result) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>RunDiff comparison report</title><style>body{font:16px/1.6 system-ui,sans-serif;margin:auto;padding:32px;max-width:1100px;color:#17212f;background:#f7f9fc}h1{letter-spacing:-.04em}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid #cad3df;overflow-wrap:anywhere}th{font-weight:600}p,li{overflow-wrap:anywhere}.table{overflow-x:auto}small{color:#465467}@media print{body{padding:0;background:white}}</style></head>
 <body><h1>RunDiff comparison</h1><p><strong>Baseline:</strong> ${baseline}<br><strong>Candidate:</strong> ${candidate}</p>
-<p>Run elapsed time: ${duration(result.summary.baselineDurationMs)} → ${duration(result.summary.candidateDurationMs)} (${delta(result.summary.deltaMs)}).</p>
+<p>Run elapsed time: ${duration(result.summary.baselineDurationMs)} → ${duration(result.summary.candidateDurationMs)} (${delta(result.summary.deltaMs)}).${result.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>
 ${failureSection(result.candidate)}
 <p>Observed timing differences do not establish a root cause. GitHub run elapsed time ends at the latest known job completion; parallel job times are never summed.</p>
 ${result.warnings.length ? `<h2>Warnings</h2><ul>${result.warnings.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
@@ -48,7 +48,7 @@ export function renderHistoryReport(history) {
 <h1>RunDiff history</h1><p><strong>Candidate:</strong> ${escapeHtml(candidate.repository)} · ${escapeHtml(candidate.workflowName)} · #${escapeHtml(candidate.runId)} / attempt ${escapeHtml(candidate.attempt)} · ${escapeHtml(candidate.conclusion ?? candidate.status ?? 'Unknown')}</p>
 ${alone ? `<p><strong>No baseline:</strong> ${escapeHtml(history.noBaselineReason)}</p>
 <p>Elapsed time: ${duration(history.candidateDurationMs)}.</p>` : `<p><strong>Baseline branch:</strong> ${escapeHtml(history.branch ?? 'Unknown')}. ${escapeHtml(history.sampleCount)} of ${escapeHtml(history.discoveredCount)} earlier successes have known elapsed time.</p>
-<p>Earlier median ${duration(history.baselineMedianMs)} (range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}); candidate ${duration(history.candidateDurationMs)}; observed change ${delta(history.deltaMs)}.</p>`}
+<p>Earlier median ${duration(history.baselineMedianMs)} (range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}); candidate ${duration(history.candidateDurationMs)}; observed change ${delta(history.deltaMs)}.${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>`}
 ${failureSection(candidate)}
 <p>Each run is one observation. Timing differences do not establish a cause. Parallel job durations are not summed.</p>
 ${alone ? '' : `<h2>Earlier runs</h2><table><thead><tr><th>Run</th><th>Attempt</th><th>Elapsed time</th></tr></thead><tbody>${rows}</tbody></table>`}

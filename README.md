@@ -85,6 +85,12 @@ Some runs have nothing to compare with: the workflow never succeeded on either b
 
 For example, [this failed cargo pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Frust-lang%2Fcargo%2Factions%2Fruns%2F49227196389) had no earlier success when checked on 2026-12-14.
 
+### Different jobs ran
+
+Path filters, conditions, and workflow changes can make a run skip its long jobs. Such a run is short, not fast. When jobs that ran on only one side finished after the other side's whole elapsed time, RunDiff labels the difference **Different jobs ran** instead of showing a percentage, and names those jobs. History applies this when it holds for at least half of the timed earlier runs. Jobs that ended earlier do not trigger it, so a small extra job does not hide a real change. Jobs are matched by exact name, so a renamed job also counts as different.
+
+For example, [this biome benchmark run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fbiomejs%2Fbiome%2Factions%2Fruns%2F49243992398) took 20 s against a median of 26 m 34 s. Only one of its jobs ran.
+
 ### Failed and cancelled runs
 
 A run that fails early is short, not fast. When the shorter side of a comparison did not succeed, RunDiff labels the difference **Not a speedup** (or **Not a slowdown** for an unsuccessful baseline) instead of calling it faster or slower. The same rule applies to each job and step. A failed run that took longer keeps its measured difference.

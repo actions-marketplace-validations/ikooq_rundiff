@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.13.0: a run that skipped its jobs is no longer "faster"
+
+A run that skips its long jobs is short, and RunDiff used to report that as a speedup without mentioning the missing jobs. It now labels the difference **Different jobs ran** and names the jobs, in history, pairs, Markdown, and HTML exports. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.12.0: a useful result without a baseline
 
 A run with no earlier success used to end with only an error, even when GitHub had returned everything about it. **Compare with history** now shows that run on its own: elapsed time, what failed first, its jobs, and why there is no baseline. Workflows required by an organization no longer produce a misleading "Run or attempt not found". Measurements and limits are in [VALIDATION.md](VALIDATION.md).
