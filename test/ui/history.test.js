@@ -254,3 +254,39 @@ test('a history baseline opens in replay and returns without losing the history'
     globalThis.document = oldDocument;
   }
 });
+
+test('a failed candidate shows the first failure and neutral timing in both views', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const demo = createHistoryDemo();
+    demo.candidate = { ...demo.baselines[0], repository: 'owner/repo', runId: 500, url: 'https://github.com/owner/repo/actions/runs/500',
+      conclusion: 'failure', completedAt: demo.baselines[0].jobs[1].completedAt,
+      jobs: [{ ...demo.baselines[0].jobs[1], name: '<b>lint</b>', conclusion: 'failure',
+        steps: demo.baselines[0].jobs[1].steps.map((step, index) => ({ ...step, conclusion: index ? 'failure' : 'success' })) }] };
+    for (const baseline of demo.baselines) baseline.repository = 'owner/repo';
+    const texts = () => find(root, (node) => typeof node.textContent === 'string' && node.textContent).map((node) => node.textContent);
+    const check = () => {
+      assert.ok(texts().includes('What failed first'));
+      assert.ok(texts().includes('<b>lint</b>'));
+      assert.ok(texts().includes(' / Lint'));
+      assert.ok(texts().includes('Not a speedup'));
+      assert.ok(!texts().some((text) => /faster|Faster/.test(text)));
+      const log = find(root, (node) => node.tagName === 'A' && node.textContent === 'Open log on GitHub')[0];
+      assert.equal(log.getAttribute('href'), 'https://github.com/owner/repo/actions/runs/500/job/2');
+      assert.equal(log.getAttribute('rel'), 'noopener noreferrer');
+    };
+    ui.setHistoryResult(analyzeHistory(demo.candidate, demo.baselines));
+    check();
+    ui.setResult(compareRuns(demo.baselines[0], demo.candidate));
+    check();
+    const success = createDemo();
+    ui.setResult(compareRuns(success.baseline, success.candidate));
+    assert.ok(!texts().includes('What failed first'));
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});

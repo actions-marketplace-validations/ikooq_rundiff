@@ -1,4 +1,5 @@
 import { parseTimestamp } from './time.js';
+import { stoppedEarlyWarning } from './outcome.js';
 
 /**
  * Pure deterministic comparison engine for two normalized GitHub Actions RunSnapshots.
@@ -327,6 +328,8 @@ export function compareRuns(baseline, candidate) {
   const summaryCandidateDurationMs = computeDurationMs(candidate);
   const summaryDelta = computeDelta(summaryBaselineDurationMs, summaryCandidateDurationMs);
 
+  const stopped = stoppedEarlyWarning(summaryDelta.deltaMs, baseline, candidate);
+  if (stopped) addWarning(stopped);
   if (summaryBaselineDurationMs === null) {
     addWarning('Baseline run duration is unknown.');
   }

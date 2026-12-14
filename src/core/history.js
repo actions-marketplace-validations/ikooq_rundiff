@@ -1,4 +1,5 @@
 import { compareRuns } from './compare.js';
+import { stoppedEarlyWarning } from './outcome.js';
 
 export const HISTORY_SAMPLE_LIMIT = 5;
 
@@ -75,6 +76,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   const warnings = [];
   // First, so bounded exports always keep it.
   if (branchNote) warnings.push(branchNote);
+  const stopped = stoppedEarlyWarning(deltaMs, null, candidate);
+  if (stopped) warnings.push(stopped);
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);

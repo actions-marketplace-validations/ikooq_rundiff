@@ -8,9 +8,11 @@ import { absentSide, describeChange, describeStatus, safeHttpUrl, statusText } f
 import { defaultDirection, directionText, sortRows } from "./sort.js";
 import { buildHistoryShareUrl, buildShareUrl, normalizePublicRunUrl, parseShareParams } from "./share.js";
 import { activityAt, buildTimeline } from "../core/timeline.js";
+import { describeFailures, stoppedEarly } from "../core/outcome.js";
 import { parseRunUrl as parseGithubRunUrl } from '../github/client.js';
 
 let nextMountId = 1;
+const MAX_FAILURES = 5;
 
 function appendNodes(node, child) {
   if (child == null || child === false) return;
@@ -536,7 +538,7 @@ export function mountApp(root, callbacks = {}) {
     const name = typeof row.name === "string" && row.name ? row.name : "Unnamed";
     const key = rowKey(row, index);
     const change = describeChange(row.change);
-    const delta = describeDelta(row.deltaMs, row.deltaPercent);
+    const delta = describeDelta(row.deltaMs, row.deltaPercent, stoppedEarly(row.deltaMs, row.baseline, row.candidate));
     const steps = kind === "job" ? rowsOf(row.steps) : [];
     const open = kind === "job" && state.expanded.has(key);
     const nameId = nid(kind === "job" ? "job-name" : "step-name");
@@ -734,9 +736,42 @@ export function mountApp(root, callbacks = {}) {
     ]);
   }
 
+  function renderFailures(run) {
+    const failures = describeFailures(run);
+    if (!failures.unsuccessful) return null;
+    const { items } = failures;
+    const headingId = `${uid}-failures`;
+    const runUrl = safeHttpUrl(run.url);
+    const external = (url, text, label) => h("a", {
+      attrs: { href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${label} (opens in a new tab)` }, text });
+    return h("section", { className: "section failures", attrs: { "aria-labelledby": headingId } }, [
+      h("h2", { id: headingId, text: items.length && items[0].conclusion === "cancelled" ? "What was cancelled" : "What failed first" }),
+      items.length ? h("ol", {}, items.slice(0, MAX_FAILURES).map((item) => {
+        const url = safeHttpUrl(item.url);
+        return h("li", {}, [
+          h("strong", { text: item.name }),
+          h("span", { text: item.step ? ` / ${item.step}` : " / no failed step reported" }),
+          h("span", { className: "failure-meta" }, [
+            h("span", { text: `${describeStatus({ status: "completed", conclusion: item.conclusion }).label}${item.elapsedMs === null ? "" : ` at ${replayTime(item.elapsedMs)}`}` }),
+            url ? external(url, "Open log on GitHub", `Open log of ${item.name} on GitHub`) : null,
+          ]),
+        ]);
+      })) : h("p", {}, [
+        h("span", { text: failures.noJobs
+          ? "GitHub lists no jobs for this run, so it ended before any job started. "
+          : "No single job reports a failure. " }),
+        runUrl ? external(runUrl, "Open the run on GitHub", "Open the run on GitHub") : null,
+      ]),
+      items.length > MAX_FAILURES ? h("p", { className: "note", text: `${items.length - MAX_FAILURES} more not shown here.` }) : null,
+      failures.otherCancelled ? h("p", { className: "note", text: `${failures.otherCancelled} other job${failures.otherCancelled === 1 ? " was" : "s were"} cancelled.` }) : null,
+      items.length > 1 ? h("p", { className: "note", text: "Ordered by finish time. An earlier failure can lead to later ones, but the order does not prove it." }) : null,
+    ]);
+  }
+
   function renderHistory() {
     const history = state.history;
-    const delta = describeDelta(history.deltaMs, history.deltaPercent);
+    const stopped = stoppedEarly(history.deltaMs, null, history.candidate);
+    const delta = describeDelta(history.deltaMs, history.deltaPercent, stopped);
     const warnings = history.warnings ?? [];
     const sampleLinks = history.sampleRuns.map((run) => {
       const url = normalizePublicRunUrl(run.url);
@@ -786,8 +821,9 @@ export function mountApp(root, callbacks = {}) {
         h("div", { className: "figures" }, [
           figure("Earlier median", formatDuration(history.baselineMedianMs), "neutral", "•"),
           figure("Candidate", formatDuration(history.candidateDurationMs), "neutral", "•"),
-          figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, formatPercent(history.deltaPercent)),
+          figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, stopped ? "Not a speedup" : formatPercent(history.deltaPercent)),
         ]),
+        renderFailures(history.candidate),
         h("p", { className: "history-spread", text: `Earlier elapsed range: ${formatDuration(history.baselineMinMs)}–${formatDuration(history.baselineMaxMs)}. ${history.sampleCount}/${history.discoveredCount} discovered runs have known elapsed time.` }),
         h("section", { className: "history-chart", attrs: { "aria-label": "Individual elapsed run times" } }, [
           h("h3", { text: "Every measured run" }),
@@ -833,7 +869,8 @@ export function mountApp(root, callbacks = {}) {
     }
 
     state.replayTimeline = buildTimeline(state.comparison);
-    const summary = summarizeChange(state.comparison.summary);
+    const summary = summarizeChange(state.comparison.summary,
+      stoppedEarly(state.comparison.summary?.deltaMs, state.comparison.baseline, state.comparison.candidate));
     outcome.append(
       h("span", { className: "mark", attrs: { "aria-hidden": "true" }, text: summary.mark }),
       h("span", { text: ` ${summary.sentence}` }),
@@ -877,6 +914,7 @@ export function mountApp(root, callbacks = {}) {
           text: "These times are elapsed durations. Parallel jobs are not added together.",
         }),
       ]),
+      renderFailures(state.comparison.candidate),
       renderReplay(),
       warningBlock,
       h("section", { className: "section job-section", attrs: { "aria-labelledby": `${uid}-jobs` } }, [
