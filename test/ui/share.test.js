@@ -85,3 +85,11 @@ test('normalizePublicRunUrl strips trailing slash and rejects ports', () => {
     null
   );
 });
+
+test('duplicate share parameters are ignored with a warning', () => {
+  const duplicateBaseline = parseShareParams(`?baseline=${encodeURIComponent(BASELINE)}&baseline=${encodeURIComponent(CANDIDATE)}&candidate=${encodeURIComponent(CANDIDATE)}`);
+  assert.deepEqual(duplicateBaseline, { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'pair', hadInvalid: true });
+
+  const duplicateMode = parseShareParams(`?mode=history&mode=pair&candidate=${encodeURIComponent(CANDIDATE)}`);
+  assert.deepEqual(duplicateMode, { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'pair', hadInvalid: true });
+});

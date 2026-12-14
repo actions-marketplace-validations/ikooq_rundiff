@@ -89,15 +89,19 @@ export function parseShareParams(search) {
     return { baselineUrl: null, candidateUrl: null, mode: 'pair', hadInvalid: true };
   }
 
-  const rawBaseline = params.get('baseline');
-  const rawCandidate = params.get('candidate');
-  const rawMode = params.get('mode');
+  const baselines = params.getAll('baseline');
+  const candidates = params.getAll('candidate');
+  const modes = params.getAll('mode');
+  const rawBaseline = baselines.length === 1 ? baselines[0] : null;
+  const rawCandidate = candidates.length === 1 ? candidates[0] : null;
+  const rawMode = modes.length === 1 ? modes[0] : null;
   const mode = rawMode === 'history' ? 'history' : 'pair';
 
   const baselineUrl = rawBaseline !== null ? normalizePublicRunUrl(rawBaseline) : null;
   const candidateUrl = rawCandidate !== null ? normalizePublicRunUrl(rawCandidate) : null;
 
   const hadInvalid =
+    baselines.length > 1 || candidates.length > 1 || modes.length > 1 ||
     (rawBaseline !== null && baselineUrl === null) ||
     (rawCandidate !== null && candidateUrl === null) ||
     (rawMode !== null && rawMode !== 'history') ||
