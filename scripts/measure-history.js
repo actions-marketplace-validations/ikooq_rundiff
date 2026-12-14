@@ -1,6 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { findHistoricalSuccessfulRuns } from '../src/github/previous.js';
-import { fetchRun } from '../src/github/client.js';
+import { loadHistory } from '../src/github/load.js';
 import { analyzeHistory } from '../src/core/history.js';
 
 const candidateUrl = process.argv[2];
@@ -15,13 +14,8 @@ if (!candidateUrl) {
   };
   const started = performance.now();
   try {
-    const found = await findHistoricalSuccessfulRuns(candidateUrl, { fetchImpl });
-    const candidate = await fetchRun(found.candidateUrl, { fetchImpl, runMetadata: found.candidateRun });
-    const baselines = [];
-    for (let index = 0; index < found.baselineUrls.length; index += 2) {
-      baselines.push(...await Promise.all(found.baselineUrls.slice(index, index + 2).map((url) => fetchRun(url, { fetchImpl }))));
-    }
-    const result = analyzeHistory(candidate, baselines, found);
+    const { candidate, baselines, branch, excludedReruns } = await loadHistory(candidateUrl, { fetchImpl });
+    const result = analyzeHistory(candidate, baselines, { branch, excludedReruns });
     console.log(JSON.stringify({ requests, elapsedMs: Math.round(performance.now() - started),
       baselineCount: result.discoveredCount, timedCount: result.sampleCount,
       candidateConclusion: candidate.conclusion, deltaMs: result.deltaMs }));

@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.9.0: from history to replay, for fewer API requests
+
+Each earlier run in a history result now has a **Replay** button. It opens that run beside the candidate with jobs, steps, and the shared clock, and **Back to history** returns to the same result. Both use snapshots already loaded, so neither makes an API request. Previously this meant copying two URLs into another form, losing the history, and downloading both runs again.
+
+A history analysis now needs about 8–9 anonymous API requests instead of 13–19 on the measured public workflows. Run metadata from the listing is reused, and long histories are narrowed by creation time instead of being read page by page. If run numbers and creation times disagree, the complete search still runs. An unfinished candidate is rejected after one request. The count of excluded reruns now covers only reruns that could have entered the sample. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.8.0: reliable history and rerun replay
 
 The first screen now opens the one-URL history workflow; explicit pair links still open the two-run form without fetching automatically. History discovery no longer fails automatically after 300 listed successes. It filters by the candidate creation time, divides saturated GitHub API result windows, and returns early only when run numbers prove the nearest eligible baselines. A 24-listing-request ceiling and the anonymous API quota remain practical limits; an unverified result is never presented as nearest.

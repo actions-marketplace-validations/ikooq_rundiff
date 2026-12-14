@@ -29,10 +29,10 @@ test('selects the highest earlier run_number, not response order, and pins attem
       listed(496, 46, { run_attempt: 3 })
     ] });
   } });
-  assert.deepEqual(result, {
-    baselineUrl: 'https://github.com/owner/repo/actions/runs/496/attempts/3',
-    candidateUrl: `${url}/attempts/2`
-  });
+  assert.equal(result.baselineUrl, 'https://github.com/owner/repo/actions/runs/496/attempts/3');
+  assert.equal(result.candidateUrl, `${url}/attempts/2`);
+  assert.equal(result.baselineRun.id, 496);
+  assert.equal(result.candidateRun.id, 500);
   assert.match(calls[0], /\/runs\/500\/attempts\/2$/);
   const search = new URL(calls[1]);
   assert.match(search.pathname, /\/workflows\/12\/runs$/);

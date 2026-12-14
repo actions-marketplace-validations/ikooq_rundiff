@@ -22,7 +22,8 @@ test('selects five highest earlier first attempts across unordered pages', async
   } });
   assert.deepEqual(result.baselineUrls.map((item) => Number(item.match(/runs\/(\d+)/)[1])),
     [449, 448, 447, 446, 450]);
-  assert.equal(result.excludedReruns, 1);
+  // Run 44 is older than every selected baseline, so it displaced nothing.
+  assert.equal(result.excludedReruns, 0);
   assert.equal(result.candidateUrl, `${url}/attempts/1`);
   assert.equal(calls.length, 3);
 });

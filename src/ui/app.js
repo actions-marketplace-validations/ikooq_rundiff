@@ -220,6 +220,8 @@ export function mountApp(root, callbacks = {}) {
   const onCompare = typeof callbacks.onCompare === "function" ? callbacks.onCompare : null;
   const onComparePrevious = typeof callbacks.onComparePrevious === "function" ? callbacks.onComparePrevious : null;
   const onCompareHistory = typeof callbacks.onCompareHistory === "function" ? callbacks.onCompareHistory : null;
+  const onReplayBaseline = typeof callbacks.onReplayBaseline === "function" ? callbacks.onReplayBaseline : null;
+  const onReturnToHistory = typeof callbacks.onReturnToHistory === "function" ? callbacks.onReturnToHistory : null;
   const onDemo = typeof callbacks.onDemo === "function" ? callbacks.onDemo : null;
   const onHistoryDemo = typeof callbacks.onHistoryDemo === "function" ? callbacks.onHistoryDemo : null;
   const onImport = typeof callbacks.onImport === "function" ? callbacks.onImport : null;
@@ -234,6 +236,7 @@ export function mountApp(root, callbacks = {}) {
     error: null,
     comparison: null,
     history: null,
+    fromHistory: false,
     sortMode: "source",
     sortDir: "asc",
     expanded: new Set(),
@@ -751,14 +754,23 @@ export function mountApp(root, callbacks = {}) {
     const known = [...history.sampleRuns.map((run) => run.durationMs), history.candidateDurationMs]
       .filter((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0);
     const max = Math.max(...known, 1);
-    const point = (label, value, candidate = false) => h("li", { className: `history-point${candidate ? ' is-candidate' : ''}` }, [
+    const point = (label, value, run = null, candidate = false) => h("li", { className: `history-point${candidate ? ' is-candidate' : ''}` }, [
       h("span", { className: "history-point-label", text: label }),
       h("span", { className: "history-point-track", attrs: { "aria-hidden": "true" } },
         value === null ? null : h("span", { className: "history-point-dot" })),
       h("strong", { text: formatDuration(value) }),
+      run && onReplayBaseline ? h("button", {
+        className: "secondary history-replay", type: "button", text: "Replay",
+        attrs: { "aria-label": `Replay candidate against earlier run #${run.runId}` },
+        on: { click: () => {
+          if (state.destroyed || state.loading) return;
+          onReplayBaseline({ runId: run.runId });
+          results.querySelector(".replay-heading")?.focus();
+        } },
+      }) : null,
     ]);
-    const points = history.sampleRuns.map((run, index) => point(`Earlier ${index + 1}`, run.durationMs));
-    points.push(point('Candidate', history.candidateDurationMs, true));
+    const points = history.sampleRuns.map((run, index) => point(`Earlier ${index + 1}`, run.durationMs, run));
+    points.push(point('Candidate', history.candidateDurationMs, null, true));
     points.forEach((node, index) => {
       const value = index < history.sampleRuns.length ? history.sampleRuns[index].durationMs : history.candidateDurationMs;
       const dot = node.querySelector?.('.history-point-dot');
@@ -780,6 +792,7 @@ export function mountApp(root, callbacks = {}) {
         h("section", { className: "history-chart", attrs: { "aria-label": "Individual elapsed run times" } }, [
           h("h3", { text: "Every measured run" }),
           h("p", { className: "note", text: "Each row is one run; dots share the same elapsed-time scale. Unknown times have no dot." }),
+          onReplayBaseline ? h("p", { className: "note", text: "Choose Replay to see jobs and steps of that run beside the candidate. The runs are already loaded, so it makes no API request." }) : null,
           h("ol", { className: "history-points" }, points),
         ]),
         h("p", { className: "note", text: "The median helps show normal variation. An observed difference is not a diagnosis or proof of a regression. Parallel job times are not summed." }),
@@ -844,6 +857,14 @@ export function mountApp(root, callbacks = {}) {
       : null;
 
     results.replaceChildren(...[
+      state.fromHistory && onReturnToHistory ? h("button", {
+        className: "secondary history-return", type: "button", text: "← Back to history",
+        on: { click: () => {
+          if (state.destroyed || state.loading) return;
+          onReturnToHistory();
+          results.querySelector(".history-intro h2")?.focus();
+        } },
+      }) : null,
       h("section", { className: "section summary", attrs: { "aria-labelledby": `${uid}-summary` } }, [
         h("h2", { id: `${uid}-summary`, text: "Wall-clock change" }),
         h("div", { className: "figures" }, [
@@ -1221,10 +1242,11 @@ export function mountApp(root, callbacks = {}) {
       clearMarkdownFallback();
       showError(message);
     },
-    setResult(comparison) {
+    setResult(comparison, { fromHistory = false } = {}) {
       if (state.destroyed) return;
       state.comparison = comparison && typeof comparison === "object" ? comparison : null;
       state.history = null;
+      state.fromHistory = state.comparison !== null && fromHistory === true;
       if (state.comparison) state.mode = 'pair';
       state.replayTimeline = state.comparison ? buildTimeline(state.comparison) : null;
       state.replayElapsedMs = state.replayTimeline?.available
@@ -1239,6 +1261,7 @@ export function mountApp(root, callbacks = {}) {
       if (state.destroyed) return;
       state.history = history && typeof history === "object" ? history : null;
       state.comparison = null;
+      state.fromHistory = false;
       state.replayTimeline = null;
       if (state.history) state.mode = "history";
       clearMarkdownFallback();

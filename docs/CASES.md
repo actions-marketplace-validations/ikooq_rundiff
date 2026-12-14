@@ -8,6 +8,8 @@ Choose **Compare with history** and paste [this RunDiff CI run](https://github.c
 
 The offline **Try history example** uses a deliberately larger difference so you can understand the view without relying on the API.
 
+The run also works as a test of the path from history to detail: choose **Replay** beside an earlier run, then **Back to history**. Neither makes an API request.
+
 ## Two URLs: a small ordinary comparison
 
 Choose **Compare two runs** and paste [baseline 48073243238](https://github.com/ikooq/rundiff/actions/runs/48073243238/attempts/1) and [candidate 48073941369](https://github.com/ikooq/rundiff/actions/runs/48073941369/attempts/1). Both have one job. Observed run elapsed time was **9 s → 8 s**; no comparison warnings appeared. This is a quick way to see the form, result, replay, and share link with little API usage.
