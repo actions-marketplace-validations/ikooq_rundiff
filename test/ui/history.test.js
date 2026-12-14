@@ -29,7 +29,7 @@ function element(tag) {
       if (!listeners.has(name)) listeners.set(name, []);
       listeners.get(name).push(callback);
     },
-    dispatchEvent: (event) => (listeners.get(event.type) ?? []).forEach((callback) => callback(event)),
+    dispatchEvent: (event) => (listeners.get(event.type) ?? []).map((callback) => callback(event)),
     click: () => node.dispatchEvent({ type: 'click', target: node, preventDefault() {} }),
     querySelector: () => null,
     focus: () => {},
@@ -94,6 +94,52 @@ test('history mode validates one URL, routes callbacks, shows sample, and clears
     ui.destroy();
   } finally {
     globalThis.document = oldDocument;
+  }
+});
+
+test('share links pin the attempt shown in history and pair results', async () => {
+  const oldDocument = globalThis.document;
+  const oldWindow = globalThis.window;
+  const oldNavigator = globalThis.navigator;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  globalThis.window = { location: { href: 'https://ikooq.github.io/rundiff/', search: '' } };
+  let copied = '';
+  Object.defineProperty(globalThis, 'navigator', { configurable: true,
+    value: { clipboard: { writeText: async (value) => { copied = value; } } } });
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const button = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name)[0];
+    const [baselineInput, candidateInput] = find(root, (node) => node.tagName === 'INPUT' && node.type === 'url');
+    const demo = createHistoryDemo();
+    demo.candidate.repository = 'owner/repo';
+    demo.candidate.runId = 900;
+    demo.candidate.attempt = 2;
+    demo.candidate.url = 'https://github.com/owner/repo/actions/runs/900/attempts/2';
+    for (const baseline of demo.baselines) baseline.repository = 'owner/repo';
+    candidateInput.value = 'https://github.com/owner/repo/actions/runs/900';
+    ui.setHistoryResult(analyzeHistory(demo.candidate, demo.baselines));
+    await Promise.all(button('Copy share link').click());
+    assert.equal(new URL(copied).searchParams.get('candidate'), demo.candidate.url);
+
+    const pair = createDemo();
+    pair.baseline.repository = pair.candidate.repository = 'owner/repo';
+    pair.baseline.runId = 901;
+    pair.candidate.runId = 902;
+    pair.baseline.url = 'https://github.com/owner/repo/actions/runs/901/attempts/1';
+    pair.candidate.url = 'https://github.com/owner/repo/actions/runs/902/attempts/2';
+    pair.candidate.attempt = 2;
+    baselineInput.value = 'https://github.com/owner/repo/actions/runs/901';
+    candidateInput.value = 'https://github.com/owner/repo/actions/runs/902';
+    ui.setResult(compareRuns(pair.baseline, pair.candidate));
+    await Promise.all(button('Copy share link').click());
+    assert.equal(new URL(copied).searchParams.get('baseline'), pair.baseline.url);
+    assert.equal(new URL(copied).searchParams.get('candidate'), pair.candidate.url);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+    globalThis.window = oldWindow;
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: oldNavigator });
   }
 });
 

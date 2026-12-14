@@ -30,6 +30,10 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
   if (typeof candidate.head_branch !== 'string' || !candidate.head_branch.trim()) {
     throw new Error('This run has no branch to search. Compare two run URLs manually.');
   }
+  const headRepositoryId = candidate.head_repository?.id;
+  if (!positiveInteger(headRepositoryId)) {
+    throw new Error('This run has no identifiable head repository. Compare two run URLs manually.');
+  }
 
   const branch = candidate.head_branch;
   const eligible = [];
@@ -57,7 +61,8 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
       if (seen.has(run.id)) throw new Error('GitHub returned duplicate workflow runs across pages.');
       seen.add(run.id);
       if (run.id !== runId && run.workflow_id === candidate.workflow_id &&
-          run.head_branch === branch && run.status === 'completed' && run.conclusion === 'success' &&
+          run.head_branch === branch && run.head_repository?.id === headRepositoryId &&
+          run.status === 'completed' && run.conclusion === 'success' &&
           run.run_number < candidate.run_number) {
         if (firstAttemptsOnly && run.run_attempt !== 1) excludedReruns++;
         else eligible.push(run);

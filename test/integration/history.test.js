@@ -4,9 +4,9 @@ import { findHistoricalSuccessfulRuns } from '../../src/github/previous.js';
 
 const url = 'https://github.com/owner/repo/actions/runs/500';
 const candidate = { id: 500, workflow_id: 12, head_branch: 'main', run_number: 50,
-  run_attempt: 1, status: 'completed', conclusion: 'failure' };
+  head_repository: { id: 42 }, run_attempt: 1, status: 'completed', conclusion: 'failure' };
 const listed = (id, run_number, rest = {}) => ({ id, workflow_id: 12, head_branch: 'main',
-  run_number, run_attempt: 1, status: 'completed', conclusion: 'success', ...rest });
+  head_repository: { id: 42 }, run_number, run_attempt: 1, status: 'completed', conclusion: 'success', ...rest });
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers });
 
 test('selects five highest earlier first attempts across unordered pages', async () => {
@@ -32,6 +32,15 @@ test('history excludes successful reruns and reports missing first-attempt sampl
       ? { total_count: 1, workflow_runs: [listed(499, 49, { run_attempt: 2 })] }
       : candidate,
   ) }), /only as reruns/);
+});
+
+test('history ignores successes from forks sharing the branch name', async () => {
+  const found = await findHistoricalSuccessfulRuns(url, { fetchImpl: async target => json(
+    target.includes('/workflows/')
+      ? { total_count: 2, workflow_runs: [listed(499, 49, { head_repository: { id: 99 } }), listed(498, 48)] }
+      : candidate,
+  ) });
+  assert.deepEqual(found.baselineUrls, ['https://github.com/owner/repo/actions/runs/498/attempts/1']);
 });
 
 test('history keeps pagination and HTTP error boundaries', async () => {

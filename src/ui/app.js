@@ -1089,9 +1089,15 @@ export function mountApp(root, callbacks = {}) {
 
   listen(shareButton, "click", async () => {
     if (state.destroyed || state.loading || typeof window === "undefined") return;
+    const shownHistory = state.history && matchesRun(candidateUrl.value, state.history.candidate);
+    const shownPair = state.comparison &&
+      matchesRun(baselineUrl.value, state.comparison.baseline) &&
+      matchesRun(candidateUrl.value, state.comparison.candidate);
     const shareUrl = state.mode === 'history'
-      ? buildHistoryShareUrl(window.location.href, candidateUrl.value)
-      : buildShareUrl(window.location.href, baselineUrl.value, candidateUrl.value);
+      ? buildHistoryShareUrl(window.location.href, shownHistory ? state.history.candidate.url : candidateUrl.value)
+      : buildShareUrl(window.location.href,
+        shownPair ? state.comparison.baseline.url : baselineUrl.value,
+        shownPair ? state.comparison.candidate.url : candidateUrl.value);
     if (!shareUrl) {
       setFormStatus(state.mode === 'history'
         ? "Enter a valid public GitHub Actions run URL to share."

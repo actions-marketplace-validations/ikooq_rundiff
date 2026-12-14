@@ -58,7 +58,7 @@ An explicit attempt URL ending in `/attempts/2` is supported. Without it, RunDif
 
 ## Compare with the previous successful run
 
-Choose **Previous successful run**, paste the candidate URL, then choose **Find & compare**. RunDiff searches up to 300 successful runs of the same workflow and branch, selects the one with the highest run number below the candidate, and compares both selected attempts. The chosen pair appears in the two-URL form, where you can copy a share link. If there is no branch or no earlier success within the search limit, RunDiff explains the problem and you can compare two URLs manually.
+Choose **Previous successful run**, paste the candidate URL, then choose **Find & compare**. RunDiff searches up to 300 successful runs of the same workflow, source repository, and branch, selects the one with the highest run number below the candidate, and compares both selected attempts. A fork's branch with the same name is not treated as the candidate's branch. The chosen pair appears in the two-URL form, where you can copy a share link. If the source repository or branch cannot be identified, or no earlier success is found within the search limit, RunDiff explains the problem and you can compare two URLs manually.
 
 For a real example, use `https://github.com/ikooq/rundiff/actions/runs/48073941369`. The previous successful run on `main` for that workflow is `48073243238`. GitHub API quotas can prevent a fresh anonymous comparison until they reset.
 
@@ -66,7 +66,7 @@ For a real example, use `https://github.com/ikooq/rundiff/actions/runs/480739413
 
 ## Compare with recent history
 
-Choose **Compare with history**, paste one public completed run URL, and select **Analyze history**. RunDiff finds up to five earlier completed, successful first attempts of that workflow on the same branch. It shows the candidate outcome, each earlier elapsed time on a shared dot scale, median and range, candidate change, and job-level coverage and outcomes. Unknown times stay visible without a dot and are excluded from the median. Successful reruns are excluded because they may contain only selected jobs. A candidate rerun is labeled as potentially partial.
+Choose **Compare with history**, paste one public completed run URL, and select **Analyze history**. RunDiff finds up to five earlier completed, successful first attempts of that workflow from the same source repository and branch. It shows the candidate outcome, each earlier elapsed time on a shared dot scale, median and range, candidate change, and job-level coverage and outcomes. Unknown times stay visible without a dot and are excluded from the median. Successful reruns are excluded because they may contain only selected jobs. A candidate rerun is labeled as potentially partial.
 
 [See the mobile history view](docs/images/history-mobile.png).
 
@@ -76,7 +76,7 @@ History search scans at most 300 successful listings and stops with a clear erro
 
 ## Share a comparison
 
-Enter two public GitHub Actions run URLs, then choose **Copy share link**. The link opens RunDiff with those URLs filled in. It does not start a GitHub API request; the visitor chooses **Compare runs** to fetch and compare them. Clipboard access requires a secure context and browser permission. If the browser blocks it, RunDiff displays the link for manual copying.
+Enter two public GitHub Actions run URLs, then choose **Copy share link**. The link opens RunDiff with those URLs filled in. After a result loads, the link pins the attempts shown on screen, even if the original input omitted `/attempts/N`. It does not start a GitHub API request; the visitor chooses **Compare runs** to fetch and compare them. Clipboard access requires a secure context and browser permission. If the browser blocks it, RunDiff displays the link for manual copying.
 
 Pair links contain only two normalized run URLs in `baseline` and `candidate` query parameters. In history mode, **Copy share link** contains only `mode=history` and one normalized `candidate` URL. Neither link contains snapshots, comparison results, or credentials. The repository names and run IDs are visible in the link, browser history, and any place you paste it, so share only public runs you are comfortable disclosing. Invalid or unsupported parameters are ignored with a message. Links use the current site path, including `/rundiff/` on GitHub Pages. Clipboard failure shows the link for manual copying.
 

@@ -5,11 +5,11 @@ import { findPreviousSuccessfulRun } from '../../src/github/previous.js';
 const url = 'https://github.com/owner/repo/actions/runs/500';
 const candidate = {
   id: 500, workflow_id: 12, head_branch: 'feature/one', run_number: 50,
-  run_attempt: 2, status: 'completed', conclusion: 'failure'
+  head_repository: { id: 42 }, run_attempt: 2, status: 'completed', conclusion: 'failure'
 };
 const listed = (id, runNumber, overrides = {}) => ({
   id, workflow_id: 12, head_branch: 'feature/one', run_number: runNumber,
-  run_attempt: 1, status: 'completed', conclusion: 'success', ...overrides
+  head_repository: { id: 42 }, run_attempt: 1, status: 'completed', conclusion: 'success', ...overrides
 });
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers });
 
@@ -49,6 +49,16 @@ test('scans all pages and chooses the highest run_number across unordered pages'
   assert.equal(result.baselineUrl, 'https://github.com/owner/repo/actions/runs/499/attempts/1');
   assert.equal(result.candidateUrl, `${url}/attempts/2`);
   assert.equal(calls.length, 3);
+});
+
+test('does not select a fork with the same branch name as the candidate', async () => {
+  const found = await findPreviousSuccessfulRun(url, { fetchImpl: async target => json(
+    target.includes('/workflows/')
+      ? { total_count: 2, workflow_runs: [listed(499, 49, { head_repository: { id: 99 } }), listed(498, 48)] }
+      : candidate,
+  ) });
+  assert.match(found.baselineUrl, /runs\/498\/attempts\/1$/);
+  await assert.rejects(findPreviousSuccessfulRun(url, { fetchImpl: async () => json({ ...candidate, head_repository: null }) }), /no identifiable head repository/);
 });
 
 test('reports missing branch, no earlier success, and bounded search', async () => {
