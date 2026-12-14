@@ -16,6 +16,11 @@ let historySession = null;
 let requestNumber = 0;
 let activeController;
 
+function comparePair(baseline, candidate, branchNote) {
+  const comparison = compareRuns(baseline, candidate);
+  return branchNote ? { ...comparison, warnings: [branchNote, ...comparison.warnings] } : comparison;
+}
+
 async function compare(load) {
   const currentRequest = ++requestNumber;
   activeController?.abort();
@@ -29,10 +34,10 @@ async function compare(load) {
   historySession = null;
   ui.setResult(null);
   try {
-    const [baseline, candidate, resolvedUrls] = await load(controller.signal);
+    const [baseline, candidate, resolvedUrls, branchNote] = await load(controller.signal);
     if (currentRequest !== requestNumber) return;
     if (resolvedUrls) ui.setResolvedUrls(resolvedUrls);
-    result = compareRuns(baseline, candidate);
+    result = comparePair(baseline, candidate, branchNote);
     ui.setResult(result);
   } catch (error) {
     if (currentRequest === requestNumber) {
@@ -56,9 +61,9 @@ async function compareHistory(load) {
   ui.setHistoryResult(null);
   ui.setLoading(true);
   try {
-    const { candidate, baselines, branch, excludedReruns } = await load(controller.signal);
+    const { candidate, baselines, branch, branchNote, excludedReruns } = await load(controller.signal);
     if (currentRequest !== requestNumber) return;
-    historyResult = analyzeHistory(candidate, baselines, { branch, excludedReruns });
+    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns });
     historySession = { history: historyResult, candidate, baselines };
     ui.setHistoryResult(historyResult);
   } catch (error) {
@@ -76,15 +81,15 @@ const ui = mountApp(document.querySelector('#app'), {
     fetchRun(baselineUrl, { signal }), fetchRun(candidateUrl, { signal })
   ])),
   onComparePrevious: ({ candidateUrl }) => compare(async signal => {
-    const { baseline, candidate, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal });
-    return [baseline, candidate, resolvedUrls];
+    const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal });
+    return [baseline, candidate, resolvedUrls, branchNote];
   }),
   onCompareHistory: ({ candidateUrl }) => compareHistory(signal => loadHistory(candidateUrl, { signal })),
   onReplayBaseline: ({ runId }) => {
     const baseline = historySession?.baselines.find(run => run.runId === runId);
     if (!baseline) return;
-    const { candidate } = historySession;
-    result = compareRuns(baseline, candidate);
+    const { candidate, history } = historySession;
+    result = comparePair(baseline, candidate, history.branchNote);
     historyResult = null;
     if (!isSyntheticDemoUrl(candidate.url)) {
       ui.setResolvedUrls({ baselineUrl: baseline.url, candidateUrl: candidate.url });

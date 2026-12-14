@@ -13,7 +13,7 @@ export async function loadHistory(candidateUrl, { fetchImpl = globalThis.fetch, 
     baselines.push(...await Promise.all(found.baselineUrls.slice(index, index + 2).map((url, offset) =>
       fetchRun(url, { fetchImpl, signal, runMetadata: found.baselineRuns[index + offset] }))));
   }
-  return { candidate, baselines, branch: found.branch, excludedReruns: found.excludedReruns };
+  return { candidate, baselines, branch: found.branch, branchNote: found.branchNote, excludedReruns: found.excludedReruns };
 }
 
 /** Discover and load the nearest earlier success with its candidate. */
@@ -23,5 +23,5 @@ export async function loadPrevious(candidateUrl, { fetchImpl = globalThis.fetch,
     fetchRun(found.baselineUrl, { fetchImpl, signal, runMetadata: found.baselineRun }),
     fetchRun(found.candidateUrl, { fetchImpl, signal, runMetadata: found.candidateRun }),
   ]);
-  return { baseline, candidate, baselineUrl: found.baselineUrl, candidateUrl: found.candidateUrl };
+  return { baseline, candidate, branchNote: found.branchNote, baselineUrl: found.baselineUrl, candidateUrl: found.candidateUrl };
 }

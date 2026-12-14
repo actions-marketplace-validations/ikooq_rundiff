@@ -119,7 +119,7 @@ export function renderHistoryMarkdownSummary(history) {
     '## RunDiff history', '',
     `- **Candidate:** ${runReference(history.candidate)} — ${outcome(history.candidate)}`,
     `- **Workflow:** ${safeText(history.candidate.workflowName, 120)} (${safeText(history.candidate.repository, 120)})`,
-    `- **Branch:** ${safeText(history.branch, 120)}`,
+    `- **Baseline branch:** ${safeText(history.branch, 120)}`,
     `- **Earlier first-attempt successes:** ${history.sampleCount} timed of ${history.discoveredCount} found; median ${duration(history.baselineMedianMs)}; range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}.`,
     `- **Candidate elapsed time:** ${duration(history.candidateDurationMs)}; observed change versus median ${signedDuration(history.deltaMs)} (${percentage(history.deltaPercent)}).`,
     '',

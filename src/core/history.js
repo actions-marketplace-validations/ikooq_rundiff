@@ -10,7 +10,7 @@ function median(values) {
 }
 
 /** Summarize observed candidate timing against up to five completed successes. */
-export function analyzeHistory(candidate, baselines, { branch = null, excludedReruns = 0 } = {}) {
+export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0 } = {}) {
   if (!Array.isArray(baselines) || baselines.length < 1 || baselines.length > HISTORY_SAMPLE_LIMIT) {
     throw new Error('History needs between one and five baseline runs.');
   }
@@ -73,6 +73,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, excludedRe
     return bMagnitude - aMagnitude || a.name.localeCompare(b.name, 'en');
   });
   const warnings = [];
+  // First, so bounded exports always keep it.
+  if (branchNote) warnings.push(branchNote);
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);
@@ -81,6 +83,7 @@ export function analyzeHistory(candidate, baselines, { branch = null, excludedRe
   return {
     candidate,
     branch,
+    branchNote,
     sampleRuns,
     sampleCount: values.length,
     discoveredCount: baselines.length,

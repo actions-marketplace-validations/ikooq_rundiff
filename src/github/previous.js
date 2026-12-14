@@ -43,39 +43,8 @@ function isoSecond(seconds) {
   return new Date(seconds * 1000).toISOString().replace('.000Z', 'Z');
 }
 
-/** Collect previous successes without trusting the order of GitHub's listing. */
-export async function findHistoricalSuccessfulRuns(candidateUrl, {
-  fetchImpl = globalThis.fetch, signal, limit = 5, firstAttemptsOnly = true, requireCompleted = true,
-} = {}) {
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5) {
-    throw new Error('History sample size must be between one and five runs.');
-  }
-  const { repository, runId, attempt } = parseRunUrl(candidateUrl);
-  const get = path => getGithubJson(path, { fetchImpl, signal });
-  const runPath = `/repos/${repository}/actions/runs/${runId}`;
-  const candidate = await get(attempt === null ? runPath : `${runPath}/attempts/${attempt}`);
-  if (!candidate || candidate.id !== runId || !positiveInteger(candidate.run_attempt) ||
-      (attempt !== null && candidate.run_attempt !== attempt) ||
-      !positiveInteger(candidate.workflow_id) || !positiveInteger(candidate.run_number)) {
-    throw new Error('GitHub returned inconsistent workflow run metadata.');
-  }
-  // Stop before spending listing and job requests on a run that cannot be analyzed.
-  if (requireCompleted && candidate.status !== 'completed') {
-    throw new Error('This run has not finished yet. Choose a completed run, or retry when it is done.');
-  }
-  if (typeof candidate.head_branch !== 'string' || !candidate.head_branch.trim()) {
-    throw new Error('This run has no branch to search. Compare two run URLs manually.');
-  }
-  const headRepositoryId = candidate.head_repository?.id;
-  if (!positiveInteger(headRepositoryId)) {
-    throw new Error('This run has no identifiable head repository. Compare two run URLs manually.');
-  }
-  const createdAt = typeof candidate.created_at === 'string' ? Date.parse(candidate.created_at) : NaN;
-  if (!Number.isFinite(createdAt) || createdAt <= 0) {
-    throw new Error('This run has no valid creation time to search. Compare two run URLs manually.');
-  }
-
-  const branch = candidate.head_branch;
+/** Find the closest earlier successes on one branch without trusting listing order. */
+async function searchBranch({ get, repository, candidate, branch, headRepositoryId, limit, firstAttemptsOnly, budget }) {
   const eligible = new Map();
   const excludedReruns = new Map();
   const observed = new Map();
@@ -84,8 +53,7 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
   // proves the result regardless of the order or completeness of the pages.
   const closestNumbers = Array.from({ length: sampleSize }, (_, index) => candidate.run_number - 1 - index);
   const workflowPath = `/repos/${repository}/actions/workflows/${candidate.workflow_id}/runs`;
-  const ranges = [[0, Math.floor(createdAt / 1000)]];
-  let requests = 0;
+  const ranges = [[0, createdSecond(candidate)]];
   let narrowedFrom = null;
   while (ranges.length > 0) {
     const [firstSecond, lastSecond] = ranges.pop();
@@ -93,8 +61,8 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
     const seen = new Set();
     let expectedTotal = null;
     for (let page = 1; ; page++) {
-      if (requests === MAX_LIST_REQUESTS) throw new Error(SEARCH_LIMIT_ERROR);
-      requests++;
+      if (budget.remaining === 0) throw new Error(SEARCH_LIMIT_ERROR);
+      budget.remaining--;
       const query = new URLSearchParams({ branch, status: 'success', created, per_page: PAGE_SIZE, page });
       const listing = await get(`${workflowPath}?${query}`);
       if (!listing || !Number.isSafeInteger(listing.total_count) || listing.total_count < 0 ||
@@ -112,7 +80,7 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
         if (seen.has(run.id)) throw new Error('GitHub returned duplicate workflow runs across pages.');
         seen.add(run.id);
         if (run.workflow_id === candidate.workflow_id) observed.set(run.id, run);
-        if (run.id !== runId && run.workflow_id === candidate.workflow_id &&
+        if (run.id !== candidate.id && run.workflow_id === candidate.workflow_id &&
             run.head_branch === branch && run.head_repository?.id === headRepositoryId &&
             run.status === 'completed' && run.conclusion === 'success' &&
             run.run_number < candidate.run_number) {
@@ -166,22 +134,94 @@ export async function findHistoricalSuccessfulRuns(candidateUrl, {
       }
     }
   }
-  if (!eligible.size) {
-    if (excludedReruns.size) {
-      throw new Error('Earlier successes found only as reruns, which may contain partial jobs. Compare two run URLs manually.');
-    }
-    throw new Error('No previous successful run found for this workflow and branch. Compare two run URLs manually.');
-  }
   const sorted = [...eligible.values()].sort((a, b) => b.run_number - a.run_number);
   const selected = sorted.slice(0, limit);
   // Only reruns newer than the oldest selected baseline displaced anything.
   const oldestSelected = selected.length === limit ? selected.at(-1).run_number : 0;
   return {
-    baselineUrls: selected.map((run) => attemptUrl(repository, run.id, run.run_attempt)),
-    baselineRuns: selected,
-    candidateUrl: attemptUrl(repository, runId, candidate.run_attempt),
+    selected, branch,
     excludedReruns: [...excludedReruns.values()].filter(number => number > oldestSelected).length,
-    branch,
+  };
+}
+
+function shortBranch(value) {
+  return value.length > 40 ? `${value.slice(0, 39)}…` : value;
+}
+
+/**
+ * The repository's default branch, or null when it is the branch already
+ * searched. Runs do not name it, and a pull request's target is often absent.
+ */
+async function findDefaultBranch({ get, repository, candidate }) {
+  const repositoryId = candidate.repository?.id;
+  if (!positiveInteger(repositoryId)) return null;
+  const details = await get(`/repos/${repository}`);
+  if (!details || details.id !== repositoryId || typeof details.default_branch !== 'string' || !details.default_branch.trim()) {
+    throw new Error('GitHub returned invalid repository metadata.');
+  }
+  return details.default_branch === candidate.head_branch && repositoryId === candidate.head_repository.id
+    ? null : { branch: details.default_branch, headRepositoryId: repositoryId };
+}
+
+/**
+ * Collect the closest earlier successes on the candidate's own branch. When
+ * there are none, as on a new pull request, use the repository's default branch
+ * and describe that in branchNote.
+ */
+export async function findHistoricalSuccessfulRuns(candidateUrl, {
+  fetchImpl = globalThis.fetch, signal, limit = 5, firstAttemptsOnly = true, requireCompleted = true,
+} = {}) {
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5) {
+    throw new Error('History sample size must be between one and five runs.');
+  }
+  const { repository, runId, attempt } = parseRunUrl(candidateUrl);
+  const get = path => getGithubJson(path, { fetchImpl, signal });
+  const runPath = `/repos/${repository}/actions/runs/${runId}`;
+  const candidate = await get(attempt === null ? runPath : `${runPath}/attempts/${attempt}`);
+  if (!candidate || candidate.id !== runId || !positiveInteger(candidate.run_attempt) ||
+      (attempt !== null && candidate.run_attempt !== attempt) ||
+      !positiveInteger(candidate.workflow_id) || !positiveInteger(candidate.run_number)) {
+    throw new Error('GitHub returned inconsistent workflow run metadata.');
+  }
+  // Stop before spending listing and job requests on a run that cannot be analyzed.
+  if (requireCompleted && candidate.status !== 'completed') {
+    throw new Error('This run has not finished yet. Choose a completed run, or retry when it is done.');
+  }
+  if (typeof candidate.head_branch !== 'string' || !candidate.head_branch.trim()) {
+    throw new Error('This run has no branch to search. Compare two run URLs manually.');
+  }
+  const headRepositoryId = candidate.head_repository?.id;
+  if (!positiveInteger(headRepositoryId)) {
+    throw new Error('This run has no identifiable head repository. Compare two run URLs manually.');
+  }
+  const createdAt = typeof candidate.created_at === 'string' ? Date.parse(candidate.created_at) : NaN;
+  if (!Number.isFinite(createdAt) || createdAt <= 0) {
+    throw new Error('This run has no valid creation time to search. Compare two run URLs manually.');
+  }
+
+  const budget = { remaining: MAX_LIST_REQUESTS };
+  const search = { get, repository, candidate, limit, firstAttemptsOnly, budget };
+  let found = await searchBranch({ ...search, branch: candidate.head_branch, headRepositoryId });
+  let branchNote = null;
+  if (!found.selected.length) {
+    const onlyReruns = found.excludedReruns > 0;
+    const fallback = await findDefaultBranch({ get, repository, candidate });
+    if (fallback) found = await searchBranch({ ...search, ...fallback });
+    if (!found.selected.length) {
+      throw new Error(onlyReruns || found.excludedReruns
+        ? 'Earlier successes found only as reruns, which may contain partial jobs. Compare two run URLs manually.'
+        : `No previous successful run found for this workflow on this branch${fallback ? ' or the default branch' : ''}. Compare two run URLs manually.`);
+    }
+    const owner = candidate.repository.id === headRepositoryId ? '' : `${String(candidate.head_repository.full_name ?? 'fork').split('/')[0]}:`;
+    branchNote = `Different branches: ${shortBranch(owner + candidate.head_branch)} has no usable earlier success, so the baseline comes from ${shortBranch(found.branch)}. Its code and triggers may run different jobs.`;
+  }
+  return {
+    baselineUrls: found.selected.map((run) => attemptUrl(repository, run.id, run.run_attempt)),
+    baselineRuns: found.selected,
+    candidateUrl: attemptUrl(repository, runId, candidate.run_attempt),
+    excludedReruns: found.excludedReruns,
+    branch: found.branch,
+    branchNote,
     workflowId: candidate.workflow_id,
     candidateRun: candidate,
   };
@@ -195,5 +235,6 @@ export async function findPreviousSuccessfulRun(candidateUrl, { fetchImpl = glob
   return {
     baselineUrl: found.baselineUrls[0], candidateUrl: found.candidateUrl,
     baselineRun: found.baselineRuns[0], candidateRun: found.candidateRun,
+    branchNote: found.branchNote,
   };
 }

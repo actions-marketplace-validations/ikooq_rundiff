@@ -15,6 +15,7 @@ For an immediate offline demonstration, choose **Try five-run history**. The syn
 - Paste two public GitHub Actions run URLs to compare completed runs.
 - Paste one public run URL to find and compare the previous successful run of the same workflow and branch.
 - Paste one public run URL to compare it with the median and range of up to five earlier first-attempt successes of the same workflow and branch.
+- Check the first run of a new pull request against the default branch, clearly labeled as a different branch.
 - Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
 - Copy a link that fills two run URLs or opens one-URL history mode; the visitor starts the comparison explicitly.
 - See job and step durations, status changes, and added or removed items.
@@ -69,6 +70,14 @@ For a real example, use `https://github.com/ikooq/rundiff/actions/runs/480739413
 
 Choose **Compare with history**, paste one public completed run URL, and select **Analyze history**. RunDiff finds up to five earlier completed, successful first attempts of that workflow from the same source repository and branch. It shows the candidate outcome, each earlier elapsed time on a shared dot scale, median and range, candidate change, and job-level coverage and outcomes. Unknown times stay visible without a dot and are excluded from the median. Successful reruns are excluded because they may contain only selected jobs. A candidate rerun is labeled as potentially partial.
 
+### New branches and pull requests
+
+If the candidate's own branch has no usable earlier success, both one-URL modes look at the repository's default branch instead. One usable success on the candidate's branch is enough to stay there, and the two branches are never mixed in one sample. The result names the baseline branch, and the notice stays in the replay, Markdown summary, and HTML report. A different branch has different code, and a pull request can trigger different jobs, so check job coverage before reading the total. A workflow that never succeeded on the default branch still has no baseline.
+
+For example, [this pallets/flask pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Factions%2Fruns%2F41077327268) is compared with `main`.
+
+### Open an earlier run in the replay
+
 Choose **Replay** beside an earlier run to see its jobs and steps next to the candidate on one clock. **Back to history** returns to the same result. Both steps use the snapshots already in memory and make no API request. While the pair is open, its share link, Markdown summary, and report describe that pair.
 
 [See the mobile history view](docs/images/history-mobile.png).
@@ -77,7 +86,7 @@ Try [the prefilled RunDiff history example](https://ikooq.github.io/rundiff/?mod
 
 History search filters runs by the candidate's creation time and splits saturated date ranges. It checks run numbers rather than trusting API response order. When the first page of a long history already holds a full sample, RunDiff asks once more for everything created since the oldest of those runs instead of reading every page; if run numbers and creation times disagree, it falls back to the complete search. The search stops at 24 listing requests; unusually large or sparse histories can still exceed that bound.
 
-An analysis with five baselines and one-page job lists usually takes 8–9 API requests, so the usual anonymous quota covers about six or seven per hour. Runs with more than 100 jobs need more. Measure one with `npm run measure:history -- RUN_URL`. An unfinished candidate is rejected after one request. The browser's anonymous GitHub quota is shared with other users on the same IP. Use the offline example if live requests are unavailable.
+An analysis with five baselines and one-page job lists usually takes 8–9 API requests, so the usual anonymous quota covers about six or seven per hour. Runs with more than 100 jobs need more. Measure one with `npm run measure:history -- RUN_URL`. Falling back to the default branch adds two or more. An unfinished candidate is rejected after one request. The browser's anonymous GitHub quota is shared with other users on the same IP. Use the offline example if live requests are unavailable.
 
 ## Share a comparison
 

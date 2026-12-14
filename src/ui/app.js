@@ -449,9 +449,9 @@ export function mountApp(root, callbacks = {}) {
     historyModeButton.setAttribute("aria-pressed", isHistory ? "true" : "false");
     baselineGroup.hidden = isPrevious || isHistory;
     const modeInstructions = isHistory
-      ? "Paste one completed run URL to compare with up to five earlier first-attempt successes in the same workflow, source repository, and branch. Large runs can use more GitHub API requests."
+      ? "Paste one completed run URL to compare with up to five earlier first-attempt successes in the same workflow, source repository, and branch. A new branch is compared with the default branch. Large runs can use more GitHub API requests."
       : isPrevious
-        ? "Paste one run URL to compare with the previous successful run of the same workflow, source repository, and branch."
+        ? "Paste one run URL to compare with the previous successful run of the same workflow, source repository, and branch. A new branch is compared with the default branch."
         : "Paste two run URLs. Use the baseline as your reference and the candidate as the run you want to check.";
     modeHint.textContent = `${urlHelp} ${modeInstructions}`;
     compareButton.textContent = isHistory ? "Analyze history" : isPrevious ? "Find & compare" : "Compare runs";
@@ -781,7 +781,7 @@ export function mountApp(root, callbacks = {}) {
         h("div", { className: "history-intro" }, [
           h("h2", { id: `${uid}-history`, attrs: { tabindex: "-1" }, text: "History baseline" }),
           h("div", {}, [chip(describeStatus(history.candidate), `Candidate ${statusText(history.candidate)}`),
-            h("p", { text: `Candidate versus ${history.sampleCount} timed earlier success${history.sampleCount === 1 ? "" : "es"} on ${history.branch ?? "the same branch"}. First attempts only.` })]),
+            h("p", { text: `Candidate versus ${history.sampleCount} timed earlier success${history.sampleCount === 1 ? "" : "es"} on ${history.branch ?? "the same branch"}${history.branchNote ? ", not the candidate's own branch" : ""}. First attempts only.` })]),
         ]),
         h("div", { className: "figures" }, [
           figure("Earlier median", formatDuration(history.baselineMedianMs), "neutral", "•"),

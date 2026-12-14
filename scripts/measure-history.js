@@ -14,11 +14,11 @@ if (!candidateUrl) {
   };
   const started = performance.now();
   try {
-    const { candidate, baselines, branch, excludedReruns } = await loadHistory(candidateUrl, { fetchImpl });
-    const result = analyzeHistory(candidate, baselines, { branch, excludedReruns });
+    const { candidate, baselines, branch, branchNote, excludedReruns } = await loadHistory(candidateUrl, { fetchImpl });
+    const result = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns });
     console.log(JSON.stringify({ requests, elapsedMs: Math.round(performance.now() - started),
       baselineCount: result.discoveredCount, timedCount: result.sampleCount,
-      candidateConclusion: candidate.conclusion, deltaMs: result.deltaMs }));
+      branch, branchNote, candidateConclusion: candidate.conclusion, deltaMs: result.deltaMs }));
   } catch (error) {
     console.error(JSON.stringify({ requests, elapsedMs: Math.round(performance.now() - started),
       error: error instanceof Error ? error.message : String(error) }));
