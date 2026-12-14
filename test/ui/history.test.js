@@ -215,3 +215,42 @@ test('replay labels jobs reused before a rerun instead of drawing a zero-time ba
     globalThis.document = oldDocument;
   }
 });
+
+test('a history baseline opens in replay and returns without losing the history', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const demo = createHistoryDemo();
+    const history = analyzeHistory(demo.candidate, demo.baselines, { branch: demo.branch });
+    const calls = [];
+    const ui = mountApp(root, {
+      onReplayBaseline: ({ runId }) => {
+        calls.push(runId);
+        ui.setResult(compareRuns(demo.baselines.find((run) => run.runId === runId), demo.candidate), { fromHistory: true });
+      },
+      onReturnToHistory: () => ui.setHistoryResult(history),
+    });
+    const buttons = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name);
+    const headings = (name) => find(root, (node) => node.textContent === name).length;
+    ui.setHistoryResult(history);
+    assert.equal(buttons('Replay').length, 5);
+    assert.match(buttons('Replay')[2].getAttribute('aria-label'), /#93/);
+    ui.setLoading(true);
+    buttons('Replay')[2].click();
+    assert.deepEqual(calls, []);
+    ui.setLoading(false);
+    buttons('Replay')[2].click();
+    assert.deepEqual(calls, [93]);
+    assert.equal(headings('Run replay'), 1);
+    assert.equal(headings('History baseline'), 0);
+    buttons('← Back to history')[0].click();
+    assert.equal(headings('History baseline'), 1);
+    assert.equal(buttons('Compare with history')[0].getAttribute('aria-pressed'), 'true');
+    ui.setResult(compareRuns(demo.baselines[0], demo.candidate));
+    assert.equal(buttons('← Back to history').length, 0);
+    ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});

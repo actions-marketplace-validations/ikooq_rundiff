@@ -115,6 +115,12 @@ The UI additionally accepts `onCompareHistory({ candidateUrl })` and `onHistoryD
 
 The history result contains `sampleRuns` with pinned URLs, `discoveredCount`, `sampleCount` with known elapsed timing, baseline median/min/max elapsed milliseconds, candidate duration and signed delta, at most one job summary per unique candidate job name, and warnings. A job summary records its timed-baseline `coverage`; duplicate candidate names remain ambiguous. Missing durations are `null`, and a zero baseline produces no percentage. Only first-attempt successful baselines enter the sample; a candidate rerun is warned as potentially partial. History compares observed durations and makes no causal or statistical-significance claim.
 
+## v0.9 history replay extension
+
+The UI additionally accepts `onReplayBaseline({ runId })` and `onReturnToHistory()`. Each baseline row in a history result offers **Replay**; integration compares that in-memory baseline with the candidate and calls `setResult(comparison, { fromHistory: true })`, which adds a **Back to history** control. Neither callback makes a network request. Any new comparison discards the retained snapshots. `setResult(comparison)` without options behaves as before.
+
+`loadHistory` and `loadPrevious` in `src/github/load.js` combine discovery and loading. They reuse run metadata from discovery, so each snapshot costs only its job pages. `excludedReruns` counts successful reruns newer than the oldest selected baseline, or all observed ones when the sample is not full. History discovery rejects an unfinished candidate before listing runs.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

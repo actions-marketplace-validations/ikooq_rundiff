@@ -15,6 +15,7 @@ For an immediate offline demonstration, choose **Try five-run history**. The syn
 - Paste two public GitHub Actions run URLs to compare completed runs.
 - Paste one public run URL to find and compare the previous successful run of the same workflow and branch.
 - Paste one public run URL to compare it with the median and range of up to five earlier first-attempt successes of the same workflow and branch.
+- Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
 - Copy a link that fills two run URLs or opens one-URL history mode; the visitor starts the comparison explicitly.
 - See job and step durations, status changes, and added or removed items.
 - Replay both runs against one shared elapsed-time ruler to see which jobs and steps were active at a selected moment.
@@ -68,11 +69,15 @@ For a real example, use `https://github.com/ikooq/rundiff/actions/runs/480739413
 
 Choose **Compare with history**, paste one public completed run URL, and select **Analyze history**. RunDiff finds up to five earlier completed, successful first attempts of that workflow from the same source repository and branch. It shows the candidate outcome, each earlier elapsed time on a shared dot scale, median and range, candidate change, and job-level coverage and outcomes. Unknown times stay visible without a dot and are excluded from the median. Successful reruns are excluded because they may contain only selected jobs. A candidate rerun is labeled as potentially partial.
 
+Choose **Replay** beside an earlier run to see its jobs and steps next to the candidate on one clock. **Back to history** returns to the same result. Both steps use the snapshots already in memory and make no API request. While the pair is open, its share link, Markdown summary, and report describe that pair.
+
 [See the mobile history view](docs/images/history-mobile.png).
 
 Try [the prefilled RunDiff history example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fikooq%2Frundiff%2Factions%2Fruns%2F48256689554) or the offline **Try five-run history**. The link selects history and fills one URL; it requests no GitHub data until you choose **Analyze history**. The public example had a five-run median of 18 s and a 14 s candidate when checked on 2026-12-09. The [case notes](docs/CASES.md) include the exact baseline runs. A median is context for investigating an observed change; it does not establish a cause or statistical significance.
 
-History search filters runs by the candidate's creation time and splits saturated date ranges. It checks run numbers rather than trusting API response order and limits the search to 24 listing requests; unusually large or sparse histories can still exceed that bound. It usually requires 13–15 API requests with one-page job lists; large workflows can require more. On the public example, `npm run measure:history -- https://github.com/ikooq/rundiff/actions/runs/48256689554` measured 13 requests on 2026-12-14; network conditions vary. The browser's anonymous GitHub quota is shared with other users on the same IP. Use the offline example if live requests are unavailable.
+History search filters runs by the candidate's creation time and splits saturated date ranges. It checks run numbers rather than trusting API response order. When the first page of a long history already holds a full sample, RunDiff asks once more for everything created since the oldest of those runs instead of reading every page; if run numbers and creation times disagree, it falls back to the complete search. The search stops at 24 listing requests; unusually large or sparse histories can still exceed that bound.
+
+An analysis with five baselines and one-page job lists usually takes 8–9 API requests, so the usual anonymous quota covers about six or seven per hour. Runs with more than 100 jobs need more. Measure one with `npm run measure:history -- RUN_URL`. An unfinished candidate is rejected after one request. The browser's anonymous GitHub quota is shared with other users on the same IP. Use the offline example if live requests are unavailable.
 
 ## Share a comparison
 
@@ -111,7 +116,7 @@ If clipboard access is unavailable, RunDiff displays a text field for manual cop
 - Unknown timing stays unknown. A genuine zero duration remains zero; percentages are unavailable when the baseline is zero.
 - Run elapsed time is measured from `run_started_at` to the latest known non-skipped job completion. It never sums parallel job times or uses mutable `updated_at` as completion time.
 - Added/removed means presence in the selected attempts. A partial rerun can omit jobs whose earlier outputs were reused; it does not establish a workflow definition change. Reruns show a warning.
-- Previous-success search uses the candidate's workflow ID, source repository, and branch. It chooses the greatest earlier successful run number it can verify within 24 listing requests; if the bound is reached, it reports the limit instead of guessing.
+- Previous-success search uses the candidate's workflow ID, source repository, and branch. It chooses the greatest earlier successful run number it can verify within 24 listing requests, relying on GitHub numbering a workflow's runs in creation order once the observed runs confirm it; if the bound is reached, it reports the limit instead of guessing.
 - History mode applies the same workflow and branch search, selects up to five earlier successes by run number, and excludes rerun attempts from its baseline. Only completed successful runs with known elapsed timing contribute to the median. Job coverage shows how many timed baselines had an unambiguous matching job.
 
 ## Privacy and limits

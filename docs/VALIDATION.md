@@ -1,5 +1,21 @@
 # RunDiff validation record
 
+## History replay and API cost — 2026-12-14
+
+- Public workflows were measured before and after the change with the same discovery and loading code. An authenticated read-only transport was used to avoid exhausting the shared anonymous quota; the app itself still sends no credentials. Every workflow measured both times selected the same five baselines.
+
+| Workflow (candidate run number) | Requests before | Requests after |
+| --- | ---: | ---: |
+| vitejs/vite Publish Package (#1116) | 13 | 8 |
+| pallets/flask Tests (#2518) | 13 | 8 |
+| facebook/react Compiler TypeScript (#9336) | 16 | 9 |
+| prettier/prettier Prod (#39174) | 19 | 9 |
+
+- denoland/deno ci #11294 (126 jobs, 710 successes on `main` including forks) completed in 15 requests. Its baselines matched a separate listing query after excluding forks and reruns. The earlier attempt at this run stopped on a network failure, so there is no before figure.
+- Two runs on new branches, in vitejs/vite and fastapi/fastapi, ended with "No previous successful run found" because the search stays on the candidate's branch. This remains a limitation for the first run of a pull request.
+- Local built site: an anonymous live analysis of run 49346416759 made 8 requests; **Replay** and **Back to history** made none, filled both attempt URLs, and kept sharing available. The offline example made no requests. At 390 px, document scroll width was 390 px in both views.
+- Local verification: `npm run check` checked 39 JavaScript files, `npm test` passed 89 tests, and `npm run build` produced the static site. New tests cover request counts, unordered pages, contradictory run numbers, unfinished candidates, pinned rerun attempts, and the replay round trip.
+
 ## History search, replay, and first-screen follow-up — 2026-12-14
 
 - The default form now accepts one public run URL for history analysis. A pair share link still opens the two-run mode without fetching automatically. The local built site showed the offline five-run example with a 4:20 median and 8:00 candidate; at 390 px, document scroll width was 390 px.

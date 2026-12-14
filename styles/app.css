@@ -1390,16 +1390,19 @@ input[type=file]::file-selector-button {
 }
 .history-chart h3 { margin:0 0 4px }
 .history-points { list-style:none; padding:0; margin:18px 0 0; display:grid; gap:11px }
-.history-point { display:grid; grid-template-columns:94px minmax(0,1fr) 84px; align-items:center; gap:12px; font-variant-numeric:tabular-nums }
+.history-point { display:grid; grid-template-columns:94px minmax(0,1fr) 84px 84px; align-items:center; gap:12px; font-variant-numeric:tabular-nums }
 .history-point-label { font-size:13px; font-weight:650 }
 .history-point-track { position:relative; height:14px; border-bottom:2px solid var(--rule) }
 .history-point-dot { position:absolute; top:2px; width:11px; height:11px; border-radius:50%; background:var(--midnight); transform:translateX(-50%) }
 .history-point.is-candidate .history-point-dot { background:var(--candidate); outline:2px solid var(--midnight) }
 .history-point strong { text-align:right; font-size:13px }
+.history-replay { padding-inline:10px; font-size:13px }
+.history-return { margin-top:24px }
 @media(max-width:400px) {
-  .history-point { grid-template-columns:72px minmax(0,1fr) 60px; gap:6px }
+  .history-point { grid-template-columns:62px minmax(0,1fr) 56px 62px; gap:6px }
   .history-chart { padding:16px 12px }
   .history-point-label,.history-point strong { font-size:11px }
+  .history-replay { padding-inline:4px; font-size:12px }
 }
 @media(forced-colors:active) {
   .history-point-track { border-color:CanvasText }
