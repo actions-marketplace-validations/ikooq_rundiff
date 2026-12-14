@@ -14,6 +14,7 @@
 - Built site in the browser at 390 px, anonymous: the k6 job link was entered in the form and showed the failed first attempt in 11 requests. A pull request link showed its explanation and made no request. There was no horizontal overflow or console error.
 - Tests cover malformed links, a missing job, inconsistent job metadata, and share links. If the job cannot be tied to an attempt, RunDiff reports that instead of showing the latest attempt.
 - Local verification: `npm run check` checked 48 JavaScript files, `npm test` passed 128 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `17e1c2a`, at 390 px: all 20 scripts and styles carried one version. The k6 job link entered in the form showed the failed first attempt in 11 anonymous requests; the pull request message and the offline example made none. The console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49381685261) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49381685195) passed.
 
 ## Different jobs — 2026-12-15
 
