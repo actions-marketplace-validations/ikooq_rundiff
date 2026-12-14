@@ -15,6 +15,8 @@
 - The two cli runs failed without any jobs, so their baselines load but there is nothing to compare.
 - Local built site at 390 px: an anonymous analysis of the flask run made 10 requests and showed a 38 s median against a 33 s candidate. The different-branch notice appeared in the history, the replay, and the copied Markdown. Replay and return made no requests, and scroll width was 390 px.
 - Local verification: `npm run check` checked 40 JavaScript files, `npm test` passed 95 tests, and `npm run build` produced the static site. New tests cover forks, reruns, the shared request limit, long branch names, and staying on the candidate's branch when it has a success.
+- Public Pages check on merge commit `3fc9af3`, at 390 px: the flask run made 10 anonymous requests and showed the different-branch notice in the history and replay; a run on `main` made 8 requests and showed no notice; the offline example made none. The console had no errors. [Checks](https://github.com/ikooq/rundiff/actions/runs/49359599086) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49359599317) passed.
+- The first attempt at that check still ran the v0.9.0 discovery module from the browser cache and showed the old error. GitHub Pages serves files with `max-age=600`, so someone who used the app shortly before a release can see old or mixed modules for up to ten minutes. The check passed after those files were refetched.
 
 ## History replay and API cost — 2026-12-14
 

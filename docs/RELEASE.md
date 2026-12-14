@@ -4,6 +4,8 @@
 
 The first run on a new branch used to end with "No previous successful run found". Both one-URL modes now compare it with the repository's default branch when its own branch has no usable earlier success. The result says that the baseline comes from a different branch, and that notice stays in the replay, Markdown summary, and HTML report. The two branches are never mixed in one sample. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49359599086) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49359599317) passed on the merge commit, followed by a public browser check. No community announcement is part of this release.
+
 ## v0.9.0: from history to replay, for fewer API requests
 
 Each earlier run in a history result now has a **Replay** button. It opens that run beside the candidate with jobs, steps, and the shared clock, and **Back to history** returns to the same result. Both use snapshots already loaded, so neither makes an API request. Previously this meant copying two URLs into another form, losing the history, and downloading both runs again.
