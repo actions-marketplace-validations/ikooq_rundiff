@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · Views split out of app.js
+
+- `src/ui/app.js` went from 1,628 to 796 lines. The history, jobs, and replay views, the shared result sections, and the URL checks are modules of their own (AUDIT code risks). Nothing on the page was meant to change.
+- Five new tests build each view without `mountApp`; 241 tests pass. `npm test` now runs `test/**/*.test.js`. Every scenario that needs no network was rerun in the browser on the local server; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-15 · v0.21.0 replay zoom ([PR 24](https://github.com/ikooq/rundiff/pull/24))
 
 - **Zoom** in the replay shows 2× to 16× of the shared ruler around the selected moment, never less than ten seconds. The visible part moves only when the line leaves it; cut bars fade at the edge, and jobs outside say when they ended or start. Playback crosses the visible part in 20 seconds at 1×.

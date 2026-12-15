@@ -1,5 +1,13 @@
 # RunDiff validation record
 
+## Views split out of app.js — 2026-12-15
+
+- AUDIT code risks: `src/ui/app.js` held every view in one closure. `history-view.js`, `jobs-view.js`, `replay-view.js`, `sections.js`, and `form-check.js` now hold them; `app.js` went from 1,628 to 796 lines. The functions were moved by script from their original lines, not retyped: of the 555 string literals in the old `app.js`, the only ones missing afterwards are 14 selectors that the views no longer need, because they keep their own nodes, and one import path written with other quotes.
+- All 236 earlier tests passed unchanged. Five new tests build each view without `mountApp`: URL checks, sections that render hostile text as text and cap long lists, history with and without **Replay**, the jobs view's sort, steps, and keys, and the replay view's moment. Each failed when its behaviour was removed: a jobs view that does not close jobs on reset, a history that offers Replay without a handler, a replay that keeps updating an old section after a new load. 241 tests pass.
+- `npm test` runs `test/**/*.test.js`, so the shared fake DOM in `test/ui/fake-dom.js` is not counted as a test.
+- Browser check on the local server (`npm start`, with its Content-Security-Policy), offline, no API request and no policy violation: the three examples with focus on their headings, sorting by time change both ways, steps, the slider, the jump, Play and Pause, HTML report (no script), PNG, and SVG, **Replay** from the history and **Back to history** with focus, URL errors in both modes, a JSON import, the Markdown summary, the three themes, and the keyboard with real keys on the jobs (**ArrowDown**, **ArrowRight**, **Escape**, **End**). At 390 × 844, no horizontal overflow with every step open, at 16× zoom, in the failure and history examples, and in a pair from the history.
+- Not checked: the live GitHub scenarios, which the split did not touch, Firefox, Safari, and a screen reader.
+
 ## Replay zoom — 2026-12-15
 
 - ROADMAP v0.18 left replay zoom undone. **Zoom** now shows 2×, 4×, 8×, or 16× of the shared ruler around the selected moment, offering only levels that keep at least ten seconds in view. Playback crosses the visible part in 20 seconds at 1×.

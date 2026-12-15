@@ -5,6 +5,7 @@ import { createDemo } from '../../src/samples/demo.js';
 import { compareRuns } from '../../src/core/compare.js';
 import { MIN_WINDOW_MS, placeIn, positionIn, usableZoom, viewWindow, zoomLevels } from '../../src/ui/zoom.js';
 import { PLAY_SECONDS, advance, createPlayer } from '../../src/ui/player.js';
+import { element, withDocument } from './fake-dom.js';
 
 test('zoom levels keep at least ten seconds in view', () => {
   assert.deepEqual(zoomLevels(480_000), [1, 2, 4, 8, 16]);
@@ -71,67 +72,6 @@ test('playback crosses the visible part of the ruler in the same wall time', () 
   assert.equal(ticks.at(-1), 30_000, 'zooming out while playing speeds the moment up to match');
   player.pause({ quiet: true });
 });
-
-// A small DOM: enough for the replay to render, be found by class, and receive events.
-function element(tag) {
-  const attributes = new Map();
-  const classes = new Set();
-  const listeners = new Map();
-  const node = {
-    nodeType: 1, tagName: tag.toUpperCase(), id: '', type: '', value: '', textContent: '',
-    disabled: false, hidden: false, children: [], parentNode: null, style: {},
-    classList: {
-      add: (...names) => names.forEach((name) => classes.add(name)),
-      remove: (...names) => names.forEach((name) => classes.delete(name)),
-      contains: (name) => classes.has(name),
-      toggle: (name, force) => { const on = force ?? !classes.has(name); if (on) classes.add(name); else classes.delete(name); return on; },
-    },
-    set className(value) { classes.clear(); value.split(/\s+/).filter(Boolean).forEach((name) => classes.add(name)); },
-    get className() { return [...classes].join(' '); },
-    setAttribute: (name, value) => attributes.set(name, String(value)),
-    getAttribute: (name) => attributes.get(name) ?? null,
-    hasAttribute: (name) => attributes.has(name),
-    removeAttribute: (name) => attributes.delete(name),
-    append: (...items) => items.forEach((item) => { if (item && typeof item === 'object') { item.parentNode = node; node.children.push(item); } }),
-    replaceChildren: (...items) => { node.children = []; node.append(...items); },
-    addEventListener: (name, callback) => {
-      if (!listeners.has(name)) listeners.set(name, []);
-      listeners.get(name).push(callback);
-    },
-    dispatchEvent: (event) => {
-      for (let at = node; at; at = at.parentNode) (at.listeners?.get(event.type) ?? []).forEach((callback) => callback(event));
-    },
-    listeners,
-    click: () => node.dispatchEvent({ type: 'click', target: node, preventDefault() {} }),
-    matches: (selector) => matches(node, selector),
-    closest: (selector) => { for (let at = node; at; at = at.parentNode) if (at.matches?.(selector)) return at; return null; },
-    querySelectorAll: (selector) => all(node, (item) => item !== node && matches(item, selector)),
-    querySelector: (selector) => node.querySelectorAll(selector)[0] ?? null,
-    focus: () => {},
-  };
-  return node;
-}
-
-function matches(node, selector) {
-  const simple = /^([a-z0-9]+)?((?:\.[\w-]+)*)$/i.exec(selector.trim());
-  if (!simple || (!simple[1] && !simple[2])) return false;
-  if (simple[1] && node.tagName !== simple[1].toUpperCase()) return false;
-  return simple[2].split('.').filter(Boolean).every((name) => node.classList.contains(name));
-}
-
-function all(root, predicate, output = []) {
-  for (const child of root.children ?? []) {
-    if (predicate(child)) output.push(child);
-    all(child, predicate, output);
-  }
-  return output;
-}
-
-function withDocument(run) {
-  const oldDocument = globalThis.document;
-  globalThis.document = { createElement: element, createTextNode: (text) => ({ nodeType: 3, textContent: text }) };
-  try { run(); } finally { globalThis.document = oldDocument; }
-}
 
 test('choosing a zoom shows part of the ruler around the moment, and a new result shows all of it', () => {
   withDocument(() => {
