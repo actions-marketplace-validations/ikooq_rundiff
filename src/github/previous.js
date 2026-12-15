@@ -185,14 +185,14 @@ async function findDefaultBranch({ get, repository, candidate }) {
  * and describe that in branchNote.
  */
 export async function findHistoricalSuccessfulRuns(candidateUrl, {
-  fetchImpl = globalThis.fetch, signal, limit = 5, firstAttemptsOnly = true, requireCompleted = true,
+  fetchImpl = globalThis.fetch, signal, limit = 5, firstAttemptsOnly = true, requireCompleted = true, cache = null,
 } = {}) {
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5) {
     throw new Error('History sample size must be between one and five runs.');
   }
   const { repository, runId, attempt } = parseRunUrl(candidateUrl);
   const get = path => getGithubJson(path, { fetchImpl, signal });
-  const candidate = await fetchRunMetadata(candidateUrl, { fetchImpl, signal });
+  const candidate = await fetchRunMetadata(candidateUrl, { fetchImpl, signal, cache });
   if (!candidate || candidate.id !== runId || !positiveInteger(candidate.run_attempt) ||
       (attempt !== null && candidate.run_attempt !== attempt) ||
       !positiveInteger(candidate.workflow_id) || !positiveInteger(candidate.run_number)) {
@@ -255,9 +255,9 @@ async function findBaselines({ get, repository, candidate, limit, firstAttemptsO
 }
 
 /** Find the nearest earlier successful run of the same workflow and branch. */
-export async function findPreviousSuccessfulRun(candidateUrl, { fetchImpl = globalThis.fetch, signal } = {}) {
+export async function findPreviousSuccessfulRun(candidateUrl, { fetchImpl = globalThis.fetch, signal, cache = null } = {}) {
   const found = await findHistoricalSuccessfulRuns(candidateUrl, {
-    fetchImpl, signal, limit: 1, firstAttemptsOnly: false, requireCompleted: false,
+    fetchImpl, signal, cache, limit: 1, firstAttemptsOnly: false, requireCompleted: false,
   });
   return {
     baselineUrl: found.baselineUrls[0], candidateUrl: found.candidateUrl,
