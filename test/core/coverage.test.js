@@ -24,7 +24,7 @@ test('a short run that skipped the long job is not a speedup, even with a shared
   const pair = compareRuns(full(1), candidate);
   assert.equal(pair.differentJobs.onlyIn, 'baseline');
   for (const output of [renderHistoryMarkdownSummary(history), renderHistoryReport(history), renderMarkdownSummary(pair), renderReport(pair)]) {
-    assert.match(output, /Different jobs ran; see Warnings\.[\s\S]*Different jobs ran, so this is not a speedup of the same work\\?\. Only in the baseline: bench\\?\./);
+    assert.match(output, /Different jobs ran; see Warnings\.[\s\S]*Different jobs ran, so this is not a speedup of the same work\\?\. Only in (the baseline|earlier runs) and still running after the candidate ended: bench\\?\./);
   }
   const summary = summarizeChange(pair.summary, false, true);
   assert.deepEqual([summary.tone, summary.qualifier, summary.percent], ['neutral', 'Different jobs ran', null]);
@@ -35,8 +35,29 @@ test('a long run with an extra job is not a slowdown', () => {
   const short = id => run(id, [['changes', 20], ['done', 30]]);
   const pair = compareRuns(short(1), full(9));
   assert.deepEqual(pair.differentJobs.jobs, [{ name: 'bench', count: 1 }]);
-  assert.match(pair.warnings[0], /not a slowdown of the same work\. Only in the candidate: bench/);
+  assert.match(pair.warnings[0], /not a slowdown of the same work\. Only in the candidate and still running after the baseline ended: bench\./);
   assert.equal(analyzeHistory(full(9), [short(1), short(2)]).differentJobs.onlyIn, 'candidate');
+});
+
+test('the warning says which new jobs it names, and fits a Markdown summary whole', () => {
+  // AUDIT A8: three new jobs, of which only the last was still running when the earlier runs had ended.
+  const earlier = id => run(id, [['test', 15]]);
+  const candidate = run(9, [['action', 9], ['test (22)', 9], ['test (24)', 18]]);
+  const history = analyzeHistory(candidate, [earlier(1), earlier(2), earlier(3)], { branch: 'main' });
+  assert.ok(history.warnings.includes('Different jobs ran, so this is not a slowdown of the same work. Only in the candidate and still running after the earlier runs ended: test (24).'));
+  assert.match(renderHistoryMarkdownSummary(history), /- Different jobs ran, so this is not a slowdown of the same work\. Only in the candidate and still running after the earlier runs ended: test \(24\)\.\n/);
+  // The longest sentence: four or more long names on either side.
+  const long = index => `integration (ubuntu-latest, node ${index}, postgres 16, shard ${index} of 8)`;
+  const many = run(9, [['test', 15], ...[1, 2, 3, 4, 5].map(index => [long(index), 60 + index])]);
+  const slower = analyzeHistory(many, [earlier(1), earlier(2)], { branch: 'main' });
+  const sentence = slower.warnings.find(warning => warning.startsWith('Different jobs ran'));
+  assert.ok(sentence.length <= 260, String(sentence.length));
+  assert.match(sentence, / and 2 more\.$/);
+  assert.ok(renderHistoryMarkdownSummary(slower).includes(`- ${sentence.replace(/[()]/g, '$&')}\n`));
+  const faster = analyzeHistory(earlier(20), [many, run(2, [['test', 15], ...[1, 2, 3, 4, 5].map(index => [long(index), 60 + index])])], { branch: 'main' });
+  const fasterSentence = faster.warnings.find(warning => warning.startsWith('Different jobs ran'));
+  assert.match(fasterSentence, /^Different jobs ran, so this is not a speedup of the same work\. Only in earlier runs and still running after the candidate ended: /);
+  assert.ok(fasterSentence.length <= 260, String(fasterSentence.length));
 });
 
 test('a job that cannot account for the difference does not hide a real change', () => {
@@ -71,7 +92,7 @@ test('many long hostile names stay bounded and inert', () => {
   const names = Array.from({ length: 40 }, (_, i) => [`${i}<img src=x>${'|'.repeat(300)}`, 500 + i]);
   const pair = compareRuns(run(1, [['test', 600], ...names]), run(2, [['test', 100]]));
   const warning = pair.warnings.find(item => item.startsWith('Different jobs'));
-  assert.ok(warning.length <= 220 && /and 37 more\.$/.test(warning), String(warning.length));
+  assert.ok(warning.length <= 260 && /and 37 more\.$/.test(warning), String(warning.length));
   assert.doesNotMatch(renderMarkdownSummary(pair) + renderReport(pair), /<img/);
 });
 
