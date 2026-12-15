@@ -104,11 +104,17 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - **Hide names and run numbers in the image** is a 16 × 16 px box in a label 21 px tall. Its label toggles it and the next control was 33 px away, so WCAG 2.5.8 was likely met by spacing, but the target was smaller than any other on the page.
 - Fixed: the label is at least 44 px tall, like the buttons beside it. A test keeps the size and the label's link to the box.
 
+### A18 · P2 · A run too large to read was called unreachable, after every page was spent — fixed in v0.22.2
+
+- Found while replacing the message patterns of the code risk below. A run within the 10,000-job limit can still pass the 20,000 jobs-and-steps limit of a snapshot: 1,000 jobs of 25 steps is 26,000. RunDiff read all 10 job pages, then refused the pasted run with `Snapshot contains too many jobs or steps (limit 20,000).`, words about a file nobody imported. In a history, such an earlier run was listed as **GitHub could not be reached**, because its message held none of the words the reason was chosen by. A step name over 20,000 characters, or any other answer the snapshot check refused, was named the same way.
+- Fixed: the job pages stop at the one that passes the limit (8 of 10 in that example; more when an earlier failure has made the pages smaller), and the run is refused with `This run has more than 20,000 jobs and steps together, the most RunDiff reads. Use a smaller run.` An answer the check refuses reads `GitHub returned run data that RunDiff cannot read: …` with the field. In a history they are **too many jobs and steps to read** and **invalid response from GitHub**; a run whose jobs changed while loading is **its jobs changed while loading**.
+- Done when: `test/integration/large-runs.test.js` counts the pages and checks both messages, and `test/integration/partial-history.test.js` names five failures of five earlier runs by kind; in the browser, a simulated GitHub gave the same reasons and messages.
+
 ## Code risks
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.
 - The run cache is bounded by run count (30), not size. Thirty runs of 1,000 jobs could hold tens of MB in one tab. Measure in `docs/PERFORMANCE.md` before changing (P3).
-- Error classification for history uses message patterns for invalid answers. New client messages must keep the words `invalid`, `inconsistent`, `incomplete`, or `duplicate`, or they are reported as a connection failure (P3; covered by one test).
+- Fixed after v0.22.1: the reason an earlier run did not load was chosen by words in its error message, so a new message without them was reported as a connection failure (P3). Client errors now carry a `kind`, and an error of no known kind reads **could not be loaded** instead of a guess. A pull-request link is recognised the same way.
 
 ## UX
 

@@ -223,7 +223,7 @@ It needs only `actions: read` and the job's own token, never checks out or runs 
 - Live requests go from your browser directly to `api.github.com`, without credentials. No backend, analytics, or token storage is used.
 - Anonymous GitHub REST access is usually limited to **60 requests per hour per IP**. Each two-URL comparison needs metadata plus every page of jobs for each run (100 jobs per page). Previous-success and history searches also request candidate metadata and workflow-run listings, up to 24 listing requests for busy or sparse histories. History then loads the candidate and up to five baselines, so it uses more of that quota. Errors explain quota and network failures.
 - Imported files are processed locally. The demo works after the app has loaded, even when the network is disabled. First loading the hosted application still requires access to the host; there is no service-worker installation.
-- Live fetching has a 10,000-job cap per attempt. Snapshots have a 20,000 combined job/step cap per file. Run names, steps and imported text are displayed as text, never executed.
+- Live fetching has a 10,000-job cap per attempt and stops at 20,000 jobs and steps together. Snapshots have the same 20,000 combined job/step cap per file. Run names, steps and imported text are displayed as text, never executed.
 - The page may connect only to `api.github.com`, loads only its own scripts and styles, and runs nothing inline. A Content-Security-Policy in `index.html` enforces this on GitHub Pages, which cannot send one as a header; the local server sends the same policy. Pages cannot forbid other sites from framing the page; the local server does.
 - Browser-native modules and modern AbortSignal APIs require a current browser.
 

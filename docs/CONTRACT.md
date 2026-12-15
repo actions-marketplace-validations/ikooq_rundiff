@@ -224,6 +224,14 @@ Found on 110 public runs with `npm run validate:public` (see PUBLIC-RUNS.md). Ad
 - `investigateHistory(history).spread` gains `noTimeReason`: the reason from `noTimeReason` when the candidate has no time to place, else `null`.
 - `scripts/validate-public.js` is a maintainer tool, not part of the page. It reads only api.github.com through `gh`, with GET, and never stores or prints the token.
 
+## Error kinds (v0.22.2)
+
+Additive, except for the wording of the messages below.
+
+- `src/github/client.js` exports `githubError(kind, message, extra)`. Errors about GitHub's answers carry `kind`: `'network'` (no answer, also `transient`), `'invalid'` (an answer RunDiff cannot use, including JSON that does not parse), `'changed'` (the jobs changed while loading), `'too-large'`, `'rate-limit'`, and `'pull-request'` for a pasted pull-request link. HTTP errors keep `status`. Nothing reads an error's message to decide what it means.
+- `fetchRun` stops at the jobs page that brings jobs and steps together past 20,000 (`MAX_ITEMS`, exported by `src/github/snapshot.js`) with a `'too-large'` error, and wraps a snapshot check that fails on GitHub's data in an `'invalid'` error that starts `GitHub returned run data that RunDiff cannot read:`. The 10,000-job message no longer suggests importing a snapshot, which would pass the same limit.
+- `src/github/load.js` exports `unavailableReason(error)`: `API rate limit reached`, `GitHub could not be reached`, `invalid response from GitHub`, `its jobs changed while loading`, `too many jobs and steps to read`, `not found`, `HTTP <status>`, or `could not be loaded` for any other error.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.22.2: say why a run did not load
+
+- **Too large, said plainly:** a run with more than 20,000 jobs and steps together stops loading at the page that passes the limit, instead of after all of them, and says `This run has more than 20,000 jobs and steps together, the most RunDiff reads.` Before, it spoke of a snapshot nobody had imported, and an earlier run of that size was listed as **GitHub could not be reached**.
+- **Reasons by kind:** each earlier run that did not load is named by what happened: not reachable, an answer RunDiff cannot use, jobs that changed while loading, too large, not found, an HTTP status, or the rate limit. Anything else reads **could not be loaded**, not a guess.
+- The Action stays pinned to v0.20.1.
+
 ## v0.22.1: keyboard focus stays with you
 
 - **Focus while loading:** starting an analysis from the keyboard no longer drops focus to the page. It moves to **Cancel** while loading, then to the heading of the result, to **Retry** after an error, or back to the button after a cancel.
