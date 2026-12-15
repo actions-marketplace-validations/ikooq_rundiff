@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.15.0: a second analysis costs less
+
+RunDiff used to download every run again for each analysis, even runs it had just read. Within one visit it now keeps completed runs in memory, so analyzing a second failed check of the same run, switching modes, or moving to the next run of the workflow asks only for what can still change. In the measured sequences that saved about one request in four. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.14.1: large runs survive a GitHub timeout
 
 GitHub sometimes gives up on a list of 100 jobs after about ten seconds, and one such answer used to end the whole analysis. RunDiff now asks for the same jobs in smaller pages and keeps what it already has. Other requests are repeated once after a transient failure. The loading message says that large runs can take a minute or more. Measurements and limits are in [VALIDATION.md](VALIDATION.md).

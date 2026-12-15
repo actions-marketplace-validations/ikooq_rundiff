@@ -95,6 +95,39 @@ async function fetchJobPage(path, loaded, paging, options) {
   }
 }
 
+/**
+ * Remembers, for this page only, what GitHub cannot change any more: the jobs
+ * and metadata of a completed attempt, and completed jobs. Listings and a run's
+ * latest attempt are always requested again. Nothing is written to storage.
+ */
+export function createRunCache({ maxRuns = 30 } = {}) {
+  const entries = new Map();
+  return {
+    get(key) {
+      if (!entries.has(key)) return undefined;
+      const value = entries.get(key);
+      entries.delete(key);
+      entries.set(key, value);
+      return value;
+    },
+    set(key, value) {
+      entries.delete(key);
+      entries.set(key, value);
+      while (entries.size > maxRuns * 3) entries.delete(entries.keys().next().value);
+    },
+  };
+}
+
+/** Read a resource that never changes once `isFinal(result)` is true. */
+async function getFinal(path, isFinal, { cache, ...options }) {
+  const cached = cache?.get(path);
+  if (cached !== undefined) return cached;
+  const result = await getGithubJson(path, options);
+  if (cache && isFinal(result)) cache.set(path, result);
+  return result;
+}
+const isCompleted = value => value?.status === 'completed';
+
 const RUN_PATH = /^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?(?:\/job\/(\d+)|\/workflow|\/usage)?\/?$/;
 
 /**
@@ -128,14 +161,16 @@ export function parseRunUrl(value) {
  * attempt, so after a rerun the link of a failed job must not open the newer
  * attempt. Runs with a single attempt need no extra request.
  */
-export async function fetchRunMetadata(value, { fetchImpl = globalThis.fetch, signal } = {}) {
+export async function fetchRunMetadata(value, { fetchImpl = globalThis.fetch, signal, cache = null } = {}) {
   const { repository, runId, attempt, jobId } = parseRunUrl(value);
   const get = path => getGithubJson(path, { fetchImpl, signal });
+  // The latest attempt of a run can change; a numbered attempt cannot once it completes.
+  const final = path => getFinal(path, isCompleted, { fetchImpl, signal, cache });
   const base = `/repos/${repository}/actions/runs/${runId}`;
-  const run = await get(attempt === null ? base : `${base}/attempts/${attempt}`);
+  const run = await (attempt === null ? get(base) : final(`${base}/attempts/${attempt}`));
   if (attempt !== null || jobId === null || !(run?.run_attempt > 1)) return run;
   let job;
-  try { job = await get(`/repos/${repository}/actions/jobs/${jobId}`); } catch (error) {
+  try { job = await final(`/repos/${repository}/actions/jobs/${jobId}`); } catch (error) {
     if (error.status !== 404) throw error;
     throw new Error('This run has several attempts, and GitHub no longer finds the linked job. Paste the run link, or add /attempts/1 to choose an attempt.');
   }
@@ -143,13 +178,13 @@ export async function fetchRunMetadata(value, { fetchImpl = globalThis.fetch, si
       job.run_attempt < 1 || job.run_attempt > run.run_attempt) {
     throw new Error('GitHub returned inconsistent job metadata.');
   }
-  return job.run_attempt === run.run_attempt ? run : get(`${base}/attempts/${job.run_attempt}`);
+  return job.run_attempt === run.run_attempt ? run : final(`${base}/attempts/${job.run_attempt}`);
 }
 
-export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, runMetadata = null, paging = createJobPaging() } = {}) {
+export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, runMetadata = null, paging = createJobPaging(), cache = null } = {}) {
   const { repository, runId, attempt } = parseRunUrl(value);
   const base = `/repos/${repository}/actions/runs/${runId}`;
-  const run = runMetadata ?? await fetchRunMetadata(value, { fetchImpl, signal });
+  const run = runMetadata ?? await fetchRunMetadata(value, { fetchImpl, signal, cache });
   if (!run || typeof run !== 'object' || Array.isArray(run)) {
     throw new Error('GitHub returned invalid run metadata.');
   }
@@ -157,6 +192,11 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
   if (run.id !== runId || !Number.isSafeInteger(selectedAttempt) || selectedAttempt < 1 || run.run_attempt !== selectedAttempt) {
     throw new Error('GitHub returned inconsistent run or attempt metadata.');
   }
+  // A completed attempt is final, whichever page size read it. The snapshot is
+  // kept rather than GitHub's much larger answers, and handed out as a copy.
+  const snapshotKey = `${base}/attempts/${selectedAttempt}/snapshot`;
+  const cachedSnapshot = run.status === 'completed' ? cache?.get(snapshotKey) : undefined;
+  if (cachedSnapshot) return structuredClone(cachedSnapshot);
   const jobs = [];
   let expectedTotal = null;
   const seenIds = new Set();
@@ -174,7 +214,11 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
       jobs.push(job);
     }
     if (jobs.length > expectedTotal) throw new Error('GitHub returned inconsistent job counts.');
-    if (jobs.length === expectedTotal) return normalizeRun(run, jobs, repository);
+    if (jobs.length === expectedTotal) {
+      const snapshot = normalizeRun(run, jobs, repository);
+      if (cache && run.status === 'completed' && jobs.every(isCompleted)) cache.set(snapshotKey, structuredClone(snapshot));
+      return snapshot;
+    }
     // Only the last page may be short; the next offset depends on it.
     if (result.jobs.length < size) throw new Error('GitHub returned an incomplete jobs listing. Retry this comparison.');
   }

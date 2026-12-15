@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## Repeated analyses — 2026-12-15
+
+- Problem: each analysis downloaded every run again. The browser's own cache helps only for 60 seconds. On the public demo, the same k6 analysis repeated within a minute did not change the anonymous quota; repeated after more than a minute, it cost 11 requests again.
+- Measured with an authenticated read-only transport, without and with a shared cache, on 22 sequences in 8 public repositories: two or three failed checks of one run, history followed by the previous success, and four failed runs of one workflow. In total, 505 requests without the cache and 383 with it, 24% fewer. Per sequence the saving ranged from none to 44%: [next.js](https://github.com/vercel/next.js) with three failed checks of one run went from 45 to 25. When consecutive runs share no earlier successes, nothing is saved.
+- Run lists are always requested again, because a run that was still going can succeed later. They are most of what a repeated analysis still costs.
+- Built site in the browser at 390 px, with GitHub responses replaced by fixtures: the first history analysis used 8 requests, repeating it used 2 and showed the same figures, and switching to the previous successful run used 2. There were no console errors and no horizontal overflow.
+- Tests cover reuse across modes and links, a run still in progress, copies, failures, and eviction. Disabling the reuse, returning cached snapshots without copying them, or caching a run's latest attempt each makes a test fail.
+- Local verification: `npm run check` checked 50 JavaScript files, `npm test` passed 141 tests, and `npm run build` produced the static site.
+
 ## Large runs — 2026-12-15
 
 - Problem: one HTTP 502 for a job list ended the whole analysis. Of 48 job lists from 8 public workflows, 2 (both from deno, with about 110 jobs) returned 502 after about 10 seconds at 100 jobs per page. None failed at 50 or 25 per page. GitHub sends that 502 without CORS headers, so a browser reports only a failed fetch.

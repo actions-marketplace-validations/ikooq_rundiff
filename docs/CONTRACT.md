@@ -143,6 +143,10 @@ When the candidate was read but has no usable baseline, `loadHistory` returns it
 
 A network failure, a timeout, HTTP 502, 503, or 504, and an unreadable JSON body are transient. `getGithubJson` repeats such a request once. `fetchRun` instead repeats a jobs page at the next smaller size (100, 50, 25) and keeps the jobs already read. `createJobPaging` returns the size shared by the runs of one analysis; it only goes down. Quota, access, not-found, other HTTP errors, and cancellation are never repeated. Only the last jobs page may be shorter than the requested size.
 
+## v0.15 run cache
+
+`createRunCache({ maxRuns = 30 })` returns an in-memory cache for one page. `fetchRun`, `fetchRunMetadata`, `loadHistory`, `loadPrevious`, and the history search accept it as `cache`; without it nothing is cached. It holds only what GitHub cannot change any more: the metadata of a numbered attempt and a job once they are completed, and the snapshot of a completed attempt whose jobs all completed. A run's latest attempt, listings, repository metadata, and failures are never cached. Snapshots are stored and returned as copies, and the oldest entries are dropped first.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

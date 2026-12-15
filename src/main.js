@@ -1,7 +1,10 @@
 import { compareRuns } from './core/compare.js';
 import { analyzeHistory } from './core/history.js';
 import { mountApp } from './ui/app.js';
-import { createJobPaging, fetchRun } from './github/client.js';
+import { createJobPaging, createRunCache, fetchRun } from './github/client.js';
+
+// Completed runs do not change, so the analyses of one visit share what they read.
+const runCache = createRunCache();
 import { loadHistory, loadPrevious } from './github/load.js';
 import { importSnapshot } from './github/snapshot.js';
 import { createDemo, createHistoryDemo, isSyntheticDemoUrl } from './samples/demo.js';
@@ -79,13 +82,13 @@ async function compareHistory(load) {
 const ui = mountApp(document.querySelector('#app'), {
   onCompare: ({ baselineUrl, candidateUrl }) => compare(signal => {
     const paging = createJobPaging();
-    return Promise.all([fetchRun(baselineUrl, { signal, paging }), fetchRun(candidateUrl, { signal, paging })]);
+    return Promise.all([fetchRun(baselineUrl, { signal, paging, cache: runCache }), fetchRun(candidateUrl, { signal, paging, cache: runCache })]);
   }),
   onComparePrevious: ({ candidateUrl }) => compare(async signal => {
-    const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal });
+    const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal, cache: runCache });
     return [baseline, candidate, resolvedUrls, branchNote];
   }),
-  onCompareHistory: ({ candidateUrl }) => compareHistory(signal => loadHistory(candidateUrl, { signal })),
+  onCompareHistory: ({ candidateUrl }) => compareHistory(signal => loadHistory(candidateUrl, { signal, cache: runCache })),
   onReplayBaseline: ({ runId }) => {
     const baseline = historySession?.baselines.find(run => run.runId === runId);
     if (!baseline) return;
