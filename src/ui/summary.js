@@ -103,9 +103,12 @@ export function summaryFacts(investigation) {
       facts.push({ label: "Largest changes", text: "No matched job has a measured duration change." });
     }
     for (const item of items.slice(0, SHOWN_CHANGES)) {
-      const where = investigation.kind === "history"
-        ? ` against its median, from ${item.coverage} of ${item.sampleCount} earlier runs`
-        : item.largestStep ? `; most in step "${item.largestStep.name}" ${describeChange(item.largestStep)}` : "";
+      const step = item.largestStep;
+      // A step that ran in fewer earlier runs than its job says from how many.
+      const stepRuns = step && investigation.kind === "history" && step.coverage !== item.coverage
+        ? ` against its median from ${step.coverage} of ${item.sampleCount} earlier runs` : "";
+      const where = (investigation.kind === "history" ? ` against its median, from ${item.coverage} of ${item.sampleCount} earlier runs` : "") +
+        (step ? `; most in step "${step.name}" ${describeChange(step)}${stepRuns}` : "");
       const outcome = OUTCOME_LABELS[item.outcome] ? ` (${OUTCOME_LABELS[item.outcome]})` : "";
       facts.push({ label: "Changed", text: `${item.name}${outcome}: ${describeChange(item)}${where}` });
     }

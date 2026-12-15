@@ -113,6 +113,24 @@ test('large matrix history keeps ordering and coverage with missing and ambiguou
   assert.deepEqual(result.jobs.slice(0, 2).map(({ name }) => name), [failed.name, 'matrix 0001']);
   assert.deepEqual(result.jobs.at(-1), {
     name: 'matrix 0000', ambiguous: false, coverage: 1, candidateDurationMs: 45000,
-    candidateConclusion: 'success', baselineMedianMs: 50000, deltaMs: -5000,
+    candidateConclusion: 'success', baselineMedianMs: 50000, deltaMs: -5000, steps: [],
   });
+});
+
+test('each job keeps its matched steps against their own medians', () => {
+  const step = (name, seconds) => ({ name, number: 1, status: 'completed', conclusion: 'success', startedAt: at(0), completedAt: at(seconds) });
+  const build = (seconds, steps) => ({ id: 1, name: 'build', status: 'completed', conclusion: 'success', startedAt: at(0), completedAt: at(seconds), steps });
+  const { candidate, baselines } = fixture([100, 100, 100]);
+  candidate.jobs = [build(60, [step('install', 5), step('test', 50), step('new', 3), step('twice', 1), step('twice', 1)])];
+  baselines[0].jobs = [build(30, [step('install', 10), step('test', 20), step('twice', 1)])];
+  baselines[1].jobs = [build(40, [step('install', 20), step('test', 30)])];
+  // In this run the job has another name, so neither it nor its steps are counted.
+  baselines[2].jobs = [{ ...build(90, [step('install', 90), step('test', 90)]), name: 'build (old)' }];
+  for (const run of baselines) run.completedAt = run.jobs[0].completedAt;
+  const { steps } = analyzeHistory(candidate, baselines).jobs.find(job => job.name === 'build');
+  // A step only in the candidate, and a name used twice, have nothing to match.
+  assert.deepEqual(steps, [
+    { name: 'install', coverage: 2, candidateDurationMs: 5000, candidateConclusion: 'success', baselineMedianMs: 15000, deltaMs: -10000 },
+    { name: 'test', coverage: 2, candidateDurationMs: 50000, candidateConclusion: 'success', baselineMedianMs: 25000, deltaMs: 25000 },
+  ]);
 });

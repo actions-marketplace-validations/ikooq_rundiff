@@ -23,6 +23,22 @@ function unavailableWarning(loaded, unavailable) {
  * Summarize observed candidate timing against up to five completed successes.
  * An empty sample needs noBaselineReason and describes the candidate alone.
  */
+/**
+ * The candidate job's steps that matched a step of an earlier run, in the
+ * candidate's order, each against the median of its own earlier times.
+ */
+function historySteps(candidateJob, candidateTimes, baselineTimes) {
+  if (!baselineTimes) return [];
+  return candidateJob.steps.filter(step => baselineTimes.has(step.name)).map(step => {
+    const times = baselineTimes.get(step.name);
+    const stepMedian = median(times);
+    const candidateMs = candidateTimes.get(step.name) ?? null;
+    return { name: step.name, coverage: times.length, candidateDurationMs: candidateMs,
+      candidateConclusion: step.conclusion ?? step.status ?? null, baselineMedianMs: stepMedian,
+      deltaMs: candidateMs === null ? null : candidateMs - stepMedian };
+  });
+}
+
 export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0, noBaselineReason = null, unavailable = [], rateLimit = null } = {}) {
   if (!Array.isArray(baselines) || (baselines.length < 1) !== Boolean(noBaselineReason) || baselines.length > HISTORY_SAMPLE_LIMIT) {
     throw new Error('History needs between one and five baseline runs.');
@@ -34,6 +50,9 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   const values = [];
   const candidateTimesByJob = new Map();
   const baselineTimesByJob = new Map();
+  // Per job name, per step name: the candidate's time and the earlier times of matched steps.
+  const candidateStepTimes = new Map();
+  const baselineStepTimes = new Map();
   let candidateDurationMs = null;
   const sampleRuns = baselines.map((baseline, index) => {
     if (baseline?.status !== 'completed' || baseline.conclusion !== 'success' || baseline.attempt !== 1 ||
@@ -55,6 +74,14 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
         const times = baselineTimesByJob.get(row.name);
         if (times) times.push(row.baselineDurationMs);
         else baselineTimesByJob.set(row.name, [row.baselineDurationMs]);
+        for (const step of row.steps) {
+          if (step.change !== 'matched' || step.baselineDurationMs === null) continue;
+          if (!candidateStepTimes.has(row.name)) { candidateStepTimes.set(row.name, new Map()); baselineStepTimes.set(row.name, new Map()); }
+          candidateStepTimes.get(row.name).set(step.name, step.candidateDurationMs);
+          const stepTimes = baselineStepTimes.get(row.name);
+          if (stepTimes.has(step.name)) stepTimes.get(step.name).push(step.baselineDurationMs);
+          else stepTimes.set(step.name, [step.baselineDurationMs]);
+        }
       }
     }
     return { runId: baseline.runId, attempt: baseline.attempt, url: baseline.url, durationMs };
@@ -75,14 +102,15 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   }
   const jobs = [...candidateJobsByName].map(([name, candidateJob]) => {
     if (!candidateJob) return { name, ambiguous: true, coverage: 0, candidateDurationMs: null, candidateConclusion: null,
-      baselineMedianMs: null, deltaMs: null };
+      baselineMedianMs: null, deltaMs: null, steps: [] };
     const jobValues = baselineTimesByJob.get(name) ?? [];
     const jobMedian = median(jobValues);
     const candidateJobMs = candidateTimesByJob.get(name) ?? null;
     return { name, ambiguous: false, coverage: jobValues.length, candidateDurationMs: candidateJobMs,
       candidateConclusion: candidateJob.conclusion ?? candidateJob.status ?? null,
       baselineMedianMs: jobMedian,
-      deltaMs: jobMedian === null || candidateJobMs === null ? null : candidateJobMs - jobMedian };
+      deltaMs: jobMedian === null || candidateJobMs === null ? null : candidateJobMs - jobMedian,
+      steps: historySteps(candidateJob, candidateStepTimes.get(name), baselineStepTimes.get(name)) };
   }).sort((a, b) => {
     const notable = (job) => ['failure', 'cancelled', 'timed_out', 'startup_failure'].includes(job.candidateConclusion) ? 1 : 0;
     if (notable(a) !== notable(b)) return notable(b) - notable(a);

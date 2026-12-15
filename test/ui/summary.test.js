@@ -35,6 +35,18 @@ test('a history summary says where the candidate lies and how much earlier runs 
   assert.equal(facts[1], 'Changed: build: +3 m 10 s (+173%) against its median, from 2 of 2 earlier runs');
 });
 
+test('a history summary names the step that changed most, and from how many runs when fewer', () => {
+  const history = analyzeHistory(run(10, [job('build', 0, 300, { steps: [step('test', 0, 280), step('lint', 0, 10)] })]), [
+    run(5, [job('build', 0, 100, { steps: [step('test', 0, 80), step('lint', 0, 10)] })]),
+    run(6, [job('build', 0, 120, { steps: [step('tests', 0, 100), step('lint', 0, 10)] })]),
+  ]);
+  const facts = text(summaryFacts(investigateHistory(history)));
+  assert.equal(facts[1], 'Changed: build: +3 m 10 s (+173%) against its median, from 2 of 2 earlier runs; most in step "test" +3 m 20 s (+250%) against its median from 1 of 2 earlier runs');
+  assert.match(renderHistoryMarkdownSummary(history), /most in step "test" \+3 m 20 s/);
+  const same = analyzeHistory(run(10, [job('build', 0, 300, { steps: [step('test', 0, 280)] })]), [run(5, [job('build', 0, 100, { steps: [step('test', 0, 80)] })])]);
+  assert.equal(text(summaryFacts(investigateHistory(same)))[1], 'Changed: build: +3 m 20 s (+200%) against its median, from 1 of 1 earlier runs; most in step "test" +3 m 20 s (+250%)');
+});
+
 test('a run on its own gets outcomes and shape, without comparison claims', () => {
   const alone = analyzeHistory(run(10, []), [], { noBaselineReason: 'No job started in this run (startup_failure), so there is nothing to compare with earlier runs.' });
   assert.deepEqual(text(summaryFacts(investigateHistory(alone))), [

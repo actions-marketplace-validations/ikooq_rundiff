@@ -77,22 +77,33 @@ export function rankChanges(comparison, { limit = CHANGE_LIMIT } = {}) {
   };
 }
 
-/** Jobs whose duration differs most from their median in earlier runs. */
+/** A job or step of a history, against its median in earlier runs. */
+function historyChange(item) {
+  return {
+    name: String(item.name),
+    key: item.name,
+    outcome: item.candidateConclusion ?? null,
+    baselineMs: item.baselineMedianMs,
+    candidateMs: item.candidateDurationMs,
+    deltaMs: item.deltaMs,
+    deltaPercent: item.baselineMedianMs > 0 ? item.deltaMs / item.baselineMedianMs * 100 : null,
+    coverage: item.coverage,
+  };
+}
+const historyMeasured = item => finite(item?.deltaMs) && item.deltaMs !== 0 && finite(item.baselineMedianMs) && finite(item.candidateDurationMs);
+
+/**
+ * Jobs whose duration differs most from their median in earlier runs, each
+ * with the step that differs most from its own median.
+ */
 export function rankHistoryChanges(history, { limit = CHANGE_LIMIT } = {}) {
   const jobs = Array.isArray(history?.jobs) ? history.jobs : [];
   const sampleCount = Number.isSafeInteger(history?.sampleCount) ? history.sampleCount : 0;
-  const ranked = jobs.filter(job => !job.ambiguous && finite(job.deltaMs) && job.deltaMs !== 0 && finite(job.baselineMedianMs))
-    .map(job => ({
-      name: String(job.name),
-      key: job.name,
-      outcome: job.candidateConclusion ?? null,
-      baselineMs: job.baselineMedianMs,
-      candidateMs: job.candidateDurationMs,
-      deltaMs: job.deltaMs,
-      deltaPercent: job.baselineMedianMs > 0 ? job.deltaMs / job.baselineMedianMs * 100 : null,
-      coverage: job.coverage,
-      sampleCount,
-    })).sort(byMagnitude);
+  const ranked = jobs.filter(job => !job.ambiguous && historyMeasured(job))
+    .map(job => {
+      const steps = (Array.isArray(job.steps) ? job.steps : []).filter(historyMeasured).map(historyChange).sort(byMagnitude);
+      return { ...historyChange(job), sampleCount, largestStep: steps[0] ?? null };
+    }).sort(byMagnitude);
   return { items: ranked.slice(0, limit), changed: ranked.length, unknown: jobs.length - ranked.length };
 }
 
