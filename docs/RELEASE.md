@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.22.4: the run cache has a size limit
+
+- **Bounded memory:** the cache of finished runs kept up to 90 entries of any size; 90 runs at the per-run limit would hold about 483 MB in one tab. It now also keeps at most 140,000 jobs and steps, about 37 MB.
+- **Same reuse:** a repeated analysis, another mode on the same runs, and the history of the next run still read only what is new. Typical runs, of tens of jobs, are kept as before.
+- The Action stays pinned to v0.20.1.
+
 ## v0.22.3: share links say what they do
 
 - **Opened from a link:** the form says `Filled in from a shared link. Nothing is requested from GitHub until you choose Analyze history.` (or **Compare runs**), so a visitor knows the page is waiting for them and why.

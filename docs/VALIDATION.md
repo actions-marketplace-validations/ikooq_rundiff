@@ -1,5 +1,13 @@
 # RunDiff validation record
 
+## Run cache bounded by size — 2026-12-16
+
+- AUDIT code risk: the run cache counted entries, not size. Measured in Node 22 (PERFORMANCE.md): about 300 bytes per cached job or step; 90 runs of 1,000 jobs × 19 steps held 483 MB. With the new limit of 140,000 jobs and steps the same 90 runs leave 7 in the cache, 36.7 MB.
+- A first limit of six runs was dropped before commit: a test showed that after the history of run 100, the history of run 101 pushed out runs it still needed and read several of them again. Seven runs leave the shared five in place.
+- Tests: 270 pass (4 new in `test/integration/run-cache.test.js`): least-recently-used eviction by size, replacing an entry, a value larger than the cache, metadata bounded only by entries, the default of seven runs at the limit, a snapshot weighed by its jobs and steps through `fetchRun`, and consecutive histories through `loadHistory`. Mutations caught: 10 of 10.
+- **Simulated** GitHub in the browser (local server, `window.fetch` replaced for api.github.com only): runs of 1,000 jobs × 19 steps. The history of run 100 read 60 job pages; again, none; the history of 101 read only run 101's 10 pages, and of 102 only 102's. Back to 100, only run 95 was read again, the one least recently used. Every history ended on its result with no error; the last read "Candidate versus 5 timed earlier successes on main".
+- Not checked: memory inside a browser, and real GitHub runs of this size; the largest public run seen so far had 234 jobs.
+
 ## Share links say what they do — 2026-12-16
 
 - AUDIT UX: a share link filled the form and waited, without saying so, and **Copy share link** could be disabled with no reason. Found on the way: a copy that worked was shown in the error colour (AUDIT A19).

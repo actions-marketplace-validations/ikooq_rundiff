@@ -2,7 +2,7 @@
 
 For the next person or agent who works on RunDiff. Read this, then [AGENTS.md](../AGENTS.md), [README.md](../README.md), [CONTRACT.md](CONTRACT.md), and the newest entries of [PROGRESS.md](PROGRESS.md). You should not need any earlier conversation.
 
-Last updated 2026-12-16, for v0.22.3.
+Last updated 2026-12-16, for v0.22.4.
 
 ## What RunDiff is
 
@@ -22,7 +22,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | `main` | the commit that records the v0.22.3 public check, after PR 30 (share hints); Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main`; v0.22.3 shipped asset version `748ee0189d7f` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 266 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 270 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
