@@ -82,7 +82,7 @@ export async function loadPrevious(candidateUrl, { fetchImpl = globalThis.fetch,
   let found;
   try { found = await findPreviousSuccessfulRun(candidateUrl, { fetchImpl, signal, cache }); } catch (error) {
     if (error instanceof NoBaselineError && error.candidateRun?.status === 'completed') {
-      throw new Error(`${error.message} To see this run on its own, choose Compare with history.`);
+      throw Object.assign(new Error(`${error.message} To see this run on its own, choose Compare with history.`), { noBaseline: true });
     }
     throw error;
   }

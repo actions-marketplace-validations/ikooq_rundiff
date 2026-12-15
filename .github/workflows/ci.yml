@@ -8,12 +8,50 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      matrix:
+        # 22 is the oldest supported version; the action runs on the runner's 24.
+        node: ['22', '24']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: npm run check
       - run: npm test
       - run: npm run build
+  action:
+    # Runs the action from this commit on a real runner with the job's own token.
+    # Run 49522160226 is a finished Checks run on main with five earlier successes;
+    # a fork has no such run, so the job runs only in this repository.
+    if: github.repository == 'ikooq/rundiff'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: history
+        uses: ./
+        with:
+          run-id: '49522160226'
+      - id: previous
+        uses: ./
+        with:
+          run-id: '49522160226'
+          compare-with: previous
+      - name: Check the outputs
+        env:
+          HISTORY_RESULT: ${{ steps.history.outputs.result }}
+          HISTORY_CHANGE: ${{ steps.history.outputs.change-ms }}
+          PREVIOUS_RESULT: ${{ steps.previous.outputs.result }}
+          PREVIOUS_BASELINE: ${{ steps.previous.outputs.baseline-ms }}
+        run: |
+          test "$HISTORY_RESULT" = compared
+          [[ "$HISTORY_CHANGE" =~ ^-?[0-9]+$ ]]
+          test "$PREVIOUS_RESULT" = compared
+          [[ "$PREVIOUS_BASELINE" =~ ^[0-9]+$ ]]

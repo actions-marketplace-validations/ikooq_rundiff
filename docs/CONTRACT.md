@@ -180,6 +180,17 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - `src/io/markdown.js` exports `plainText(value, limit)` and a narrower `safeText`: it escapes HTML, code, emphasis, strikethrough, link brackets, table pipes, underscores at word edges, `://` and `www.`, and a heading, list, or quote marker at the start; it puts a zero-width space after `@` and every `[`, before digits after `#`, `GH-`, and `/issues/`, `/pull/`, `/pulls/`, or `/discussions/`. `plainText` also replaces half of a surrogate pair and drops U+FFFE and U+FFFF. Summaries open with a table of runs, outcomes, and elapsed time.
 - `src/io/image.js` exports `renderComparisonImage(comparison, { hideNames })`, `renderHistoryImage(history, { hideNames })`, `axisTicks(maxMs)`, `imageSize(svg)`, and the browser-only `svgToPngBlob(svg, { scale })`. Output is SVG 1200 units wide using only `svg`, `title`, `desc`, `rect`, `text`, and `line`. `mountApp` accepts `onExportImage({ format: 'png' | 'svg', hideNames })`.
 
+## v0.20 GitHub Action (preview)
+
+- `action.yml` at the repository root runs `action/main.js` with the runner's `node24`. No build step and no dependencies: `action/run.js` imports `src/github/load.js`, `src/core`, `src/io/markdown.js`, and `src/ui/share.js` directly.
+- `readInputs(env, event)` reads `run-id`, `run-attempt`, `compare-with` (`history` or `previous`), and `token` from `INPUT_*`. An empty `run-id` takes the run and attempt from `event.workflow_run`; an explicit one never takes the event's attempt. It refuses another host than github.com, an invalid `GITHUB_REPOSITORY`, the action's own run, and an empty token or one that a header cannot hold. Runs are always in `GITHUB_REPOSITORY`.
+- Both modes need a completed run. `previous` without an earlier success falls back to the history summary of the run alone.
+- `safeText` shortens a field until its escaped form fits in twice its limit, and breaks `:name:` emoji codes with a zero-width space.
+- `authorizedFetch(token)` adds the token only to requests for `https://api.github.com` and refuses every other origin.
+- `runAction` appends the Markdown summary to `GITHUB_STEP_SUMMARY` and `result`, `candidate-ms`, `baseline-ms`, `change-ms` to `GITHUB_OUTPUT`. Unknown numbers are empty. The log gets only the token mask, one line of numbers, or one `::error` line escaped like `@actions/core`; imported text never reaches it.
+- A link to the web app is added only when the event says the repository is public (`private: false` and visibility `public`).
+- Exit code 1 only for setup or API errors. A slower or failed analyzed run is not an error.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

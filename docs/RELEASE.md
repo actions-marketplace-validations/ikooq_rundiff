@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.20.0: the same comparison in GitHub Actions (preview)
+
+- **GitHub Action:** after each run of a workflow, a `workflow_run` workflow with `uses: ikooq/rundiff@FULL_COMMIT_SHA` writes the RunDiff summary to its job summary: elapsed time against up to five earlier successes, what failed first, the jobs that changed most, and warnings. Outputs give the numbers for a threshold of your own.
+- **Safe by default:** `actions: read` and the job's own token only; it checks out and runs nothing from the analyzed run, does not comment on pull requests, and keeps imported names out of the log. Private repositories work; their summaries have no link to the web app.
+- **Preview:** not in the Marketplace and no `v1` tag. Pin the commit SHA above. Research and sources: [ACTION-RESEARCH.md](ACTION-RESEARCH.md); usage: [ACTION.md](ACTION.md).
+
 ## v0.19.0: share what changed
 
 - **Images:** **Download PNG** or **Download SVG** saves a picture of the result: elapsed times, the change, and up to twelve jobs on one clock, or each job against its earlier median. **Hide names and run numbers in the image** leaves out the repository, workflow, branch, run numbers, and job names. Drawn in the browser; nothing is uploaded.

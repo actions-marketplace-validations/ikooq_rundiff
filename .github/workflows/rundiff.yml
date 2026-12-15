@@ -1,0 +1,16 @@
+# RunDiff on its own Checks runs: the example from docs/ACTION.md, unchanged.
+# workflow_run starts only from the default branch, and this job can only read
+# Actions data: it checks out and runs nothing from the analyzed run.
+name: RunDiff
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+permissions:
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: ikooq/rundiff@167a7fbcc89fc3c01613749f597073eaacaf83ea # v0.20.0 preview
