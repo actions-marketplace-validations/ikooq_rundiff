@@ -53,6 +53,42 @@ test('cancelled runs, runs without jobs, and successful runs are told apart', ()
   assert.deepEqual(unknown.items.map(item => [item.name, item.step, item.elapsedMs]), [['b', null, 9000], ['a', null, null]]);
 });
 
+test('a run without jobs says why from its own conclusion, on the page and in both exports', async () => {
+  const { renderFailures } = await import('../../src/ui/sections.js');
+  const { withDocument } = await import('../ui/fake-dom.js');
+  const texts = (node, output = []) => { if (node?.textContent) output.push(node.textContent); for (const child of node?.children ?? []) texts(child, output); return output; };
+  const expected = {
+    action_required: /waiting for approval \(Action required\).*No job has started\./,
+    startup_failure: /the workflow failed to start \(Startup failure\)\. The run page on GitHub shows the reason\./,
+    failure: /GitHub lists no jobs for this run, so it ended before any job started\./,
+  };
+  for (const [conclusion, reason] of Object.entries(expected)) {
+    const empty = run(70, conclusion, 0, []);
+    assert.match(describeFailures(empty).noJobsReason, reason);
+    const page = texts(withDocument(() => renderFailures(empty, 'u'))).join(' ');
+    assert.match(page, /Why no job ran/);
+    assert.match(page, reason);
+    const pair = compareRuns(passed(1), empty);
+    assert.match(renderMarkdownSummary(pair), new RegExp(`### Why no job ran\\n\\n[^\\n]*${reason.source}`));
+    assert.match(renderReport(pair), new RegExp(`<h2>Why no job ran</h2><p>[^<]*${reason.source}`));
+  }
+  assert.equal(describeFailures(passed(1)).noJobsReason, null);
+  // The warnings say why there is no time, instead of calling it unknown. Like normalizeRun,
+  // these runs have no completion time when no job finished.
+  const untimedRun = (...args) => ({ ...run(...args), completedAt: null });
+  const empty = untimedRun(72, 'action_required', 0, []);
+  assert.ok(compareRuns(passed(1), empty).warnings.includes('The candidate run has no jobs, so it has no elapsed time.'));
+  assert.ok(compareRuns(empty, passed(1)).warnings.includes('The baseline run has no jobs, so it has no elapsed time.'));
+  assert.ok(analyzeHistory(empty, [passed(1)], { branch: 'main' }).warnings
+    .includes('The candidate run has no jobs, so it has no elapsed time and no run-level change is calculated.'));
+  const skipped = untimedRun(73, 'skipped', 0, [{ ...job(731, 'deploy', 'skipped', 0), startedAt: null, completedAt: null }]);
+  assert.ok(compareRuns(passed(1), skipped).warnings.includes('The candidate run skipped every job, so it has no elapsed time.'));
+  const untimed = untimedRun(74, 'success', 0, [{ ...job(741, 'test', 'success', 5), completedAt: null }]);
+  assert.ok(compareRuns(passed(1), untimed).warnings.includes('Candidate run duration is unknown.'));
+  assert.equal(describeFailures(run(71, 'skipped', 0, [])).unsuccessful, false);
+  assert.doesNotMatch(renderMarkdownSummary(compareRuns(passed(1), run(71, 'skipped', 0, []))), /Why no job ran/);
+});
+
 test('a failed run is never described as faster and every export names the first failure', () => {
   const pair = compareRuns(passed(1), failed);
   const history = analyzeHistory(failed, [passed(1), passed(2), passed(3)], { branch: 'main' });

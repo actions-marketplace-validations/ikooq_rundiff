@@ -109,8 +109,8 @@ function outcome(item) {
 }
 
 function failureLines(run) {
-  const { items } = describeFailures(run);
-  if (!items.length) return [];
+  const { items, unsuccessful, noJobsReason } = describeFailures(run);
+  if (!items.length) return unsuccessful && noJobsReason ? ['', '### Why no job ran', '', noJobsReason] : [];
   return ['', `### ${items[0].conclusion === 'cancelled' ? 'What was cancelled' : 'What failed first'}`, '',
     ...items.slice(0, MAX_FAILURES).map(item => {
       const label = `${safeText(item.name, 80)} / ${safeText(item.step ?? 'no failed step reported', 80)}`;

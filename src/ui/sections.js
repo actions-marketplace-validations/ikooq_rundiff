@@ -105,7 +105,7 @@ export function renderFailures(run, uid) {
   const external = (url, text, label) => h("a", {
     attrs: { href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${label} (opens in a new tab)` }, text });
   return h("section", { className: "section failures", attrs: { "aria-labelledby": headingId } }, [
-    h("h2", { id: headingId, attrs: { tabindex: "-1" }, text: items.length && items[0].conclusion === "cancelled" ? "What was cancelled" : "What failed first" }),
+    h("h2", { id: headingId, attrs: { tabindex: "-1" }, text: items.length && items[0].conclusion === "cancelled" ? "What was cancelled" : failures.noJobs ? "Why no job ran" : "What failed first" }),
     items.length ? h("ol", {}, items.slice(0, MAX_FAILURES).map((item) => {
       const url = safeHttpUrl(item.url);
       return h("li", {}, [
@@ -117,9 +117,7 @@ export function renderFailures(run, uid) {
         ]),
       ]);
     })) : h("p", {}, [
-      h("span", { text: failures.noJobs
-        ? "GitHub lists no jobs for this run, so it ended before any job started. "
-        : "No single job reports a failure. " }),
+      h("span", { text: failures.noJobs ? `${failures.noJobsReason} ` : "No single job reports a failure. " }),
       runUrl ? external(runUrl, "Open the run on GitHub", "Open the run on GitHub") : null,
     ]),
     items.length > MAX_FAILURES ? h("p", { className: "note", text: `${items.length - MAX_FAILURES} more not shown here.` }) : null,

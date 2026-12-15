@@ -16,8 +16,8 @@ function summarySection(investigation) {
 }
 
 function failureSection(run) {
-  const { items } = describeFailures(run);
-  if (!items.length) return '';
+  const { items, unsuccessful, noJobsReason } = describeFailures(run);
+  if (!items.length) return unsuccessful && noJobsReason ? `<h2>Why no job ran</h2><p>${escapeHtml(noJobsReason)}</p>` : '';
   return `<h2>${items[0].conclusion === 'cancelled' ? 'What was cancelled' : 'What failed first'}</h2><ol>${items.slice(0, 20).map(item =>
     `<li><strong>${escapeHtml(item.name)}</strong> / ${escapeHtml(item.step ?? 'no failed step reported')} — ${escapeHtml(item.conclusion)}${item.elapsedMs === null ? '' : ` after ${duration(item.elapsedMs)}`}${!item.url || isSyntheticDemoUrl(item.url) ? '' : `<br><small>${escapeHtml(item.url)}</small>`}</li>`).join('')}</ol>${items.length > 20 ? `<p>${items.length - 20} more not shown.</p>` : ''}`;
 }

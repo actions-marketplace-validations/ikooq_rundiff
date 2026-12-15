@@ -246,6 +246,25 @@ test('skipped and cancelled states and unknown timestamps', () => {
   assert.equal(e2e.statusChanged, true);
 });
 
+test('only a time that should exist and does not is a warning; skipped jobs and steps are not', () => {
+  const steps = (testConclusion) => [
+    makeStep({ name: 'Checkout' }),
+    makeStep({ name: 'Upload on release', conclusion: 'skipped', startedAt: null, completedAt: null }),
+    makeStep({ name: 'Test', conclusion: testConclusion, completedAt: testConclusion === 'success' ? '2026-01-01T00:00:20Z' : null })
+  ];
+  const baseline = makeSnapshot({ jobs: [makeJob({ name: 'build', steps: steps('success') }),
+    makeJob({ name: 'deploy', conclusion: 'skipped', startedAt: null, completedAt: null })] });
+  const candidate = makeSnapshot({ jobs: [makeJob({ name: 'build', steps: steps('failure') }),
+    makeJob({ name: 'deploy', conclusion: 'skipped', startedAt: '2026-01-01T00:00:31Z', completedAt: '2026-01-01T00:00:31Z' })] });
+
+  const result = compareRuns(baseline, candidate);
+  assert.deepEqual(result.warnings.filter((w) => w.includes('unknown duration')), ['Step "Test" in job "build" has an unknown duration.']);
+  const [build, deploy] = result.jobs;
+  assert.equal(deploy.baselineDurationMs, null);
+  assert.equal(deploy.candidateDurationMs, null);
+  assert.deepEqual(build.steps.map((step) => step.candidateDurationMs), [5_000, null, null]);
+});
+
 test('zero duration stays 0 and avoids division by zero in deltaPercent', () => {
   const baseline = makeSnapshot({
     startedAt: '2026-01-01T00:00:00Z',

@@ -1,5 +1,5 @@
 import { compareRuns } from './compare.js';
-import { stoppedEarlyWarning } from './outcome.js';
+import { noTimeReason, stoppedEarlyWarning } from './outcome.js';
 import { differentJobsWarning, findDifferentJobs } from './coverage.js';
 
 export const HISTORY_SAMPLE_LIMIT = 5;
@@ -107,7 +107,11 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);
   if (baselines.length && values.length < 3) warnings.push('Fewer than three timed baseline runs are available; treat the median as a small sample.');
-  if (candidateDurationMs === null) warnings.push('Candidate elapsed time is unknown; no run-level change is calculated.');
+  if (candidateDurationMs === null) {
+    const reason = noTimeReason(candidate);
+    warnings.push(reason ? `The candidate run ${reason}, so it has no elapsed time and no run-level change is calculated.`
+      : 'Candidate elapsed time is unknown; no run-level change is calculated.');
+  }
   return {
     candidate,
     branch,
