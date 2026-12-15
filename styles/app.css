@@ -1441,3 +1441,23 @@ input[type=file]::file-selector-button {
 }
 .different-jobs h2 { margin:0 0 10px }
 .different-jobs ul { padding-left:22px }
+/* Loading stage with its Cancel action, and actions under an error. */
+.loading-row {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px
+}
+.loading-row .loading {
+  flex:1 1 220px;
+  margin:0
+}
+.loading-row:has(.loading:empty):has(.cancel-action[hidden]) {
+  display:none
+}
+.banner-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px
+}

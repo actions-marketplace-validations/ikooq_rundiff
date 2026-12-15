@@ -30,6 +30,31 @@ function timing(value, path) {
   };
 }
 
+const BRANCH = /^[^\u0000-\u001f\u007f]{1,255}$/;
+const EVENT = /^[a-z_]{1,64}$/;
+const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+
+/**
+ * Where a run came from: its workflow, branch, trigger, and source repository.
+ * Optional, so older snapshots stay valid; unknown fields are null. Comparisons
+ * derive their warnings from it instead of trusting a link or a caller.
+ */
+function context(input) {
+  if (input === undefined || input === null) return null;
+  object(input, 'Snapshot.context');
+  const pick = (value, test, path) => {
+    if (value === undefined || value === null) return null;
+    if (!test(value)) throw new Error(`${path} is not valid.`);
+    return value;
+  };
+  return {
+    workflowId: pick(input.workflowId, value => Number.isSafeInteger(value) && value > 0, 'Snapshot.context.workflowId'),
+    branch: pick(input.branch, value => typeof value === 'string' && BRANCH.test(value), 'Snapshot.context.branch'),
+    event: pick(input.event, value => typeof value === 'string' && EVENT.test(value), 'Snapshot.context.event'),
+    headRepository: pick(input.headRepository, value => typeof value === 'string' && REPOSITORY.test(value), 'Snapshot.context.headRepository'),
+  };
+}
+
 export function validateSnapshot(input) {
   object(input, 'Snapshot');
   if (input.schemaVersion !== 1) throw new Error('Unsupported snapshot schemaVersion. Expected 1.');
@@ -46,6 +71,7 @@ export function validateSnapshot(input) {
     schemaVersion: 1, repository,
     workflowName: string(input.workflowName, 'Snapshot.workflowName'),
     runId, attempt, url, ...timing(input, 'Snapshot'),
+    context: context(input.context),
     jobs: input.jobs.map((rawJob, index) => {
       const path = `jobs[${index}]`;
       const job = object(rawJob, path);
@@ -80,6 +106,14 @@ export function normalizeRun(run, jobs, repository) {
     runId: run.id, attempt: run.run_attempt,
     status: run.status, conclusion: run.conclusion ?? null,
     startedAt: run.run_started_at ?? null, completedAt,
+    // Ignore what does not fit, rather than reject a run over its context.
+    context: {
+      workflowId: Number.isSafeInteger(run.workflow_id) && run.workflow_id > 0 ? run.workflow_id : null,
+      branch: typeof run.head_branch === 'string' && BRANCH.test(run.head_branch) ? run.head_branch : null,
+      event: typeof run.event === 'string' && EVENT.test(run.event) ? run.event : null,
+      headRepository: typeof run.head_repository?.full_name === 'string' && REPOSITORY.test(run.head_repository.full_name)
+        ? run.head_repository.full_name : null,
+    },
     jobs: jobs.map(job => ({ id: job.id, name: job.name, ...common(job),
       steps: (job.steps ?? []).map(step => ({ number: step.number, name: step.name, ...common(step) })) }))
   });

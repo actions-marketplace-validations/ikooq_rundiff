@@ -11,11 +11,19 @@ function median(values) {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
+/** One sentence naming the earlier runs that could not be loaded. */
+function unavailableWarning(loaded, unavailable) {
+  const total = loaded + unavailable.length;
+  const named = unavailable.slice(0, 3).map(item => `${item.runId ? `#${item.runId}` : 'one run'} (${String(item.reason ?? 'unavailable').slice(0, 60)})`);
+  const more = unavailable.length > 3 ? ` and ${unavailable.length - 3} more` : '';
+  return `Compared with ${loaded} of ${total} earlier successful runs. Not loaded: ${named.join(', ')}${more}.`;
+}
+
 /**
  * Summarize observed candidate timing against up to five completed successes.
  * An empty sample needs noBaselineReason and describes the candidate alone.
  */
-export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0, noBaselineReason = null } = {}) {
+export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0, noBaselineReason = null, unavailable = [], rateLimit = null } = {}) {
   if (!Array.isArray(baselines) || (baselines.length < 1) !== Boolean(noBaselineReason) || baselines.length > HISTORY_SAMPLE_LIMIT) {
     throw new Error('History needs between one and five baseline runs.');
   }
@@ -84,7 +92,11 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
     return bMagnitude - aMagnitude || byDuration || a.name.localeCompare(b.name, 'en');
   });
   const warnings = [];
-  // First, so bounded exports always keep it.
+  // First, so bounded exports always keep them: a partial sample must never read as a full one.
+  const missing = Array.isArray(unavailable) ? unavailable : [];
+  // Without any baseline, noBaselineReason already says why.
+  if (missing.length && baselines.length) warnings.push(unavailableWarning(baselines.length, missing));
+  if (rateLimit) warnings.push(String(rateLimit));
   if (branchNote) warnings.push(branchNote);
   const stopped = stoppedEarlyWarning(deltaMs, null, candidate);
   if (stopped) warnings.push(stopped);
@@ -104,6 +116,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
     sampleRuns,
     sampleCount: values.length,
     discoveredCount: baselines.length,
+    // Earlier successes that were found but could not be loaded.
+    unavailableCount: missing.length,
     baselineMedianMs,
     baselineMinMs: values.length ? Math.min(...values) : null,
     baselineMaxMs: values.length ? Math.max(...values) : null,

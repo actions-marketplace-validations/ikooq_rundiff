@@ -1,5 +1,16 @@
 import { normalizeRun } from './snapshot.js';
 
+/** "07:23 UTC, in about 45 minutes", with the date only when it is not today. */
+function resetTime(seconds, now = Date.now()) {
+  const at = new Date(seconds * 1000);
+  const iso = at.toISOString();
+  const clock = `${iso.slice(11, 16)} UTC`;
+  const day = iso.slice(0, 10) === new Date(now).toISOString().slice(0, 10) ? clock : `${iso.slice(0, 10)} ${clock}`;
+  const minutes = Math.max(1, Math.ceil((at.getTime() - now) / 60000));
+  const wait = minutes < 120 ? `${minutes} minute${minutes === 1 ? '' : 's'}` : `${Math.round(minutes / 60)} hours`;
+  return `${day}, in about ${wait}`;
+}
+
 function rateLimitGuidance(headers) {
   const guidance = [];
   const retryAfter = headers.get('retry-after');
@@ -14,7 +25,7 @@ function rateLimitGuidance(headers) {
     if (reset && /^\d+$/.test(reset)) {
       const seconds = Number(reset);
       if (Number.isSafeInteger(seconds) && seconds > Date.now() / 1000 && seconds < 253402300800) {
-        guidance.push(`GitHub reports that its primary limit resets at ${new Date(seconds * 1000).toISOString().replace('.000Z', ' UTC')}.`);
+        guidance.push(`GitHub reports that its primary limit resets at ${resetTime(seconds)}.`);
       }
     }
   }
@@ -48,12 +59,14 @@ async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) 
       let secondaryLimit = false;
       try { secondaryLimit = /secondary rate limit|abuse detection/i.test((await response.json())?.message ?? ''); } catch { /* Status and headers still provide a useful fallback. */ }
       const limited = secondaryLimit || response.status === 429 || response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after');
-      throw new Error(limited
+      throw Object.assign(new Error(limited
         ? `GitHub API rate limit reached. ${rateLimitGuidance(response.headers)} Try again later or use the built-in demo or local JSON snapshots. Anonymous access is usually limited to 60 requests per hour per IP.`.replace(/\s+/g, ' ')
-        : 'GitHub denied access. Check that the repository and its Actions runs are public.');
+        : 'GitHub denied access. Check that the repository and its Actions runs are public.'),
+        // Later requests would fail the same way until the limit resets.
+        limited ? { kind: 'rate-limit' } : { status: response.status });
     }
     const message = `GitHub returned HTTP ${response.status}. Try again later.`;
-    throw [502, 503, 504].includes(response.status) ? transientError(message) : new Error(message);
+    throw Object.assign([502, 503, 504].includes(response.status) ? transientError(message) : new Error(message), { status: response.status });
   }
   try { return await response.json(); } catch (error) {
     if (signal?.aborted) throw error;
