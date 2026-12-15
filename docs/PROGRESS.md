@@ -2,12 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.17 investigation summary (branch `feat/investigation-summary`)
+## 2026-12-15 · v0.17.0 investigation summary ([PR 15](https://github.com/ikooq/rundiff/pull/15))
 
 - **What stands out** in the page, Markdown, and HTML, from the pure `src/core/investigation.js`.
 - AUDIT A4 fixed: a run without jobs costs 2 requests.
 - Checked on real public runs and in a browser at 390 px; performance recorded in [PERFORMANCE.md](PERFORMANCE.md).
-- Open: pull request, CI, merge, and public Pages check.
+- Merged as `c98d582`; CI, Pages publication, and the public browser check passed. Released as v0.17.0.
 
 ## 2026-12-15 · Market research
 

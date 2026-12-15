@@ -9,7 +9,7 @@ Plans, not promises. A version is released only after its tests, a browser check
 - Keep each run's workflow, branch, trigger, and source repository, so every comparison warns when they differ.
 - Name the loading stage; Cancel, Retry, and the offline example.
 
-## v0.17 · Investigation summary (in review)
+## v0.17 · Investigation summary (released)
 
 - A pure `src/core/investigation.js`: ranked changes (absolute and relative, deterministic ties), historical spread (median, range, coverage, small-sample caveats), failure overview, and parallelism (concurrency, idle gaps) without critical-path or queueing claims.
 - Skip baseline loading for runs in which no job started (AUDIT A4).

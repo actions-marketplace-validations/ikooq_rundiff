@@ -9,6 +9,7 @@
 - Performance: see [PERFORMANCE.md](PERFORMANCE.md).
 - Tests cover ranking order and ties, input-order independence, unknown and ambiguous items, spread positions and small samples, outcome categories, overlap at a shared instant, reused jobs, sub-second gaps, presence, summary wording, escaping in both exports, and the request count for a run without jobs.
 - Local verification: `npm run check` checked 58 JavaScript files, `npm test` passed 180 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `c98d582`, at 390 px, anonymous: all 22 scripts and styles carried one version. Both offline examples showed **What stands out**. The next.js `startup_failure` run was shown on its own after 2 requests. The cancelled k6 run, loaded in 11 requests, listed `test-tip (ubuntu-24.04, ubuntu-24.04) (cancelled): +5 h 44 m 57 s (+2255%)` and `Longer than all 5 timed earlier runs`. No console errors and no horizontal overflow. [Checks](https://github.com/ikooq/rundiff/actions/runs/49487751314) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49487751391) passed.
 
 ## Partial history and run context — 2026-12-15
 
