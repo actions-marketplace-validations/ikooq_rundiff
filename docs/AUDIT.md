@@ -116,6 +116,12 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Fixed: the form message has a tone. A copy that worked is in the text colour (15.53:1 light, 14.68:1 dark); a problem stays red (7.54:1 and 9.15:1). Both remain an alert, so a screen reader still hears them.
 - Done when: `test/ui/sharing.test.js` copies a link and a Markdown summary with a clipboard and checks the tone, and a refused link keeps the error tone.
 
+### A20 · P3 · A history named the job that changed, not the step — fixed in v0.23.0
+
+- Found while checking RunDiff on real slowdowns discussed in public issues: in a two-run comparison **What stands out** said `most in step "cargo test" +15 m 25 s`, but the history of the same run said only which job changed. People in those issues had built that step table by hand.
+- Fixed: `analyzeHistory` keeps, for each job, its matched steps against the median of their own earlier times, and a history line ends with the step that differs most: `…against its median, from 5 of 5 earlier runs; most in step "Build and export the image set" +4 h 24 m 10 s (+748%)`. When the step ran in fewer earlier runs than its job, the line says from how many.
+- Done when: `test/core/history.test.js`, `test/core/investigation.test.js`, and `test/ui/summary.test.js` cover step medians, the step chosen, and the text.
+
 ## Code risks
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.

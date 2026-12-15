@@ -1,5 +1,13 @@
 # RunDiff validation record
 
+## History names the step — 2026-12-16
+
+- Found while checking RunDiff on five slowdowns discussed in public issues this autumn (the list is kept outside the repository): a two-run comparison named the step, a history only the job (AUDIT A20).
+- Tests: 273 pass (3 new): step medians in `analyzeHistory`, the step chosen in `rankHistoryChanges`, and the text with and without a smaller step coverage. Mutations caught: 9 of 9.
+- Real runs, read-only transport through `gh api`: four of those runs, from four repositories, now end their largest change with a step, for example `most in step "cargo test" +15 m 58 s (+840%)` for a cancelled Windows job and `most in step "Build and export the image set" +4 h 24 m 10 s (+748%)` for a cancelled image build. `npm run validate:public` on the same four runs, both modes: 8 results, nothing unexplained.
+- Speed: a history of five runs of 1,000 jobs × 19 steps took 660 to 870 ms with and without the change, within run-to-run noise.
+- Local server in the browser, anonymous: the history of the cancelled Windows run took 4 requests and listed `most in step "cargo test"` in **What stands out**; at 320 px no horizontal overflow.
+
 ## Run cache bounded by size — 2026-12-16
 
 - AUDIT code risk: the run cache counted entries, not size. Measured in Node 22 (PERFORMANCE.md): about 300 bytes per cached job or step; 90 runs of 1,000 jobs × 19 steps held 483 MB. With the new limit of 140,000 jobs and steps the same 90 runs leave 7 in the cache, 36.7 MB.

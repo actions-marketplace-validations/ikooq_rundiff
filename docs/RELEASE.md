@@ -1,5 +1,12 @@
 # RunDiff release and launch materials
 
+## v0.23.0: history names the step
+
+- **The step, not only the job:** in a history, each of the largest changes now ends with the step that differs most from its own median, for example `most in step "cargo test" +15 m 58 s (+840%)`. Before, only a two-run comparison named it. It is in the page, the Markdown summary, and the HTML report.
+- **Honest about fewer runs:** when a step ran in fewer earlier runs than its job, the line says from how many.
+- **Also in this release:** the run cache size limit of v0.22.4, which was merged without a release.
+- The Action stays pinned to v0.20.1.
+
 ## v0.22.4 (merged, not released): the run cache has a size limit
 
 - **Bounded memory:** the cache of finished runs kept up to 90 entries of any size; 90 runs at the per-run limit would hold about 483 MB in one tab. It now also keeps at most 140,000 jobs and steps, about 37 MB.

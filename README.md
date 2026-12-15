@@ -37,7 +37,7 @@ Timing differences are observations, not proof of a root cause. RunDiff does not
 
 Every result starts with a few plain observations, the same in the page, the Markdown summary, and the HTML report:
 
-- **Changed:** the jobs whose measured duration changed most, ranked by absolute change, then relative change, then name. In a two-run comparison each names the step that changed most inside it; in a history each says how many earlier runs its median comes from. A job that failed or was cancelled is marked, since it stopped at a different point.
+- **Changed:** the jobs whose measured duration changed most, ranked by absolute change, then relative change, then name. Each names the step that changed most inside it. In a history, a job and its step are each measured against their own median in earlier runs, and the line says how many earlier runs the median comes from (also for the step, when it ran in fewer). A job that failed or was cancelled is marked, since it stopped at a different point.
 - **Compared with earlier runs:** whether the candidate took longer than all, shorter than all, or within the range of the earlier runs, and how much they typically differed from their median (median absolute deviation). With fewer than three runs, it says the range means little.
 - **Ran in one run only**, **Job outcomes**, and **Jobs at once**: the most jobs running at the same time, from their start and finish times.
 - **No job running** and **Before the first job:** shown only when they add up to 30 seconds or more. RunDiff cannot tell whether that was waiting for a runner, an approval, or a job dependency, and it does not call it queueing.
