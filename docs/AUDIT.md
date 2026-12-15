@@ -57,7 +57,9 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 ## Positioning and adoption
 
 - Traffic for 14 days: 19 views by 5 unique visitors; 0 stars. Discovery, not features, is the main gap.
-- Topics are generic. Market research and launch drafts are planned as separate documents.
+- Topics are generic, and `workflow` mostly attracts workflow engines. [MARKET-RESEARCH.md](MARKET-RESEARCH.md) suggests replacements.
+- "What changed" overpromises: RunDiff shows timing, status, and job changes, not commits, runner images, or logs. The research suggests a narrower claim for public repositories (see its section 3).
+- Hacker News does not allow generated or AI-edited text, so the agent-written drafts in `docs/LAUNCH.md` cannot be posted as they are.
 
 ## Missing features (planned, see ROADMAP.md)
 

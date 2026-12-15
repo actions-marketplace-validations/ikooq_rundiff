@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · Market research
+
+- [MARKET-RESEARCH.md](MARKET-RESEARCH.md): real questions, 15 alternatives, positioning, posting rules, list shortlist, topics, and growth tests without tracking. Desk research only; Reddit and Stack Overflow could not be opened.
+- Nothing was posted, submitted, or changed in repository settings.
+
 ## 2026-12-15 · v0.16.0 reliable loading ([PR 13](https://github.com/ikooq/rundiff/pull/13))
 
 - Audit written: [AUDIT.md](AUDIT.md); plan: [ROADMAP.md](ROADMAP.md).
