@@ -63,6 +63,7 @@ npm test          # all tests
 npm run build     # dist/ as Pages serves it
 npm start         # http://127.0.0.1:4173 with a CSP header
 npm run metrics   # repository counts through gh; see METRICS.md
+npm run validate:public -- owner/repo ...   # both analyses on recent public runs through gh; see PUBLIC-RUNS.md
 ```
 
 `node scripts/snapshot.js <run URL> <file.json>` saves a public run for import. Live scripts use the anonymous API quota (60 requests an hour for your IP address); check it with `curl -s https://api.github.com/rate_limit`.

@@ -243,6 +243,12 @@ An optional real-data smoke check downloads snapshots and a report into ignored 
 npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 ```
 
+A larger check runs both one-URL analyses on recent runs of public repositories, with the exports and views, and looks for results that do not add up; it uses `gh` for the higher hourly limit and writes to ignored `work/public-validation/`. The last results are in [docs/PUBLIC-RUNS.md](docs/PUBLIC-RUNS.md).
+
+```sh
+npm run validate:public -- owner/repo other/repo
+```
+
 ## Project notes
 
 - Product scope and shared interface: [docs/CONTRACT.md](docs/CONTRACT.md)
@@ -254,6 +260,7 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 - Browser checklist of 34 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
 - Handoff for the next maintainer or agent: [docs/HANDOFF.md](docs/HANDOFF.md)
 - Reproducible public examples: [docs/CASES.md](docs/CASES.md)
+- Checks on public runs from many repositories: [docs/PUBLIC-RUNS.md](docs/PUBLIC-RUNS.md)
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)
 - Technical launch and short-post drafts: [docs/LAUNCH.md](docs/LAUNCH.md)
 - Repository metrics, how to read them, and `npm run metrics`: [docs/METRICS.md](docs/METRICS.md)
