@@ -2,11 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · Repository metrics script (branch `feat/metrics-script`)
+## 2026-12-15 · Repository metrics script ([PR 23](https://github.com/ikooq/rundiff/pull/23))
 
 - `npm run metrics` (`scripts/metrics.js`) reads stars, forks, 14-day traffic, issues and pull requests by others, releases, and mentions, workflows, and Pages links in other repositories, through `gh` with GET requests only. A count GitHub does not give is "not available", never 0. Seven tests cover counting, refusals, paging, escaping of outside names, and the repository argument.
 - First run on ikooq/rundiff: 19 views by 5 unique visitors from 2026-11-30 to 2026-12-13, 408 clones by 152 cloners (mostly automated), 0 stars, 0 forks, nothing from others. Recorded in [METRICS.md](METRICS.md), with what the numbers cannot show and five questions worth measuring.
-- Open: pull request and merge.
+- Merged as `4c2eac3`; [Checks](https://github.com/ikooq/rundiff/actions/runs/49538470469) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49538470614) passed, and `npm run metrics` ran on `main`. The app did not change (the demo still serves `910247056814` with its policy), so there is no release.
 
 ## 2026-12-15 · v0.20.2 page policy on Pages ([PR 22](https://github.com/ikooq/rundiff/pull/22))
 
