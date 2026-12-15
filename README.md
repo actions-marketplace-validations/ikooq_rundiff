@@ -254,6 +254,7 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 - Reproducible public examples: [docs/CASES.md](docs/CASES.md)
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)
 - Technical launch and short-post drafts: [docs/LAUNCH.md](docs/LAUNCH.md)
+- Repository metrics, how to read them, and `npm run metrics`: [docs/METRICS.md](docs/METRICS.md)
 - Bug reports and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Positioning

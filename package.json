@@ -12,7 +12,8 @@
     "build": "node scripts/build.js",
     "smoke:live": "node scripts/smoke-live.js",
     "measure:history": "node scripts/measure-history.js",
-    "snapshot": "node scripts/snapshot.js"
+    "snapshot": "node scripts/snapshot.js",
+    "metrics": "node scripts/metrics.js"
   },
   "license": "MIT"
 }
