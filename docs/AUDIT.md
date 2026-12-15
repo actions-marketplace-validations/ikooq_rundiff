@@ -42,10 +42,10 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - `safeText` escapes `.`, `(`, `#`, and similar, so the raw summary reads `runs\. Not loaded: \#123 \(not found\)\.`. It renders correctly on GitHub but is noisy when pasted elsewhere.
 - Fix: escape only what starts Markdown syntax at that position; keep table pipes and HTML escaped. Needs injection tests before changing.
 
-### A7 · P3 · A zero spread reads as false precision — open
+### A7 · P3 · A zero spread reads as false precision — fixed in v0.18.1
 
 - Found in the v0.18.0 public check on ikooq/rundiff run 48256689554: earlier runs took 10 to 18 s, most of them exactly 18 s, so the median absolute deviation is zero and **What stands out** says `They typically differed from their median by 0 ms.` GitHub timestamps have one-second resolution.
-- Fix: when the deviation is under a second, say that most earlier runs took the median time, and never print milliseconds there.
+- Fixed: under a second of deviation the sentence reads `At least half of them took within a second of their median.`; with all runs within a second, `They all took the same time, to within a second.`; with one earlier run there is no variation sentence, and it reads `the one timed earlier run`.
 
 ## Code risks
 

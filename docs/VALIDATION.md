@@ -1,5 +1,12 @@
 # RunDiff validation record
 
+## Spread under a second — 2026-12-15
+
+- Problem (AUDIT A7): on ikooq/rundiff run 48256689554 the summary said `They typically differed from their median by 0 ms.` Earlier runs took 10 to 18 s, four of them 18 s, so the median absolute deviation was zero; GitHub times have one-second resolution.
+- Change: a deviation under a second is described in words, and one earlier run gets no variation sentence. `Longer than all 1 timed earlier run` now reads `Longer than the one timed earlier run`.
+- The same run on the local server, anonymous, 8 requests: `Within the range of 5 timed earlier runs. At least half of them took within a second of their median.` The Markdown summary and the HTML report carry the same sentence, and the report has no `0 ms`.
+- Local verification: `npm run check` checked 65 JavaScript files, `npm test` passed 189 tests, and `npm run build` produced the static site.
+
 ## Redesign — 2026-12-15
 
 - Problem 1: the first screen asked whether a run was unusual, while most visitors arrive with one run that changed; on a 390 × 844 phone the URL field was below the first screen. Now the heading asks why the run changed, three offline examples sit under it, the URL help is folded, and the field and **Analyze history** button are on the first screen at 390 × 844 (field bottom at 742 px of 800 at 1280 × 800). At 320 × 568 the field is still below the first screen.

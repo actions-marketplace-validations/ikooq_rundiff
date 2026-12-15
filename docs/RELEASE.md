@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.18.1: no false precision in the spread
+
+When earlier runs varied by less than a second, **What stands out** said they differed from their median by `0 ms`. GitHub times are to the second, so it now says that at least half of them took within a second of their median, or that they all took the same time. With one earlier run it no longer says "all 1". Found in the v0.18.0 public check; see [VALIDATION.md](VALIDATION.md).
+
 ## v0.18.0: why did your run change?
 
 A new first screen asks **Why did your GitHub Actions run change?** and offers three offline examples: a slower run, a failed run, and a five-run history. The page has a dark graphite theme and the light one, following the system until you choose. The earlier median now says how many earlier runs it comes from, right beside it. The replay can play, at 1×, 2×, or 4×, and respects reduced motion. Skipped jobs are labeled on the ruler, and a failed run's summary line is red. Text contrast is checked by a test in both themes. Details are in [VALIDATION.md](VALIDATION.md) and [DESIGN.md](DESIGN.md).
