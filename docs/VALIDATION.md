@@ -6,6 +6,7 @@
 - Change: a deviation under a second is described in words, and one earlier run gets no variation sentence. `Longer than all 1 timed earlier run` now reads `Longer than the one timed earlier run`.
 - The same run on the local server, anonymous, 8 requests: `Within the range of 5 timed earlier runs. At least half of them took within a second of their median.` The Markdown summary and the HTML report carry the same sentence, and the report has no `0 ms`.
 - Local verification: `npm run check` checked 65 JavaScript files, `npm test` passed 189 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `10e8166`, at 390 px, anonymous: all 26 scripts and styles carried one version. The same rundiff run took 8 requests and read `At least half of them took within a second of their median.`; the offline history still read `They typically differed from their median by 8 s.` No console errors and no horizontal overflow. [Checks](https://github.com/ikooq/rundiff/actions/runs/49510756118) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49510756138) passed.
 
 ## Redesign — 2026-12-15
 

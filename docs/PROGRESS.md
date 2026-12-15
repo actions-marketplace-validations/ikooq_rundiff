@@ -2,10 +2,10 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.18.1 spread wording (branch `fix/zero-spread`)
+## 2026-12-15 · v0.18.1 spread wording ([PR 17](https://github.com/ikooq/rundiff/pull/17))
 
 - AUDIT A7 fixed and checked on the real run that showed it.
-- Open: pull request, CI, merge, and public Pages check.
+- Merged as `10e8166`; CI, Pages publication, and the public check on the same run passed. Released as v0.18.1.
 
 ## 2026-12-15 · v0.18.0 redesign ([PR 16](https://github.com/ikooq/rundiff/pull/16))
 
