@@ -34,10 +34,15 @@ Plans, not promises. A version is released only after its tests, a browser check
 - Reuse `src/` to write a job summary for `workflow_run` or an explicit run ID. Informational, `actions: read` only, no PAT, no checkout of untrusted code, no PR comments. See [ACTION.md](ACTION.md).
 - Not published to the Marketplace, and no `v1` tag, before it has worked in real repositories (v1.0 criteria: at least three).
 
+## v0.22 · Public-run check
+
+- `npm run validate:public`: both analyses on recent runs from many public repositories, through the page's own modules, with checks on rows, durations, replay bounds, exports, hidden names, and token-shaped text. See [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
+- Fixes from the first pass: skipped items are not unknown (AUDIT A10), runs without jobs say why (A11), items that did not run show a dash (A12), and a run in which no job ran says so instead of **Unknown** (A13).
+
 ## v1.0 criteria
 
 - Every analysis either shows a complete result or says exactly what is missing.
-- Tested on at least 100 public runs across 15 repositories without an unexplained error.
+- Tested on at least 100 public runs across 15 repositories without an unexplained error. Met on 2026-12-15 by the v0.22.0 code: 110 runs from 22 repositories ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)). Repeat it on the code that gets the `v1` tag.
 - Keyboard and screen-reader checks pass on all views; no horizontal overflow from 320 px.
 - The Action has run in at least three real repositories.
 - Documentation matches the released behavior.

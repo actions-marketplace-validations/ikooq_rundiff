@@ -1,6 +1,6 @@
 # Browser checklist
 
-Thirty-four scenarios to run in a real browser before a release, and after one on the public demo. Unit tests cover calculations, loading, and escaping; this list covers what only a browser shows: focus, layout, clipboard, downloads, and the order of what appears.
+Thirty-five scenarios to run in a real browser before a release, and after one on the public demo. Unit tests cover calculations, loading, and escaping; this list covers what only a browser shows: focus, layout, clipboard, downloads, and the order of what appears.
 
 Each scenario lists its **kind**:
 
@@ -58,6 +58,7 @@ An HTTP check of the page, such as `curl`, does not count as a pass for any scen
 | 32 | Console | All | Read the console after the run. | No error from the app. The browser logs a failed request for scenario 26; that is expected. |
 | 33 | Several scenarios in a row | Mocked and Offline | Failed request, failure example, history example, a pair, back, import, slowdown example. | Each result replaces the previous one. The error goes away with the next result. No stale sections. |
 | 34 | Replay zoom | Offline | In **Slower run**, choose **Zoom** 4×, move the slider to 0:00, play at 8×, then choose **Whole run**. At 390 × 844, choose 16×. | 4× shows 3:08–5:08 with the line in the middle; bars cut by an edge fade there; jobs outside say when they ended. The visible part moves only when the line leaves it. No horizontal scrolling. |
+| 35 | Runs that did not run everything | Live | **Previous successful run** for [bat 49268558801](https://github.com/sharkdp/bat/actions/runs/49268558801) (cancelled, many skipped steps) and [actions/runner 49538166714](https://github.com/actions/runner/actions/runs/49538166714) (waiting for approval, no jobs). **Compare with history** for [fzf 49299909909](https://github.com/junegunn/fzf/actions/runs/49299909909) (startup failure, no jobs) and [cli/cli 49390792792](https://github.com/cli/cli/actions/runs/49390792792) (every job skipped). | bat: four warnings, none about unknown durations; open steps show a dash for a skipped side and **No time to compare**, never **Unknown**. runner: **Candidate** reads **No jobs**, **Change** reads **—** with **No time to compare**, and **Why no job ran** names the approval. fzf: **Elapsed time** reads **No jobs**, and **Why no job ran** gives the startup-failure sentence, after two requests. cli/cli: **Candidate** reads **Every job skipped** in the figures and the chart, **What stands out** says it has no time to place, and the job cards read **Median — · Candidate — · —**. No time reads **Unknown** in any of them. |
 
 ## Result: v0.20.1 on 2026-12-15
 
@@ -104,6 +105,8 @@ The local server (`npm start`, source files) passed scenarios 1–4 and the HTML
 **Recheck after v0.20.2,** when the public demo gained the same policy: scenarios 1–4, 13–16, 19, 21, 23, 24 (files given with a `DataTransfer`), 29, 31, and 32 passed on Pages, with no policy violation from the app. Scenario 8 passed after the anonymous quota reset; before it, the page showed GitHub's limit message. See VALIDATION.md.
 
 **Scenario 34** was added with v0.21.0 and passed on the local server and on the public demo; see [VALIDATION.md](VALIDATION.md).
+
+**Scenario 35** was added with v0.22.0 from the public-run check ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)) and passed on the local server; see [VALIDATION.md](VALIDATION.md).
 
 ### Notes from this run
 

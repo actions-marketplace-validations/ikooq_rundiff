@@ -57,6 +57,31 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Found in the 33-scenario browser check: `scripts/serve.js` sent a policy, but GitHub Pages cannot set headers and `index.html` had no `<meta>` policy, so the public demo ran without one. Imported text was already rendered with `textContent`, so this was a missing layer of defense, not a known hole.
 - Fixed: `index.html` carries the same policy in a `<meta>` element; `scripts/csp.js` holds it for both, and tests keep them equal, place it before every script and stylesheet, and refuse inline scripts, style attributes, markup writes, and string evaluation. Framing still cannot be forbidden on Pages: `frame-ancestors` works only as a header.
 
+### A10 · P2 · Skipped jobs and steps were warned about as unknown durations — fixed in v0.22.0
+
+- Found by `npm run validate:public` on 110 public runs (PUBLIC-RUNS.md). The 97 two-run results carried 6,559 `Step … has an unknown duration.` and 87 `Job … has an unknown duration.` warnings. In three of them, rebuilt from GitHub (deno, bat, cpython), every such warning was a skipped step or job: 3,133 steps and 2 jobs in deno alone. That deno comparison showed **2314 warnings** on the page and in the HTML report, above the job list.
+- Cause: `compareRuns` warned for every `null` duration, and a skipped item's duration is `null` by contract. A skipped step did not run; nothing about it is unknown, and the job list already says **Skipped**.
+- Fixed: only a time that should exist and does not is a warning. The bat comparison went from 265 warnings to 4, all of them about branch, source, trigger, and the cancelled candidate.
+- Done when: `test/core/compare.test.js` keeps the warning for an untimed step and drops it for skipped ones; the browser shows the bat comparison with 4 warnings.
+
+### A11 · P2 · A run without jobs was said to have ended before any job started — fixed in v0.22.0
+
+- Found in the same sample: 7 runs were `action_required` with no jobs (six were still pull requests from forks waiting for approval when checked; one had been approved and rerun as attempt 2) and 1 was `startup_failure`. The page said `GitHub lists no jobs for this run, so it ended before any job started.` under **What failed first**, and the warnings called the elapsed time unknown.
+- Fixed: **Why no job ran**, with a sentence chosen by GitHub's conclusion, on the page and in both exports. The warnings say `The candidate run has no jobs, so it has no elapsed time.` or `… skipped every job …` (4 sampled runs were skipped).
+- Done when: `test/core/outcome.test.js` covers the three reasons on the page, in Markdown, and in HTML, and the browser shows them for a real `action_required` run.
+
+### A12 · P3 · A job or step that did not run showed an unknown time — fixed in v0.22.0
+
+- Found while checking A10 in the browser: a skipped step showed **Unknown** as its time, and a row present in one run only said **Time change unknown**.
+- Fixed: such a side shows a dash, and the row says **No time to compare**; the history cards, the Markdown job table, and the HTML report do the same. A time that should exist and does not still reads **Unknown**.
+- Done when: `test/ui/views.test.js` checks the job list, the history cards, and both exports.
+
+### A13 · P3 · A run in which no job ran showed Unknown as its time — fixed in v0.22.0
+
+- Found in the browser check of A11 on cli/cli run 49390792792, which skipped every job: the figures read **Candidate Unknown** and **Observed change Unknown**, the chart said the same, each job card said **Median Unknown** for jobs no earlier run had timed, and **What stands out** said `Candidate time unknown`, while the warning below said the run skipped every job.
+- Fixed: such a run reads **No jobs** or **Every job skipped**, and its change reads **—** with **No time to compare**, on the page, in the Markdown summary, in the HTML report, and in the image. **What stands out** says `The candidate run skipped every job, so it has no time to place among 5 timed earlier runs.` A job that no earlier run timed shows a dash for its median, next to its 0/5 coverage. A time GitHub left out still reads **Unknown**.
+- Done when: `test/core/outcome.test.js` covers both kinds of run on both sides, in the figures, the chart, the job table, and every export, and a truly untimed run stays **Unknown**; the browser shows the three live runs of checklist scenario 35.
+
 ## Code risks
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.
