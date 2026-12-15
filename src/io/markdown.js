@@ -1,7 +1,7 @@
 import { parseRunUrl } from '../github/client.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
 import { describeFailures } from '../core/outcome.js';
-import { formatDuration, formatSignedDuration } from '../ui/format.js';
+import { didNotRun, formatDuration, formatSideDuration, formatSignedDuration } from '../ui/format.js';
 import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 
@@ -164,7 +164,7 @@ export function renderMarkdownSummary(comparison) {
     '| --- | --- | ---: | ---: | ---: | --- |',
   ];
   for (const { row } of jobs) {
-    lines.push(`| ${safeText(row.name, 120)} | ${safeText(row.change, 24)} | ${duration(row.baselineDurationMs)} | ${duration(row.candidateDurationMs)} | ${signedDuration(row.deltaMs)} | ${outcome(row.baseline)} → ${outcome(row.candidate)} |`);
+    lines.push(`| ${safeText(row.name, 120)} | ${safeText(row.change, 24)} | ${formatSideDuration(row.baseline, row.baselineDurationMs)} | ${formatSideDuration(row.candidate, row.candidateDurationMs)} | ${didNotRun(row.baseline) || didNotRun(row.candidate) ? '—' : signedDuration(row.deltaMs)} | ${outcome(row.baseline)} → ${outcome(row.candidate)} |`);
   }
   if (comparison.jobs.length > jobs.length) lines.push(`\n${comparison.jobs.length - jobs.length} more jobs omitted.`);
   if (comparison.warnings.length) {

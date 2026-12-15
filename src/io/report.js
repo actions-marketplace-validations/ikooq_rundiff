@@ -1,6 +1,6 @@
 import { describeFailures } from '../core/outcome.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
-import { formatDuration, formatSignedDuration } from '../ui/format.js';
+import { formatDuration, formatSideDuration, formatSignedDuration } from '../ui/format.js';
 import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 
@@ -22,7 +22,7 @@ function failureSection(run) {
     `<li><strong>${escapeHtml(item.name)}</strong> / ${escapeHtml(item.step ?? 'no failed step reported')} — ${escapeHtml(item.conclusion)}${item.elapsedMs === null ? '' : ` after ${duration(item.elapsedMs)}`}${!item.url || isSyntheticDemoUrl(item.url) ? '' : `<br><small>${escapeHtml(item.url)}</small>`}</li>`).join('')}</ol>${items.length > 20 ? `<p>${items.length - 20} more not shown.</p>` : ''}`;
 }
 function cells(row, isStep = false) {
-  return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${duration(row.baselineDurationMs)}</td><td>${duration(row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
+  return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${formatSideDuration(row.baseline, row.baselineDurationMs)}</td><td>${formatSideDuration(row.candidate, row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
 }
 export function renderReport(result) {
   if (!result) throw new Error('Compare two runs before exporting.');

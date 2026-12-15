@@ -1,7 +1,7 @@
 /** The history result: the candidate against up to five earlier successes, or on its own. */
 
 import { chip, h } from "./dom.js";
-import { describeDelta, formatDuration, formatPercent, formatSignedDuration } from "./format.js";
+import { describeDelta, didNotRun, formatDuration, formatPercent, formatSideDuration, formatSignedDuration } from "./format.js";
 import { describeStatus, statusText } from "./status.js";
 import { normalizePublicRunUrl } from "./share.js";
 import { stoppedEarly } from "../core/outcome.js";
@@ -28,7 +28,7 @@ function renderRunAlone(history, uid) {
       h("strong", { className: "history-job-name", text: job.name }),
       h("span", { className: "history-job-values", text: job.ambiguous
         ? "Ambiguous name — several jobs share it"
-        : `${job.candidateConclusion ?? "Unknown"} · ${formatDuration(job.candidateDurationMs)}` }),
+        : `${job.candidateConclusion ?? "Unknown"} · ${formatSideDuration({ conclusion: job.candidateConclusion }, job.candidateDurationMs)}` }),
     ]))) : h("p", { text: "GitHub lists no jobs for this run." }),
     history.jobs.length > jobs.length ? h("p", { className: "note", text: `${history.jobs.length - jobs.length} more jobs omitted from this overview.` }) : null,
   ]);
@@ -58,7 +58,7 @@ export function renderHistory(history, { uid, onReplay = null }) {
     h("strong", { className: "history-job-name", text: job.name }),
     h("span", { className: "history-job-values", text: job.ambiguous
       ? "Ambiguous name — no job median"
-      : `Candidate ${job.candidateConclusion ?? 'Unknown'} · Median ${formatDuration(job.baselineMedianMs)} · Candidate ${formatDuration(job.candidateDurationMs)} · ${formatSignedDuration(job.deltaMs)} · ${job.coverage}/${history.sampleCount} baseline runs` }),
+      : `Candidate ${job.candidateConclusion ?? 'Unknown'} · Median ${formatDuration(job.baselineMedianMs)} · Candidate ${formatSideDuration({ conclusion: job.candidateConclusion }, job.candidateDurationMs)} · ${didNotRun({ conclusion: job.candidateConclusion }) ? "—" : formatSignedDuration(job.deltaMs)} · ${job.coverage}/${history.sampleCount} baseline runs` }),
   ]));
   const known = [...history.sampleRuns.map((run) => run.durationMs), history.candidateDurationMs]
     .filter((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0);

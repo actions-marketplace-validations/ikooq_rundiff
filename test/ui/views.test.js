@@ -150,3 +150,40 @@ test('the replay view loads a comparison, moves the moment, and draws nothing to
   const empty = view.section();
   assert.deepEqual(texts(empty, 'p'), ['Timing information is unavailable.']);
 }));
+
+test('a job or step that did not run shows a dash, not an unknown time, on the page and in both exports', async () => {
+  const { renderMarkdownSummary } = await import('../../src/io/markdown.js');
+  const { renderReport } = await import('../../src/io/report.js');
+  const demo = createDemo();
+  const lint = demo.candidate.jobs.find((job) => job.name === 'lint');
+  Object.assign(lint, { conclusion: 'skipped', startedAt: null, completedAt: null });
+  lint.steps = lint.steps.map((step) => ({ ...step, conclusion: 'skipped', startedAt: null, completedAt: null }));
+  const comparison = compareRuns(demo.baseline, demo.candidate);
+  withDocument(() => {
+    const section = createJobsView('u').section(comparison);
+    // The job's own row, without its steps; the test DOM takes one simple selector at a time.
+    const job = (name) => section.querySelectorAll('h3.job-name').find((h3) => h3.textContent === name).closest('li').querySelector('.job-main');
+    assert.deepEqual(texts(job('lint'), '.lane-time'), ['34 s', '—']);
+    assert.ok(texts(job('lint'), '.badge-text').includes('No time to compare'));
+    assert.deepEqual(texts(job('legacy checks'), '.lane-time'), ['45 s', '—']);
+    assert.ok(texts(job('typecheck'), '.badge-text').includes('No time to compare'));
+    assert.ok(!texts(section, '.lane-time').includes('Unknown'));
+    assert.equal(job('lint').querySelectorAll('.lane-time')[1].getAttribute('aria-hidden'), 'true');
+  });
+  const markdown = renderMarkdownSummary(comparison);
+  assert.match(markdown, /\| lint \| matched \| 34 s \| — \| — \| success → skipped \|/);
+  assert.match(markdown, /\| legacy checks \| removed \| 45 s \| — \| — \|/);
+  assert.match(renderReport(comparison), /<th scope="row">lint<\/th><td>matched<\/td><td>success → skipped<\/td><td>34 s<\/td><td>—<\/td><td>—<\/td>/);
+  // A time that should exist and does not is still unknown.
+  const untimed = createDemo();
+  untimed.candidate.jobs[0].completedAt = null;
+  assert.match(renderMarkdownSummary(compareRuns(untimed.baseline, untimed.candidate)), /\| test \(ubuntu, Node 22\) \| matched \| 4 m 8 s \| Unknown \| Unknown \|/);
+
+  const history = createHistoryDemo();
+  history.candidate.jobs[1] = { ...history.candidate.jobs[1], conclusion: 'skipped', startedAt: null, completedAt: null };
+  const result = analyzeHistory(history.candidate, history.baselines, { branch: 'main' });
+  withDocument(() => {
+    const cards = texts(renderHistory(result, { uid: 'h' }), '.history-job-values');
+    assert.ok(cards.some((text) => text.startsWith('Candidate skipped · Median 34 s · Candidate — · — ·')), cards.join('\n'));
+  });
+});

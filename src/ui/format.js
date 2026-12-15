@@ -34,6 +34,24 @@ export function formatDuration(ms) {
   return parts.join(" ") || "0 s";
 }
 
+/** True when a job or step is not in a run, or was skipped there: it has no time, not an unknown one. */
+export function didNotRun(item) {
+  return !item || item.conclusion === "skipped";
+}
+
+/** One side of a job or step row: a dash when it did not run, otherwise its duration. */
+export function formatSideDuration(item, ms) {
+  return didNotRun(item) ? "—" : formatDuration(ms);
+}
+
+/** A row's change when one side did not run: there is nothing to compare, nothing is missing. */
+export function describeRowDelta(row, stopped = false) {
+  if (row.deltaMs == null && (didNotRun(row.baseline) || didNotRun(row.candidate))) {
+    return { text: "No time to compare", tone: "unknown", mark: "–" };
+  }
+  return describeDelta(row.deltaMs, row.deltaPercent, stopped);
+}
+
 export function formatSignedDuration(ms) {
   if (typeof ms !== "number" || !Number.isFinite(ms)) return "Unknown";
   if (ms === 0) return "0 ms";

@@ -5,7 +5,7 @@
  */
 
 import { chip, h } from "./dom.js";
-import { describeDelta, formatDuration, laneScale } from "./format.js";
+import { describeRowDelta, didNotRun, formatSideDuration, laneScale } from "./format.js";
 import { absentSide, describeChange, describeStatus, statusText } from "./status.js";
 import { defaultDirection, directionText, sortRows } from "./sort.js";
 import { stoppedEarly } from "../core/outcome.js";
@@ -60,7 +60,7 @@ export function createJobsView(uid) {
     const described = absent ? absentSide(row.change) : describeStatus(item);
     const copy = absent ? described.label : statusText(item);
     const track = h("span", {
-      className: `track${absent ? " is-absent" : ""}${!absent && width == null ? " is-unknown" : ""}`,
+      className: `track${absent ? " is-absent" : ""}${!didNotRun(item) && width == null ? " is-unknown" : ""}`,
       attrs: { "aria-hidden": "true" },
     });
     if (!absent && width != null) {
@@ -73,9 +73,10 @@ export function createJobsView(uid) {
     }
     const time = h("span", {
       className: "lane-time",
-      text: absent ? "—" : formatDuration(duration),
+      text: formatSideDuration(item, duration),
     });
-    if (absent) time.setAttribute("aria-hidden", "true");
+    // The chip already says the item is missing or skipped.
+    if (didNotRun(item)) time.setAttribute("aria-hidden", "true");
     return h("div", { className: `lane lane-${side}` }, [
       h("span", { className: "lane-label", text: side === "baseline" ? "Baseline" : "Candidate" }),
       chip(described, copy),
@@ -88,7 +89,7 @@ export function createJobsView(uid) {
     const name = typeof row.name === "string" && row.name ? row.name : "Unnamed";
     const key = rowKey(row, index);
     const change = describeChange(row.change);
-    const delta = describeDelta(row.deltaMs, row.deltaPercent, stoppedEarly(row.deltaMs, row.baseline, row.candidate));
+    const delta = describeRowDelta(row, stoppedEarly(row.deltaMs, row.baseline, row.candidate));
     const steps = kind === "job" ? rowsOf(row.steps) : [];
     const open = kind === "job" && state.expanded.has(key);
     const nameId = nid(kind === "job" ? "job-name" : "step-name");
