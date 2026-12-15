@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · v0.21.0 replay zoom
+
+- **Zoom** in the replay shows 2× to 16× of the shared ruler around the selected moment, never less than ten seconds. The visible part moves only when the line leaves it; cut bars fade at the edge, and jobs outside say when they ended or start. Playback crosses the visible part in 20 seconds at 1×.
+- `src/ui/zoom.js` holds the window arithmetic; seven tests cover it, playback speed, and the page. 236 tests pass. Checked in the browser at desktop width and 390 px on the local server; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-15 · Repository metrics script ([PR 23](https://github.com/ikooq/rundiff/pull/23))
 
 - `npm run metrics` (`scripts/metrics.js`) reads stars, forks, 14-day traffic, issues and pull requests by others, releases, and mentions, workflows, and Pages links in other repositories, through `gh` with GET requests only. A count GitHub does not give is "not available", never 0. Seven tests cover counting, refusals, paging, escaping of outside names, and the repository argument.

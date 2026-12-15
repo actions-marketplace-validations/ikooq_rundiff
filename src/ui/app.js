@@ -14,6 +14,7 @@ import { investigateHistory, investigatePair } from "../core/investigation.js";
 import { SUMMARY_NOTE, summaryFacts } from "./summary.js";
 import { chip, h } from "./dom.js";
 import { PLAY_SECONDS, SPEEDS, createPlayer } from "./player.js";
+import { placeIn, positionIn, usableZoom, viewWindow, zoomLevels } from "./zoom.js";
 import { parseRunUrl as parseGithubRunUrl } from '../github/client.js';
 
 let nextMountId = 1;
@@ -222,6 +223,10 @@ export function mountApp(root, callbacks = {}) {
     replayTimeline: null,
     replayElapsedMs: 0,
     playSpeed: 1,
+    // Replay zoom: the level, where the visible window starts, and the window the bars were last placed for.
+    replayZoom: 1,
+    replayWindowStartMs: 0,
+    replayPlaced: null,
     // The offline example on screen, and the one just asked for, so it can be shared as a `?demo=` link.
     demo: null,
     pendingDemo: null,
@@ -693,14 +698,17 @@ export function mountApp(root, callbacks = {}) {
     const timeline = state.replayTimeline;
     if (!timeline?.available) return;
     const elapsed = Math.max(0, Math.min(timeline.maxMs, state.replayElapsedMs));
-    const percent = (elapsed / timeline.maxMs) * 100;
+    const view = replayWindow();
+    placeReplay(view);
+    const percent = positionIn(view, elapsed);
     const slider = results.querySelector(".replay-slider");
     if (slider) {
       slider.value = String(Math.round(elapsed / 100));
       slider.setAttribute("aria-valuetext", `${replayTime(elapsed)} elapsed`);
     }
     for (const playhead of results.querySelectorAll?.(".replay-playhead") ?? []) {
-      playhead.style.left = `${percent}%`;
+      playhead.hidden = percent === null;
+      if (percent !== null) playhead.style.left = `${percent}%`;
     }
     for (const segment of results.querySelectorAll?.(".replay-segment") ?? []) {
       const start = Number(segment.getAttribute("data-start"));
@@ -740,14 +748,67 @@ export function mountApp(root, callbacks = {}) {
     }
   }
 
-  function replaySegment(span, side, maxMs, present, change, beforeStart, skipped) {
+  /** The visible part of the ruler; it moves only when the moment leaves it. */
+  function replayWindow() {
+    const timeline = state.replayTimeline;
+    const view = viewWindow(timeline.maxMs, state.replayZoom, state.replayElapsedMs, state.replayWindowStartMs);
+    state.replayWindowStartMs = view.startMs;
+    return view;
+  }
+
+  /** Places bars and ruler labels for `view`, only when it differs from the last placement. */
+  function placeReplay(view) {
+    const key = `${view.startMs}:${view.spanMs}`;
+    if (state.replayPlaced === key) return;
+    state.replayPlaced = key;
+    for (const segment of results.querySelectorAll?.(".replay-segment") ?? []) {
+      const start = Number(segment.getAttribute("data-start"));
+      const end = Number(segment.getAttribute("data-end"));
+      const place = placeIn(view, start, end);
+      segment.hidden = place === null;
+      // Out of view, the row says when the job ran instead of staying blank.
+      const outside = segment.parentNode?.querySelector?.(".replay-outside");
+      if (outside) {
+        outside.hidden = place !== null;
+        outside.textContent = place ? "" : end <= view.startMs ? `Ended at ${replayTime(end)}` : `Starts at ${replayTime(start)}`;
+      }
+      if (!place) continue;
+      segment.style.left = `${place.left}%`;
+      segment.style.width = place.width === 0 ? "3px" : `${place.width}%`;
+      segment.classList.toggle("continues-before", place.continuesBefore);
+      segment.classList.toggle("continues-after", place.continuesAfter);
+    }
+    const marks = [view.startMs, view.startMs + view.spanMs / 2, view.endMs];
+    (results.querySelectorAll?.(".replay-axis-mark") ?? []).forEach((mark, index) => {
+      if (index < marks.length) mark.textContent = replayTime(marks[index]);
+    });
+    const caption = results.querySelector(".replay-window");
+    if (caption) {
+      const whole = view.spanMs >= state.replayTimeline.maxMs;
+      caption.textContent = whole
+        ? "Showing the whole run."
+        : `Showing ${replayTime(view.startMs)}–${replayTime(view.endMs)} of ${replayTime(state.replayTimeline.maxMs)}. A bar that fades at an edge continues past it.`;
+    }
+  }
+
+  /** A new zoom level, centred on the selected moment. */
+  function setReplayZoom(level) {
+    const timeline = state.replayTimeline;
+    if (!timeline?.available) return;
+    state.replayZoom = usableZoom(timeline.maxMs, level);
+    const spanMs = timeline.maxMs / state.replayZoom;
+    state.replayWindowStartMs = state.replayElapsedMs - spanMs / 2;
+    player.setSpan(spanMs);
+    updateReplay();
+  }
+
+  function replaySegment(span, side, present, change, beforeStart, skipped) {
     if (!span) return h("span", { className: "replay-unknown", text: beforeStart
       ? "Finished before this attempt started"
       : skipped ? "Skipped"
       : present ? "Time unknown" : change === "ambiguous" ? "Not paired" : "Not in this run" });
-    const left = (span.startMs / maxMs) * 100;
-    const width = ((span.endMs - span.startMs) / maxMs) * 100;
-    const segment = h("span", {
+    // updateReplay places the bar in the visible part of the ruler.
+    return h("span", {
       className: `replay-segment replay-${side}`,
       attrs: {
         "data-start": span.startMs,
@@ -755,9 +816,6 @@ export function mountApp(root, callbacks = {}) {
         title: `${replayTime(span.startMs)}–${replayTime(span.endMs)}`,
       },
     });
-    segment.style.left = `${left}%`;
-    segment.style.width = width === 0 ? "3px" : `${width}%`;
-    return segment;
   }
 
   function renderReplay() {
@@ -771,7 +829,8 @@ export function mountApp(root, callbacks = {}) {
     const track = (row, side) => h("div", { className: `replay-row replay-${side}` }, [
       h("span", { className: "replay-label", text: `${side === "baseline" ? "Baseline" : "Candidate"} · ${row.name}` }),
       h("div", { className: "replay-track" }, [
-        replaySegment(row[side], side, timeline.maxMs, row[`${side}Present`], row.change, row[`${side}BeforeStart`], row[`${side}Skipped`]),
+        replaySegment(row[side], side, row[`${side}Present`], row.change, row[`${side}BeforeStart`], row[`${side}Skipped`]),
+        row[side] ? h("span", { className: "replay-unknown replay-outside", hidden: true }) : null,
         h("span", { className: "replay-playhead", attrs: { "aria-hidden": "true" } }),
       ]),
     ]);
@@ -783,6 +842,13 @@ export function mountApp(root, callbacks = {}) {
     const speed = h("select", { id: `${uid}-speed`, className: "replay-speed", disabled: timeline.staticFrame },
       SPEEDS.map((value) => option(String(value), `${value}×`)));
     speed.value = String(state.playSpeed);
+    const levels = zoomLevels(timeline.maxMs);
+    state.replayZoom = usableZoom(timeline.maxMs, state.replayZoom);
+    state.replayPlaced = null;
+    const zoom = h("select", { id: `${uid}-zoom`, className: "replay-zoom", disabled: timeline.staticFrame || levels.length < 2,
+      attrs: { "aria-describedby": `${uid}-replay-window` } },
+    levels.map((value) => option(String(value), value === 1 ? "Whole run" : `${value}×`)));
+    zoom.value = String(state.replayZoom);
     const rows = timeline.rows.flatMap((row) => [track(row, "baseline"), track(row, "candidate")]);
     return h("section", { className: "section replay", attrs: { "aria-labelledby": `${uid}-replay` } }, [
       h("div", { className: "replay-intro" }, [
@@ -796,14 +862,16 @@ export function mountApp(root, callbacks = {}) {
         h("span", { className: "replay-axis-mark", text: replayTime(timeline.maxMs) }),
       ]),
       h("div", { className: "replay-ruler" }, rows.length ? rows : h("p", { text: "No jobs in this comparison." })),
+      h("p", { id: `${uid}-replay-window`, className: "replay-key replay-window" }),
       timeline.hiddenCount ? h("p", { className: "replay-key", text: `Showing the first ${timeline.rows.length} jobs on the ruler; ${timeline.hiddenCount} more remain in the full list below.` }) : null,
       h("div", { className: "replay-controls" }, [
         play,
         h("span", { className: "replay-speed-control" }, [h("label", { attrs: { for: speed.id }, text: "Speed" }), speed]),
+        h("span", { className: "replay-speed-control replay-zoom-control" }, [h("label", { attrs: { for: zoom.id }, text: "Zoom" }), zoom]),
         jump,
         slider,
       ]),
-      h("p", { className: "replay-key", text: `Play moves the line across the ruler in ${PLAY_SECONDS} seconds at 1×. It is not the real length of the runs.` }),
+      h("p", { className: "replay-key", text: `Play moves the line across the visible ruler in ${PLAY_SECONDS} seconds at 1×. It is not the real length of the runs.` }),
       h("p", { id: `${uid}-replay-readout`, className: "replay-readout", attrs: { role: "status" } }),
       h("div", { className: "replay-activity" }),
     ]);
@@ -1394,6 +1462,10 @@ export function mountApp(root, callbacks = {}) {
       player.setSpeed(state.playSpeed);
       return;
     }
+    if (select?.classList.contains("replay-zoom")) {
+      setReplayZoom(Number(select.value));
+      return;
+    }
     if (!select || !select.classList.contains("sort-mode")) return;
     const next = select.value || "source";
     if (next !== state.sortMode) {
@@ -1418,7 +1490,7 @@ export function mountApp(root, callbacks = {}) {
     if (origin.closest("button.replay-play") && state.replayTimeline?.available && !state.replayTimeline.staticFrame) {
       if (player.playing) player.pause();
       else {
-        player.play(state.replayElapsedMs, state.replayTimeline.maxMs, state.playSpeed);
+        player.play(state.replayElapsedMs, state.replayTimeline.maxMs, state.playSpeed, replayWindow().spanMs);
         syncPlayback();
       }
       return;
@@ -1514,6 +1586,9 @@ export function mountApp(root, callbacks = {}) {
       state.replayElapsedMs = state.replayTimeline?.available
         ? state.replayTimeline.baselineFinishMs ?? state.replayTimeline.maxMs / 2
         : 0;
+      // A new comparison has its own scale: show all of it first.
+      state.replayZoom = 1;
+      state.replayWindowStartMs = 0;
       clearMarkdownFallback();
       state.expanded.clear();
       renderResults();

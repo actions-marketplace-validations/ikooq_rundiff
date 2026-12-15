@@ -195,6 +195,12 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 
 - `differentJobsWarning` names only jobs still running when the other side had ended, and says so: `Only in the candidate and still running after the baseline|the earlier runs ended: …` or `Only in the baseline|earlier runs and still running after the candidate ended: …`. At most 260 characters; Markdown summaries keep warnings up to 260 characters.
 
+## v0.21 replay zoom
+
+- `src/ui/zoom.js` exports `ZOOMS` ([1, 2, 4, 8, 16]), `MIN_WINDOW_MS` (10000), `zoomLevels(maxMs)`, `usableZoom(maxMs, zoom)`, `viewWindow(maxMs, zoom, momentMs, startMs)` returning `{ startMs, endMs, spanMs }`, `positionIn(window, ms)` (percent or `null`), and `placeIn(window, startMs, endMs)` returning `{ left, width, continuesBefore, continuesAfter }` or `null`. All are pure.
+- Additive change to `src/ui/player.js`: `advance(elapsedMs, maxMs, wallMs, speed, spanMs = maxMs)`, `play(fromMs, maxMs, speed, spanMs = maxMs)`, and `setSpan(spanMs)`. At 1× the moment crosses `spanMs` in `PLAY_SECONDS`; a missing or out-of-range span means the whole run, as before.
+- Zoom is page state only. It is not in share links, the Markdown summary, the HTML report, or exported images.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

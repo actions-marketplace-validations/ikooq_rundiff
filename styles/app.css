@@ -706,6 +706,31 @@ input[type=file]::file-selector-button {
 .replay-segment[title] {
   cursor:help
 }
+/* Zoomed in: a bar that continues past the visible part fades at that edge. An overlay,
+   not a mask, so the outline of the active bar stays. */
+.replay-segment.continues-before {
+  border-start-start-radius:0;
+  border-end-start-radius:0
+}
+.replay-segment.continues-after {
+  border-start-end-radius:0;
+  border-end-end-radius:0
+}
+.replay-segment:is(.continues-before,.continues-after)::before,.replay-segment.continues-before.continues-after::after {
+  content:"";
+  position:absolute;
+  inset-block:0;
+  width:min(12px,50%);
+  pointer-events:none
+}
+.replay-segment.continues-before::before {
+  inset-inline-start:0;
+  background:linear-gradient(90deg,var(--midnight),transparent)
+}
+.replay-segment.continues-after:not(.continues-before)::before,.replay-segment.continues-before.continues-after::after {
+  inset-inline-end:0;
+  background:linear-gradient(270deg,var(--midnight),transparent)
+}
 .replay-playhead {
   position:absolute;
   z-index:1;
@@ -1601,7 +1626,7 @@ input[type=file]::file-selector-button {
 .stands-out .note {margin:14px 0 0}
 .replay-play {min-width:6rem}
 .replay-speed-control {display:inline-flex;align-items:center;gap:8px;color:var(--night-muted);font-size:13px}
-.replay-speed {min-height:44px;padding:6px 10px;border:1px solid var(--night-rule);border-radius:6px;background:var(--night-panel);color:var(--night-text);color-scheme:dark}
+.replay-speed,.replay-zoom {min-height:44px;padding:6px 10px;border:1px solid var(--night-rule);border-radius:6px;background:var(--night-panel);color:var(--night-text);color-scheme:dark}
 .replay-controls + .replay-key {margin:8px 0 0}
 :root[data-theme=dark] .mast-preview,:root[data-theme=dark] .replay {box-shadow:0 0 0 1px rgba(94,234,212,.04)}
 @media(max-width:760px) {

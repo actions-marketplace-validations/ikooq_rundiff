@@ -20,7 +20,7 @@ Plans, not promises. A version is released only after its tests, a browser check
 - First screen with one URL field and three offline examples (slowdown, failure, history).
 - Coverage next to the headline figure (AUDIT A5); Replay with zoom, play/pause, speed, and reduced motion.
 - Split `src/ui/app.js` by view first. Started: DOM helpers, theme, and playback are separate modules; the views are still in `app.js`.
-- Not done in v0.18: replay zoom.
+- Replay zoom was not done in v0.18; it shipped in v0.21.0.
 
 ## v0.19 · Sharing (released)
 

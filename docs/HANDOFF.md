@@ -18,11 +18,11 @@ Timing differences are observations. RunDiff never claims a cause.
 
 | | |
 | --- | --- |
-| Version | 0.20.2 (`package.json`); tag `v0.20.2` is on the commit that records its public check |
-| `main` | the v0.20.2 release commit at the time of writing; Checks and Pages passed |
+| Version | 0.21.0 (`package.json`); tag `v0.21.0` is on the commit that records its public check |
+| `main` | the v0.21.0 release commit at the time of writing; Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main`; asset version `910247056814` since v0.20.1 (v0.20.2 changed only `index.html`) |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 222 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 236 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -93,6 +93,5 @@ In the owner's order of priority: correctness, data safety, reliability, usefuln
 
 1. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
 2. Rerun `npm run metrics` about a week after any public introduction and record the row in METRICS.md.
-3. Replay zoom (ROADMAP v0.18, not done).
-4. Split the remaining views out of `src/ui/app.js` (AUDIT code risks).
-5. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.
+3. Split the remaining views out of `src/ui/app.js` (AUDIT code risks).
+4. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.
