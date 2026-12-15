@@ -215,7 +215,8 @@ test('error text cannot start another workflow command', () => {
 });
 
 test('action.yml runs the entry point on a current Node.js and declares the inputs it reads', () => {
-  const metadata = readFileSync(new URL('../../action.yml', import.meta.url), 'utf8');
+  // A Windows checkout may turn line endings into CRLF.
+  const metadata = readFileSync(new URL('../../action.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
   assert.match(metadata, /^runs:\n {2}using: node24\n {2}main: action\/main\.js\n/m);
   assert.ok(existsSync(new URL('../../action/main.js', import.meta.url)));
   const inputs = [...metadata.split('\noutputs:')[0].matchAll(/^ {2}([a-z-]+):$/gm)].map(match => match[1]);
