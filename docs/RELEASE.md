@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.14.1: large runs survive a GitHub timeout
+
+GitHub sometimes gives up on a list of 100 jobs after about ten seconds, and one such answer used to end the whole analysis. RunDiff now asks for the same jobs in smaller pages and keeps what it already has. Other requests are repeated once after a transient failure. The loading message says that large runs can take a minute or more. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.14.0: paste the link of a failed check
 
 GitHub opens a job page from a pull request check, and RunDiff used to reject that link. It now accepts it and analyzes the run in the attempt that job belongs to, so a failed check does not turn into a later successful rerun. A pull request link gets a message that says what to paste instead. Measurements and limits are in [VALIDATION.md](VALIDATION.md).

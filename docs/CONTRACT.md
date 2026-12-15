@@ -139,6 +139,10 @@ When the candidate was read but has no usable baseline, `loadHistory` returns it
 
 `parseRunUrl` accepts the summary, attempt, job, workflow-file, and usage pages of one run, and returns `jobId` (`null` unless the link names a job). `fetchRunMetadata` reads the attempt a link refers to: an explicit attempt, else the attempt of the linked job, else the latest. If a run has several attempts and the job cannot be found, it rejects instead of choosing one. Share links keep `/job/ID` until a result pins the attempt. Run links built by RunDiff always pin an attempt.
 
+## v0.14.1 transient failures
+
+A network failure, a timeout, HTTP 502, 503, or 504, and an unreadable JSON body are transient. `getGithubJson` repeats such a request once. `fetchRun` instead repeats a jobs page at the next smaller size (100, 50, 25) and keeps the jobs already read. `createJobPaging` returns the size shared by the runs of one analysis; it only goes down. Quota, access, not-found, other HTTP errors, and cancellation are never repeated. Only the last jobs page may be shorter than the requested size.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

@@ -486,7 +486,7 @@ export function mountApp(root, callbacks = {}) {
       : "Export is available after a comparison is shown.";
     root.setAttribute("aria-busy", busy ? "true" : "false");
     results.classList.toggle("is-loading", busy);
-    loadStatus.textContent = busy ? "Comparing runs." : "";
+    loadStatus.textContent = busy ? "Comparing runs. Runs with many jobs can take a minute or more." : "";
   }
 
   function showError(message) {
