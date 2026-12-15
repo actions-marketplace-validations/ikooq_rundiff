@@ -120,24 +120,40 @@ async function fetchJobPage(path, loaded, paging, options) {
 }
 
 /**
+ * Jobs and steps the run cache keeps in all: seven runs at the per-run limit,
+ * enough for a history (a candidate and five earlier runs) and then the history
+ * of the next run, which shares five of them. About 300 bytes each in memory,
+ * so about 40 MB (docs/PERFORMANCE.md).
+ */
+export const MAX_CACHED_ITEMS = 7 * MAX_ITEMS;
+
+/**
  * Remembers, for this page only, what GitHub cannot change any more: the jobs
  * and metadata of a completed attempt, and completed jobs. Listings and a run's
  * latest attempt are always requested again. Nothing is written to storage.
+ * `set` takes the jobs and steps a snapshot holds (metadata counts none); the
+ * least recently used entries go first once there are more than
+ * `maxRuns * 3` entries or more than `maxItems` jobs and steps.
  */
-export function createRunCache({ maxRuns = 30 } = {}) {
+export function createRunCache({ maxRuns = 30, maxItems = MAX_CACHED_ITEMS } = {}) {
   const entries = new Map();
+  let items = 0;
+  const drop = key => { items -= entries.get(key).items; entries.delete(key); };
   return {
     get(key) {
-      if (!entries.has(key)) return undefined;
-      const value = entries.get(key);
+      const entry = entries.get(key);
+      if (entry === undefined) return undefined;
       entries.delete(key);
-      entries.set(key, value);
-      return value;
+      entries.set(key, entry);
+      return entry.value;
     },
-    set(key, value) {
-      entries.delete(key);
-      entries.set(key, value);
-      while (entries.size > maxRuns * 3) entries.delete(entries.keys().next().value);
+    set(key, value, size = 0) {
+      if (entries.has(key)) drop(key);
+      // A value larger than the whole cache is not kept, and does not push the others out.
+      if (size > maxItems) return;
+      entries.set(key, { value, items: size });
+      items += size;
+      while (entries.size > maxRuns * 3 || items > maxItems) drop(entries.keys().next().value);
     },
   };
 }
@@ -247,7 +263,7 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
       try { snapshot = normalizeRun(run, jobs, repository); } catch (error) {
         throw githubError('invalid', `GitHub returned run data that RunDiff cannot read: ${error.message}`);
       }
-      if (cache && run.status === 'completed' && jobs.every(isCompleted)) cache.set(snapshotKey, structuredClone(snapshot));
+      if (cache && run.status === 'completed' && jobs.every(isCompleted)) cache.set(snapshotKey, structuredClone(snapshot), items);
       return snapshot;
     }
     // Only the last page may be short; the next offset depends on it.

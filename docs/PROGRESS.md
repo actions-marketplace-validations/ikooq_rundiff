@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.22.4 run cache bounded by size
+
+- Measured the run cache (AUDIT code risk): about 300 bytes per job or step, so the 90 entries it allowed could hold 483 MB of runs at the per-run limit. It now also keeps at most 140,000 jobs and steps (seven such runs, 36.7 MB), enough for a history and the next run's.
+- 270 tests pass. Checked in the browser against a simulated GitHub; see [VALIDATION.md](VALIDATION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+
 ## 2026-12-16 · v0.22.3 share links say what they do ([PR 30](https://github.com/ikooq/rundiff/pull/30))
 
 - A run share link now says under the field that nothing is requested from GitHub until the reader chooses to analyze, and **Copy share link** has a hint that says why it is disabled or what its link holds (AUDIT UX). A copy that worked is no longer shown in red (AUDIT A19).

@@ -14,3 +14,20 @@ Measured on 2026-12-15 with Node.js 22.22.2 on a Windows desktop with 12 logical
 - Network time dominates real analyses: from a few seconds to over a minute for runs with more than 100 jobs (see VALIDATION.md).
 
 To repeat: build synthetic snapshots like those in `test/core/investigation.test.js` at the sizes above and time the functions with `performance.now()`.
+
+## Run cache memory
+
+Measured on 2026-12-16 with Node.js 22.22.2 (`--expose-gc`), on the same desktop. Each snapshot was built as the page builds it: GitHub's JSON parsed from text, `normalizeRun`, then the copy the cache keeps. Heap after garbage collection, divided by the number of snapshots held. Step names repeat as they do in real runs; job names are all different.
+
+| Jobs × steps | Jobs and steps | Held per snapshot | As JSON | Bytes per job or step |
+| ---: | ---: | ---: | ---: | ---: |
+| 18 × 12 | 234 | 0.07 MB | 0.04 MB | 308 |
+| 100 × 20 | 2,100 | 0.58 MB | 0.32 MB | 287 |
+| 234 × 15 | 3,744 | 1.03 MB | 0.57 MB | 289 |
+| 1,000 × 19 | 20,000 | 5.74 MB | 3.01 MB | 301 |
+
+- A cached snapshot holds about 300 bytes per job or step, whatever the run's size.
+- Until v0.22.4 the cache was bounded only by its 90 entries. Ninety runs at the per-run limit of 20,000 jobs and steps held **483 MB**. Reaching that takes about 900 requests in one tab, some fifteen hours of the anonymous quota, but nothing stopped it.
+- Since v0.22.4 it also keeps at most 140,000 jobs and steps: seven runs at the limit, **36.7 MB** measured. That is a history (a candidate and five earlier runs) and then the history of the next run, which shares five of them, so moving on by one run reads only the new run. Ninety runs of 18 jobs still fit (5.8 MB); of runs of 234 jobs, 37 fit (37.2 MB).
+- A cache hit hands out a copy: 25 to 40 ms for a snapshot of 20,000 jobs and steps, against ten pages from GitHub.
+- Not measured: memory in a browser. `performance.memory` is coarse and delayed in Chrome, so the numbers above are from Node, whose JavaScript engine is the one Chrome uses.

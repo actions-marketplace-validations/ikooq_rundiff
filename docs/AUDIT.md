@@ -119,7 +119,7 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 ## Code risks
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.
-- The run cache is bounded by run count (30), not size. Thirty runs of 1,000 jobs could hold tens of MB in one tab. Measure in `docs/PERFORMANCE.md` before changing (P3).
+- Fixed in v0.22.4: the run cache was bounded by entries (90), not size (P3). Measured in [PERFORMANCE.md](PERFORMANCE.md): about 300 bytes per job or step, so 90 runs at the per-run limit held 483 MB. It now also keeps at most 140,000 jobs and steps, seven runs at the limit (36.7 MB), which still covers a history and the history of the next run.
 - Fixed after v0.22.1: the reason an earlier run did not load was chosen by words in its error message, so a new message without them was reported as a connection failure (P3). Client errors now carry a `kind`, and an error of no known kind reads **could not be loaded** instead of a guess. A pull-request link is recognised the same way.
 
 ## UX
