@@ -138,7 +138,7 @@ Export produces a standalone HTML report with job and step timing, outcomes, and
 
 ## Copy a Markdown summary
 
-After any comparison, choose **Copy Markdown summary** to copy a compact report for a PR or issue. It includes run links, elapsed wall time, outcomes, warnings, and up to ten jobs. Status and presence changes appear first, followed by the largest measured job duration changes. Unknown timings stay unknown; the report never adds parallel job times or claims a cause for a change.
+After any comparison, choose **Copy Markdown summary** to copy a compact report for a PR or issue. It includes run links, elapsed wall time, outcomes, warnings, and up to ten jobs. Durations use the same units as the page, such as `1 h 47 m 10 s`, in the summary and in the HTML report. Status and presence changes appear first, followed by the largest measured job duration changes. Unknown timings stay unknown; the report never adds parallel job times or claims a cause for a change.
 
 If clipboard access is unavailable, RunDiff displays a text field for manual copying. Clipboard access normally requires HTTPS and a browser permission. The summary can include public run names, job names, and metadata from imported snapshots: review it before pasting. RunDiff never posts it automatically. The full HTML export remains available when you need all jobs and steps.
 

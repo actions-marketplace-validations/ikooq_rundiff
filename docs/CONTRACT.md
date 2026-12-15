@@ -147,6 +147,10 @@ A network failure, a timeout, HTTP 502, 503, or 504, and an unreadable JSON body
 
 `createRunCache({ maxRuns = 30 })` returns an in-memory cache for one page. `fetchRun`, `fetchRunMetadata`, `loadHistory`, `loadPrevious`, and the history search accept it as `cache`; without it nothing is cached. It holds only what GitHub cannot change any more: the metadata of a numbered attempt and a job once they are completed, and the snapshot of a completed attempt whose jobs all completed. A run's latest attempt, listings, repository metadata, and failures are never cached. Snapshots are stored and returned as copies, and the oldest entries are dropped first.
 
+## v0.15.1 export durations
+
+Markdown summaries and HTML reports format durations with `formatDuration` and `formatSignedDuration` from `src/ui/format.js`, like the page. A missing, non-finite, or negative duration is `Unknown`; zero is `0 ms`. An unknown change in the HTML report is `—`.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

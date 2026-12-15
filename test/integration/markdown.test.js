@@ -18,7 +18,7 @@ test('summarizes wall time, run links, outcomes and bounded job changes determin
   const first = renderMarkdownSummary(comparison);
   assert.equal(first, renderMarkdownSummary(comparison));
   assert.deepEqual(comparison, before);
-  assert.match(first, /Elapsed wall time:\*\* 248\.00 s → 480\.00 s; change \+232\.00 s/);
+  assert.match(first, /Elapsed wall time:\*\* 4 m 8 s → 8 m; change \+3 m 52 s/);
   assert.match(first, /Run #101, attempt 1 \(synthetic example\)/);
   assert.doesNotMatch(first, /\]\(https:\/\/github\.com\/example\/rundiff-demo/);
   assert.ok(first.includes('| test \\(ubuntu, Node 22\\) | matched'));
@@ -69,7 +69,7 @@ test('unknown and zero durations remain distinct; zero baseline has no percentag
   comparison.jobs[0].candidateDurationMs = null;
   comparison.jobs[0].deltaMs = null;
   const output = renderMarkdownSummary(comparison);
-  assert.match(output, /0 ms → 1\.00 s; change \+1\.00 s \(percentage unavailable\)/);
+  assert.match(output, /0 ms → 1 s; change \+1 s \(percentage unavailable\)/);
   assert.match(output, /\| 0 ms \| Unknown \| Unknown \|/);
   comparison.summary = { baselineDurationMs: null, candidateDurationMs: null, deltaMs: null, deltaPercent: null };
   assert.match(renderMarkdownSummary(comparison), /Unknown → Unknown; change Unknown/);
