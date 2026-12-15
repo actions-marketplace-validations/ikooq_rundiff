@@ -7,7 +7,8 @@ import { createJobPaging, createRunCache, fetchRun } from './github/client.js';
 const runCache = createRunCache();
 import { loadHistory, loadPrevious } from './github/load.js';
 import { importSnapshot } from './github/snapshot.js';
-import { createDemo, createHistoryDemo, isSyntheticDemoUrl } from './samples/demo.js';
+import { createDemo, createFailureDemo, createHistoryDemo, isSyntheticDemoUrl } from './samples/demo.js';
+import { mountThemeSwitch } from './ui/theme.js';
 import { renderReport, renderHistoryReport, downloadFile } from './io/report.js';
 import { renderHistoryMarkdownSummary, renderMarkdownSummary } from './io/markdown.js';
 
@@ -134,6 +135,10 @@ const ui = mountApp(document.querySelector('#app'), {
     const { baseline, candidate } = createDemo();
     return [baseline, candidate];
   }),
+  onFailureDemo: () => compare(() => {
+    const { baseline, candidate } = createFailureDemo();
+    return [baseline, candidate];
+  }),
   onImport: ({ baselineFile, candidateFile }) => compare(() => Promise.all([
     importSnapshot(baselineFile), importSnapshot(candidateFile)
   ])),
@@ -143,3 +148,6 @@ const ui = mountApp(document.querySelector('#app'), {
   },
   onCopyMarkdown: () => historyResult ? renderHistoryMarkdownSummary(historyResult) : renderMarkdownSummary(result)
 });
+
+const navTools = document.querySelector(".nav-tools");
+if (navTools) mountThemeSwitch(navTools);

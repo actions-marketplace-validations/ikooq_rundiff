@@ -11,52 +11,13 @@ import { activityAt, buildTimeline } from "../core/timeline.js";
 import { describeFailures, stoppedEarly } from "../core/outcome.js";
 import { investigateHistory, investigatePair } from "../core/investigation.js";
 import { SUMMARY_NOTE, summaryFacts } from "./summary.js";
+import { chip, h } from "./dom.js";
+import { PLAY_SECONDS, SPEEDS, createPlayer } from "./player.js";
 import { parseRunUrl as parseGithubRunUrl } from '../github/client.js';
 
 let nextMountId = 1;
 const MAX_FAILURES = 5;
 const MAX_DIFFERENT_JOBS = 5;
-
-function appendNodes(node, child) {
-  if (child == null || child === false) return;
-  if (Array.isArray(child)) {
-    for (const item of child) appendNodes(node, item);
-    return;
-  }
-  node.append(child);
-}
-
-function h(tag, props = {}, children = []) {
-  const node = document.createElement(tag);
-  if (props.className) node.className = props.className;
-  if (props.id) node.id = props.id;
-  if (props.type) {
-    node.type = props.type;
-    node.setAttribute("type", props.type);
-  }
-  if (props.value != null) node.value = props.value;
-  if (props.disabled) node.disabled = true;
-  if (props.hidden) node.hidden = true;
-  if (props.attrs) {
-    for (const [name, value] of Object.entries(props.attrs)) {
-      if (value == null || value === false) continue;
-      node.setAttribute(name, value === true ? "" : String(value));
-    }
-  }
-  if (props.text != null) node.textContent = String(props.text);
-  appendNodes(node, children);
-  if (props.on) {
-    for (const [type, fn] of Object.entries(props.on)) node.addEventListener(type, fn);
-  }
-  return node;
-}
-
-function chip(described, text) {
-  return h("span", { className: `badge tone-${described.tone}` }, [
-    h("span", { className: "mark", attrs: { "aria-hidden": "true" }, text: described.mark }),
-    h("span", { className: "badge-text", text }),
-  ]);
-}
 
 function eventElement(event) {
   const target = event.target;
@@ -232,6 +193,7 @@ export function mountApp(root, callbacks = {}) {
   const onReturnToHistory = typeof callbacks.onReturnToHistory === "function" ? callbacks.onReturnToHistory : null;
   const onDemo = typeof callbacks.onDemo === "function" ? callbacks.onDemo : null;
   const onHistoryDemo = typeof callbacks.onHistoryDemo === "function" ? callbacks.onHistoryDemo : null;
+  const onFailureDemo = typeof callbacks.onFailureDemo === "function" ? callbacks.onFailureDemo : null;
   const onImport = typeof callbacks.onImport === "function" ? callbacks.onImport : null;
   const onExport = typeof callbacks.onExport === "function" ? callbacks.onExport : null;
   const onCopyMarkdown = typeof callbacks.onCopyMarkdown === "function" ? callbacks.onCopyMarkdown : null;
@@ -257,6 +219,7 @@ export function mountApp(root, callbacks = {}) {
     mode: "history",
     replayTimeline: null,
     replayElapsedMs: 0,
+    playSpeed: 1,
   };
   const panels = new Map();
   let seq = 0;
@@ -265,7 +228,7 @@ export function mountApp(root, callbacks = {}) {
   root.classList.add("shell");
   root.replaceChildren();
 
-  const urlDescription = `${uid}-mode-hint ${uid}-form-status`;
+  const urlDescription = `${uid}-mode-hint ${uid}-url-help ${uid}-form-status`;
   const baselineUrl = h("input", {
     id: `${uid}-baseline-url`,
     type: "url",
@@ -306,8 +269,9 @@ export function mountApp(root, callbacks = {}) {
   const candidateFileName = h("p", { className: "file-name", text: "No file selected" });
   const compareButton = h("button", { className: "primary", type: "submit", text: "Compare runs" });
   const demoButton = h("button", { className: "secondary", type: "button", text: "Try example" });
-  const heroHistoryButton = h("button", { className: "mast-demo primary", type: "button", text: "Try five-run history" });
-  const heroDemoButton = h("button", { className: "mast-demo secondary", type: "button", text: "Open replay example" });
+  const heroDemoButton = h("button", { className: "mast-demo primary", type: "button", text: "Slower run" });
+  const heroFailureButton = h("button", { className: "mast-demo secondary", type: "button", text: "Failed run" });
+  const heroHistoryButton = h("button", { className: "mast-demo secondary", type: "button", text: "Five-run history" });
   const previewBaseline = h("span", { className: "mast-preview-bar replay-baseline" });
   const previewCandidate = h("span", { className: "mast-preview-bar replay-candidate" });
   const importButton = h("button", { className: "secondary", type: "button", text: "Import JSON" });
@@ -366,6 +330,11 @@ export function mountApp(root, callbacks = {}) {
   });
   const urlHelp = "In a public GitHub repository, open Actions, select a workflow run, and copy its URL. The link of one job, such as a failed pull request check, works too.";
   const modeHint = h("p", { id: `${uid}-mode-hint`, className: "hint" });
+  // Folded away so the field stays near the top on a phone; still read as the fields' description.
+  const urlHelpBox = h("details", { className: "url-help" }, [
+    h("summary", { text: "Where do I find a run URL?" }),
+    h("p", { id: `${uid}-url-help`, className: "hint", text: urlHelp }),
+  ]);
   const baselineGroup = h("div", { className: "run-input" }, [
     h("label", { attrs: { for: baselineUrl.id }, text: "Baseline URL" }),
     baselineUrl,
@@ -386,6 +355,7 @@ export function mountApp(root, callbacks = {}) {
           candidateUrl,
         ]),
       ]),
+      urlHelpBox,
       h("div", { className: "actions" }, [compareButton, demoButton, shareButton, markdownButton, exportButton]),
       exportHint,
       markdownFallback,
@@ -418,13 +388,24 @@ export function mountApp(root, callbacks = {}) {
   ]);
   const outcome = h("p", { className: "outcome", attrs: { role: "status" } });
   const results = h("div", { className: "results" });
+  const player = createPlayer({
+    onTick: (elapsedMs) => {
+      state.replayElapsedMs = elapsedMs;
+      updateReplay();
+    },
+    onStop: () => syncPlayback(),
+    reducedMotion: () => typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  });
 
   root.append(
     h("header", { className: "mast" }, [
       h("div", { className: "mast-copy" }, [
-        h("h1", { text: "Is this run unusual?" }),
-        h("p", { text: "Compare one GitHub Actions run with up to five earlier successes. Then replay two runs to see when their timing diverged." }),
-        h("div", { className: "mast-actions" }, [heroHistoryButton, heroDemoButton]),
+        h("h1", { text: "Why did your GitHub Actions run change?" }),
+        h("p", { text: "Paste a public run URL below. RunDiff compares it with up to five earlier successful runs, lists what stands out, and replays two runs on one clock. No sign-in and no backend." }),
+        h("div", { className: "mast-examples", attrs: { role: "group", "aria-labelledby": `${uid}-examples` } }, [
+          h("p", { id: `${uid}-examples`, className: "mast-examples-label", text: "Or open an offline example:" }),
+          h("div", { className: "mast-actions" }, [heroDemoButton, heroFailureButton, heroHistoryButton]),
+        ]),
       ]),
       h("div", { className: "mast-preview", attrs: { "aria-label": "Example: baseline finishes at 4 minutes 8 seconds; candidate finishes at 8 minutes" } }, [
         h("p", { className: "mast-preview-heading", text: "The same workflow. A different finish." }),
@@ -480,12 +461,13 @@ export function mountApp(root, callbacks = {}) {
       : isPrevious
         ? "Paste one run URL to compare with the previous successful run of the same workflow, source repository, and branch. A new branch is compared with the default branch."
         : "Paste two run URLs. Use the baseline as your reference and the candidate as the run you want to check.";
-    modeHint.textContent = `${urlHelp} ${modeInstructions}`;
+    modeHint.textContent = modeInstructions;
     compareButton.textContent = isHistory ? "Analyze history" : isPrevious ? "Find & compare" : "Compare runs";
     demoButton.textContent = isHistory ? "Try history example" : "Try example";
     compareButton.disabled = busy;
     demoButton.disabled = busy;
     heroDemoButton.disabled = busy;
+    heroFailureButton.disabled = busy;
     heroHistoryButton.disabled = busy;
     importButton.disabled = busy;
     baselineUrl.disabled = busy;
@@ -656,6 +638,22 @@ export function mountApp(root, callbacks = {}) {
     return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
   }
 
+  /** The Play button names what it will do; the readout stays quiet while the moment moves. */
+  function syncPlayback() {
+    const button = results.querySelector(".replay-play");
+    if (button) {
+      button.textContent = player.playing ? "Pause" : "Play";
+      button.setAttribute("aria-label", player.playing ? "Pause replay" : "Play replay");
+    }
+    const readout = results.querySelector(".replay-readout");
+    if (!readout) return;
+    if (player.playing) readout.setAttribute("aria-live", "off");
+    else {
+      readout.removeAttribute("aria-live");
+      updateReplay();
+    }
+  }
+
   function updateReplay() {
     const timeline = state.replayTimeline;
     if (!timeline?.available) return;
@@ -707,9 +705,10 @@ export function mountApp(root, callbacks = {}) {
     }
   }
 
-  function replaySegment(span, side, maxMs, present, change, beforeStart) {
+  function replaySegment(span, side, maxMs, present, change, beforeStart, skipped) {
     if (!span) return h("span", { className: "replay-unknown", text: beforeStart
       ? "Finished before this attempt started"
+      : skipped ? "Skipped"
       : present ? "Time unknown" : change === "ambiguous" ? "Not paired" : "Not in this run" });
     const left = (span.startMs / maxMs) * 100;
     const width = ((span.endMs - span.startMs) / maxMs) * 100;
@@ -737,7 +736,7 @@ export function mountApp(root, callbacks = {}) {
     const track = (row, side) => h("div", { className: `replay-row replay-${side}` }, [
       h("span", { className: "replay-label", text: `${side === "baseline" ? "Baseline" : "Candidate"} · ${row.name}` }),
       h("div", { className: "replay-track" }, [
-        replaySegment(row[side], side, timeline.maxMs, row[`${side}Present`], row.change, row[`${side}BeforeStart`]),
+        replaySegment(row[side], side, timeline.maxMs, row[`${side}Present`], row.change, row[`${side}BeforeStart`], row[`${side}Skipped`]),
         h("span", { className: "replay-playhead", attrs: { "aria-hidden": "true" } }),
       ]),
     ]);
@@ -745,6 +744,10 @@ export function mountApp(root, callbacks = {}) {
     const slider = h("input", { className: "replay-slider", type: "range", attrs: {
       min: "0", max: String(Math.ceil(timeline.maxMs / 100)), step: "1", "aria-label": "Replay time", "aria-describedby": `${uid}-replay-readout`,
     }, disabled: timeline.staticFrame });
+    const play = h("button", { className: "replay-play", type: "button", text: "Play", attrs: { "aria-label": "Play replay" }, disabled: timeline.staticFrame });
+    const speed = h("select", { id: `${uid}-speed`, className: "replay-speed", disabled: timeline.staticFrame },
+      SPEEDS.map((value) => option(String(value), `${value}×`)));
+    speed.value = String(state.playSpeed);
     const rows = timeline.rows.flatMap((row) => [track(row, "baseline"), track(row, "candidate")]);
     return h("section", { className: "section replay", attrs: { "aria-labelledby": `${uid}-replay` } }, [
       h("div", { className: "replay-intro" }, [
@@ -759,7 +762,13 @@ export function mountApp(root, callbacks = {}) {
       ]),
       h("div", { className: "replay-ruler" }, rows.length ? rows : h("p", { text: "No jobs in this comparison." })),
       timeline.hiddenCount ? h("p", { className: "replay-key", text: `Showing the first ${timeline.rows.length} jobs on the ruler; ${timeline.hiddenCount} more remain in the full list below.` }) : null,
-      h("div", { className: "replay-controls" }, [jump, slider]),
+      h("div", { className: "replay-controls" }, [
+        play,
+        h("span", { className: "replay-speed-control" }, [h("label", { attrs: { for: speed.id }, text: "Speed" }), speed]),
+        jump,
+        slider,
+      ]),
+      h("p", { className: "replay-key", text: `Play moves the line across the ruler in ${PLAY_SECONDS} seconds at 1×. It is not the real length of the runs.` }),
       h("p", { id: `${uid}-replay-readout`, className: "replay-readout", attrs: { role: "status" } }),
       h("div", { className: "replay-activity" }),
     ]);
@@ -794,7 +803,7 @@ export function mountApp(root, callbacks = {}) {
     const external = (url, text, label) => h("a", {
       attrs: { href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": `${label} (opens in a new tab)` }, text });
     return h("section", { className: "section failures", attrs: { "aria-labelledby": headingId } }, [
-      h("h2", { id: headingId, text: items.length && items[0].conclusion === "cancelled" ? "What was cancelled" : "What failed first" }),
+      h("h2", { id: headingId, attrs: { tabindex: "-1" }, text: items.length && items[0].conclusion === "cancelled" ? "What was cancelled" : "What failed first" }),
       items.length ? h("ol", {}, items.slice(0, MAX_FAILURES).map((item) => {
         const url = safeHttpUrl(item.url);
         return h("li", {}, [
@@ -873,6 +882,10 @@ export function mountApp(root, callbacks = {}) {
       return;
     }
     const stopped = stoppedEarly(history.deltaMs, null, history.candidate);
+    // Coverage sits beside the median it qualifies, not only in the warnings (AUDIT A5).
+    const found = history.discoveredCount + (history.unavailableCount ?? 0);
+    const partial = history.sampleCount < found;
+    const coverage = `From ${history.sampleCount} of ${found} earlier success${found === 1 ? "" : "es"}${history.sampleCount < 3 ? " · few runs" : ""}`;
     const delta = describeDelta(history.deltaMs, history.deltaPercent, stopped || Boolean(history.differentJobs));
     const warnings = history.warnings ?? [];
     const sampleLinks = history.sampleRuns.map((run) => {
@@ -921,7 +934,7 @@ export function mountApp(root, callbacks = {}) {
             h("p", { text: `Candidate versus ${history.sampleCount} timed earlier success${history.sampleCount === 1 ? "" : "es"} on ${history.branch ?? "the same branch"}${history.branchNote ? ", not the candidate's own branch" : ""}. First attempts only.` })]),
         ]),
         h("div", { className: "figures" }, [
-          figure("Earlier median", formatDuration(history.baselineMedianMs), "neutral", "•"),
+          figure("Earlier median", formatDuration(history.baselineMedianMs), partial || history.sampleCount < 3 ? "partial" : "neutral", partial ? "!" : "•", coverage),
           figure("Candidate", formatDuration(history.candidateDurationMs), "neutral", "•"),
           figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, stopped ? "Not a speedup" : history.differentJobs ? "Different jobs ran" : formatPercent(history.deltaPercent)),
         ]),
@@ -948,6 +961,7 @@ export function mountApp(root, callbacks = {}) {
   }
 
   function renderResults() {
+    player.pause({ quiet: true });
     panels.clear();
     outcome.replaceChildren();
     results.classList.toggle("is-loading", state.loading);
@@ -978,6 +992,9 @@ export function mountApp(root, callbacks = {}) {
       h("span", { text: ` ${summary.sentence}` }),
     );
     outcome.setAttribute("data-tone", summary.tone);
+    // A failed candidate reads as an error, whatever its time did.
+    if (describeStatus(state.comparison.candidate ?? {}).tone === "failure") outcome.setAttribute("data-run", "failure");
+    else outcome.removeAttribute("data-run");
 
     const warnings = Array.isArray(state.comparison.warnings)
       ? state.comparison.warnings.filter((warning) => typeof warning === "string" && warning.trim())
@@ -1211,6 +1228,17 @@ export function mountApp(root, callbacks = {}) {
     }
   });
 
+  listen(heroFailureButton, "click", () => {
+    if (state.destroyed || state.loading) return;
+    forgetRequest();
+    state.mode = "pair";
+    syncActions();
+    onFailureDemo?.();
+    if (typeof window !== "undefined") {
+      window.setTimeout(() => results.querySelector(".failures h2")?.focus(), 0);
+    }
+  });
+
   listen(heroHistoryButton, "click", () => {
     if (state.destroyed || state.loading) return;
     forgetRequest();
@@ -1326,6 +1354,12 @@ export function mountApp(root, callbacks = {}) {
 
   listen(results, "change", (event) => {
     const select = eventElement(event);
+    if (select?.classList.contains("replay-speed")) {
+      const value = Number(select.value);
+      state.playSpeed = SPEEDS.includes(value) ? value : 1;
+      player.setSpeed(state.playSpeed);
+      return;
+    }
     if (!select || !select.classList.contains("sort-mode")) return;
     const next = select.value || "source";
     if (next !== state.sortMode) {
@@ -1339,6 +1373,7 @@ export function mountApp(root, callbacks = {}) {
   listen(results, "input", (event) => {
     const input = eventElement(event);
     if (!input?.classList.contains("replay-slider") || !state.replayTimeline?.available) return;
+    player.pause();
     state.replayElapsedMs = Math.min(state.replayTimeline.maxMs, Number(input.value) * 100);
     updateReplay();
   });
@@ -1346,7 +1381,16 @@ export function mountApp(root, callbacks = {}) {
   listen(results, "click", (event) => {
     const origin = eventElement(event);
     if (!origin) return;
+    if (origin.closest("button.replay-play") && state.replayTimeline?.available && !state.replayTimeline.staticFrame) {
+      if (player.playing) player.pause();
+      else {
+        player.play(state.replayElapsedMs, state.replayTimeline.maxMs, state.playSpeed);
+        syncPlayback();
+      }
+      return;
+    }
     if (origin.closest("button.replay-jump") && state.replayTimeline?.baselineFinishMs != null) {
+      player.pause();
       state.replayElapsedMs = state.replayTimeline.baselineFinishMs;
       updateReplay();
       return;
@@ -1462,6 +1506,7 @@ export function mountApp(root, callbacks = {}) {
     destroy() {
       if (state.destroyed) return;
       state.destroyed = true;
+      player.pause({ quiet: true });
       controller.abort();
       panels.clear();
       root.replaceChildren();

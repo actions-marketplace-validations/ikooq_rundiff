@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Compare a GitHub Actions run with five earlier successes, or replay two runs on one timeline. Public runs, no backend or token.">
+    <meta name="description" content="Why did your GitHub Actions run change? Compare a public run with five earlier successes, see what stands out, and replay two runs on one clock. No backend or token.">
     <meta name="theme-color" content="#f1f4f9">
+    <script src="./src/theme-init.js"></script>
     <title>RunDiff | GitHub Actions timing investigation</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310192b'/%3E%3Cpath d='M7 11h12' stroke='%23c4b5fd' stroke-width='4'/%3E%3Cpath d='M7 21h18' stroke='%2355e5c0' stroke-width='4'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./styles/app.css">
@@ -14,7 +15,9 @@
     <a class="skip-link" href="#app">Skip to comparison</a>
     <nav class="site-nav" aria-label="Main navigation">
       <a class="brand" href="./" aria-label="RunDiff home"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>RunDiff</a>
-      <a class="source-link" href="https://github.com/ikooq/rundiff" target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span><span class="sr-only"> on GitHub (opens in a new tab)</span></a>
+      <div class="nav-tools">
+        <a class="source-link" href="https://github.com/ikooq/rundiff" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span><span class="sr-only"> on GitHub (opens in a new tab)</span></a>
+      </div>
     </nav>
     <main id="app" tabindex="-1"></main>
     <noscript><p class="noscript">RunDiff needs JavaScript to compare runs locally. Enable it and reload this page.</p></noscript>
