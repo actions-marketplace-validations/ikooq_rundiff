@@ -4,7 +4,7 @@
 
 | Agent | Branch | Owned paths | Deliverable |
 | --- | --- | --- | --- |
-| 1: integration | main | src/github/, src/io/, src/samples/, src/main.js, scripts/, package.json, .github/, README.md, docs/, test/integration/ | GitHub fetcher, sample data, application wiring, import/export, local server, CI, final release checks |
+| 1: integration | main | src/github/, src/io/, src/samples/, src/main.js, action/, action.yml, scripts/, package.json, .github/, README.md, docs/, test/integration/, test/action/ | GitHub fetcher, sample data, application wiring, import/export, local server, CI, final release checks |
 | 2: comparison | feat/comparison-core | src/core/, test/core/ | Pure deterministic comparison engine and boundary tests |
 | 3: interface | feat/comparison-ui | index.html, src/ui/, styles/, test/ui/ | Responsive accessible comparison UI and UI-specific checks |
 

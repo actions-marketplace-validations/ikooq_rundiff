@@ -1,0 +1,180 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { authorizedFetch, errorMessage, escapeData, forAction, readInputs, repositoryIsPublic, runAction } from '../../action/run.js';
+
+const TOKEN = 'ghs_example_token_for_tests';
+const start = Date.parse('2026-12-01T00:00:00Z');
+const at = minutes => new Date(start + minutes * 60_000).toISOString().replace('.000Z', 'Z');
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+const makeRun = (index, rest = {}) => ({ id: 1000 + index, name: 'CI', workflow_id: 12, head_branch: 'main',
+  head_repository: { id: 42 }, repository: { id: 42 }, run_number: index * 3 + 1, run_attempt: 1, status: 'completed',
+  conclusion: 'success', created_at: at(index * 10), run_started_at: at(index * 10), ...rest });
+const HOSTILE = '@team #1 ::error::injected';
+
+/** A GitHub double that records every request with its Authorization header. */
+function github({ history = Array.from({ length: 8 }, (_, i) => makeRun(1999 - i)), candidate = makeRun(2000, { id: 9000, conclusion: 'failure' }), status = 200 } = {}) {
+  const calls = [];
+  const runs = [candidate, ...history];
+  const fetchImpl = async (target, init) => {
+    const { origin, pathname, searchParams } = new URL(target);
+    calls.push({ origin, pathname, auth: init.headers.get('authorization'), agent: init.headers.get('user-agent') });
+    if (status !== 200) return json({ message: 'Not Found' }, status);
+    if (pathname === '/repos/owner/repo') return json({ id: 42, default_branch: 'main' });
+    if (pathname.includes('/workflows/')) {
+      const [from, to] = searchParams.get('created').split('..').map(Date.parse);
+      const rows = history.filter(run => Date.parse(run.created_at) >= from && Date.parse(run.created_at) <= to);
+      return json({ total_count: rows.length, workflow_runs: rows.slice(0, 100) });
+    }
+    const run = runs.find(item => item.id === Number(pathname.match(/runs\/(\d+)/)[1]));
+    if (!pathname.endsWith('/jobs')) return json(run);
+    const seconds = run.id === candidate.id ? 75 : 60;
+    return json({ total_count: 1, jobs: [{ id: run.id * 10, name: HOSTILE, status: 'completed', conclusion: run.conclusion,
+      started_at: run.run_started_at, completed_at: new Date(Date.parse(run.run_started_at) + seconds * 1000).toISOString(), steps: [] }] });
+  };
+  return { calls, fetchImpl };
+}
+
+const runnerEnv = (extra = {}) => ({
+  GITHUB_REPOSITORY: 'owner/repo', GITHUB_RUN_ID: '5', GITHUB_SERVER_URL: 'https://github.com', GITHUB_API_URL: 'https://api.github.com',
+  GITHUB_STEP_SUMMARY: '/summary.md', GITHUB_OUTPUT: '/output.txt', GITHUB_EVENT_PATH: '/event.json',
+  'INPUT_RUN-ID': '9000', 'INPUT_RUN-ATTEMPT': '1', 'INPUT_COMPARE-WITH': 'history', INPUT_TOKEN: TOKEN, ...extra,
+});
+
+/** Run the action against the double, with files and the log kept in memory. */
+async function run({ env = runnerEnv(), event = { repository: { private: true, visibility: 'private' } }, api = github() } = {}) {
+  const files = new Map();
+  const lines = [];
+  const code = await runAction({
+    env, fetchImpl: api.fetchImpl,
+    readText: async path => { if (path !== '/event.json') throw new Error('unexpected read'); return JSON.stringify(event); },
+    appendText: async (path, text) => { files.set(path, (files.get(path) ?? '') + text); },
+    log: line => lines.push(line),
+  });
+  const outputs = Object.fromEntries((files.get('/output.txt') ?? '').trim().split('\n').filter(Boolean).map(line => line.split('=')));
+  return { code, summary: files.get('/summary.md') ?? '', outputs, lines, calls: api.calls };
+}
+
+test('reads the inputs under the names the runner gives them', () => {
+  assert.deepEqual(readInputs(runnerEnv()), { repository: 'owner/repo', runId: 9000, attempt: 1, mode: 'history', token: TOKEN });
+  // workflow_dispatch and schedule leave the workflow_run defaults empty.
+  assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '', 'INPUT_COMPARE-WITH': ' previous ' })),
+    { repository: 'owner/repo', runId: 9000, attempt: null, mode: 'previous', token: TOKEN });
+  assert.equal(readInputs(runnerEnv({ 'INPUT_COMPARE-WITH': '' })).mode, 'history');
+});
+
+test('refuses inputs that cannot name a finished run of this repository', () => {
+  const cases = [
+    [{ 'INPUT_RUN-ID': '' }, /workflow_run, or set the run-id/],
+    [{ 'INPUT_RUN-ID': '12abc' }, /run-id must be a positive whole number/],
+    [{ 'INPUT_RUN-ID': '0' }, /run-id must/],
+    [{ 'INPUT_RUN-ID': '99999999999999999999' }, /run-id must/],
+    [{ 'INPUT_RUN-ID': '5' }, /has not finished/],
+    [{ 'INPUT_RUN-ATTEMPT': '-1' }, /run-attempt must/],
+    [{ 'INPUT_COMPARE-WITH': 'median' }, /history or previous/],
+    [{ INPUT_TOKEN: '' }, /No token/],
+    [{ GITHUB_API_URL: 'https://ghe.example.com/api/v3' }, /github\.com only/],
+    [{ GITHUB_SERVER_URL: 'https://octo.ghe.com' }, /github\.com only/],
+    [{ GITHUB_REPOSITORY: 'owner/..' }, /GITHUB_REPOSITORY/],
+    [{ GITHUB_REPOSITORY: 'owner/repo/extra' }, /GITHUB_REPOSITORY/],
+    [{ GITHUB_REPOSITORY: undefined }, /GITHUB_REPOSITORY/],
+  ];
+  for (const [extra, message] of cases) assert.throws(() => readInputs(runnerEnv(extra)), message, JSON.stringify(extra));
+});
+
+test('sends the token to api.github.com only', async () => {
+  const seen = [];
+  const fetchImpl = authorizedFetch(TOKEN, async (url, init) => { seen.push([url, init.headers.get('authorization'), init.headers.get('accept')]); return json({}); });
+  await fetchImpl('https://api.github.com/repos/o/r', { headers: { Accept: 'application/vnd.github+json' } });
+  assert.deepEqual(seen, [['https://api.github.com/repos/o/r', `Bearer ${TOKEN}`, 'application/vnd.github+json']]);
+  for (const url of ['https://example.com/x', 'http://api.github.com/x', 'https://api.github.com.evil.example/x', 'https://github.com/o/r']) {
+    await assert.rejects(fetchImpl(url), /api\.github\.com only/);
+  }
+  assert.equal(seen.length, 1);
+});
+
+test('writes a history summary and outputs, and keeps imported names out of the log', async () => {
+  const result = await run();
+  assert.equal(result.code, 0);
+  assert.match(result.summary, /^## RunDiff history\n/);
+  assert.match(result.summary, /\| Elapsed time \| 1 m \| 1 m 15 s \| \+15 s \(\+25\.0%\) \|/);
+  assert.match(result.summary, /@​team #​1 ::error::injected/);
+  assert.doesNotMatch(result.summary, /Open this run in RunDiff/);
+  assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000' });
+  // Only the mask and one line of numbers reach the log.
+  assert.equal(result.lines.length, 2);
+  assert.equal(result.lines[0], `::add-mask::${TOKEN}`);
+  assert.match(result.lines[1], /^RunDiff compared the run: candidate 75000 ms, baseline 60000 ms, change 15000 ms\./);
+  assert.ok(result.calls.length > 0);
+  assert.ok(result.calls.every(call => call.origin === 'https://api.github.com' && call.auth === `Bearer ${TOKEN}` && call.agent === 'rundiff-action'));
+});
+
+test('links to the web app only for a public repository', async () => {
+  for (const [event, linked] of [
+    [{ repository: { private: false, visibility: 'public' } }, true],
+    [{ repository: { private: false } }, true],
+    [{ repository: { private: false, visibility: 'internal' } }, false],
+    [{ repository: { private: true } }, false],
+    [{}, false],
+    [null, false],
+  ]) {
+    assert.equal(repositoryIsPublic(event), linked);
+    const result = await run({ event });
+    assert.equal(result.summary.includes('[Open this run in RunDiff](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fowner%2Frepo%2Factions%2Fruns%2F9000%2Fattempts%2F1)'), linked);
+  }
+  const unreadable = await runAction({ env: runnerEnv(), fetchImpl: github().fetchImpl, readText: async () => '{not json',
+    appendText: async () => {}, log: () => {} });
+  assert.equal(unreadable, 0);
+});
+
+test('compares with the previous success when asked', async () => {
+  const result = await run({ env: runnerEnv({ 'INPUT_COMPARE-WITH': 'previous' }), event: { repository: { private: false, visibility: 'public' } } });
+  assert.equal(result.code, 0);
+  assert.match(result.summary, /^## RunDiff comparison\n/);
+  assert.match(result.summary, /\[Open this run in RunDiff\]\(https:\/\/ikooq\.github\.io\/rundiff\/\?baseline=https%3A%2F%2Fgithub\.com%2Fowner%2Frepo%2Factions%2Fruns%2F2999%2Fattempts%2F1&candidate=/);
+  assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000' });
+});
+
+test('a run without earlier successes is summarized alone, with unknown outputs left empty', async () => {
+  const result = await run({ api: github({ history: [] }) });
+  assert.equal(result.code, 0);
+  assert.match(result.summary, /^## RunDiff run summary\n/);
+  assert.match(result.summary, /No previous successful run found for this workflow on this branch\./);
+  assert.doesNotMatch(result.summary, /Compare two run URLs manually/);
+  assert.deepEqual(result.outputs, { result: 'alone', 'candidate-ms': '75000', 'baseline-ms': '', 'change-ms': '' });
+
+  const previous = await run({ env: runnerEnv({ 'INPUT_COMPARE-WITH': 'previous' }), api: github({ history: [] }) });
+  assert.equal(previous.code, 1);
+  assert.match(previous.lines.at(-1), /use compare-with: history\.$/);
+});
+
+test('fails with one annotation that says what to change, and writes nothing else', async () => {
+  for (const [status, message] of [[404, /not found in this repository, or the token cannot read Actions/], [403, /permissions: actions: read/], [401, /did not accept the token/]]) {
+    const result = await run({ api: github({ status }) });
+    assert.equal(result.code, 1);
+    assert.equal(result.summary, '');
+    assert.deepEqual(result.outputs, {});
+    assert.match(result.lines.at(-1), new RegExp(`^::error title=RunDiff::.*${message.source}`));
+  }
+  const bad = await run({ env: runnerEnv({ 'INPUT_RUN-ID': 'x' }) });
+  assert.deepEqual(bad.lines, ['::error title=RunDiff::run-id must be a positive whole number.']);
+  assert.equal(bad.calls.length, 0);
+});
+
+test('error text cannot start another workflow command', () => {
+  assert.equal(escapeData(errorMessage(new Error('a\r\n::add-mask::b 100% ##[error]c'))), 'a%0D%0A::add-mask::b 100%25 # #[error]c');
+  assert.match(errorMessage(Object.assign(new Error('GitHub API rate limit reached. Anonymous access is usually limited'), { kind: 'rate-limit' })), /this repository's token/);
+  assert.match(errorMessage(Object.assign(new Error('Could not reach GitHub… use the built-in demo.'), { transient: true })), /again later/);
+  assert.equal(forAction('No previous successful run found. Compare two run URLs manually.'), 'No previous successful run found.');
+  assert.equal(forAction(null), null);
+});
+
+test('action.yml runs the entry point on a current Node.js and declares the inputs it reads', () => {
+  const metadata = readFileSync(new URL('../../action.yml', import.meta.url), 'utf8');
+  assert.match(metadata, /^runs:\n {2}using: node24\n {2}main: action\/main\.js\n/m);
+  assert.ok(existsSync(new URL('../../action/main.js', import.meta.url)));
+  const inputs = [...metadata.split('\noutputs:')[0].matchAll(/^ {2}([a-z-]+):$/gm)].map(match => match[1]);
+  assert.deepEqual(inputs, ['run-id', 'run-attempt', 'compare-with', 'token']);
+  assert.match(metadata, /default: \$\{\{ github\.token \}\}/);
+  assert.doesNotMatch(metadata, /pull_request_target|secrets\./);
+});

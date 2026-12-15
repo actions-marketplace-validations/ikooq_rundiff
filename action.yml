@@ -1,0 +1,35 @@
+name: RunDiff timing summary
+description: Compare a finished workflow run with earlier successful runs and write what changed to the job summary.
+author: ikooq
+branding:
+  icon: clock
+  color: blue
+inputs:
+  run-id:
+    description: ID of a completed workflow run in this repository. Defaults to the run that triggered workflow_run.
+    required: false
+    default: ${{ github.event.workflow_run.id }}
+  run-attempt:
+    description: Attempt of that run. Defaults to the attempt that triggered workflow_run; empty means the latest attempt.
+    required: false
+    default: ${{ github.event.workflow_run.run_attempt }}
+  compare-with:
+    description: "history: the median of up to five earlier first-attempt successes. previous: the nearest earlier success."
+    required: false
+    default: history
+  token:
+    description: Token for the GitHub REST API. The job needs permissions actions read. Keep the default; a personal access token is not needed.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  result:
+    description: compared, or alone when there was no earlier run to compare with.
+  candidate-ms:
+    description: Elapsed wall time of the analyzed run in milliseconds; empty when unknown.
+  baseline-ms:
+    description: Earlier median (history) or the earlier run's elapsed time (previous) in milliseconds; empty when unknown.
+  change-ms:
+    description: candidate-ms minus baseline-ms; empty when either is unknown.
+runs:
+  using: node24
+  main: action/main.js

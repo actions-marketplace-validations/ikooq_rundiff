@@ -28,6 +28,7 @@ The page follows the system's light or dark setting. **Theme** in the top bar sw
 - Import normalized JSON snapshots and export a standalone HTML report.
 - Copy a short Markdown summary into a PR or issue yourself.
 - Download the result as a PNG or SVG image, with an option to hide repository, workflow, run, and job names.
+- Preview: run the same comparison as a GitHub Action after each run of a workflow, and read it in the job summary.
 - Process imported files in the browser; no backend or paid API.
 
 Timing differences are observations, not proof of a root cause. RunDiff does not claim that a slower step proves a cache failure or a code regression.
@@ -179,6 +180,28 @@ After any comparison, **Download PNG** or **Download SVG** saves a picture of th
 
 With **Hide names and run numbers in the image**, the repository, workflow, branch, run numbers, and job names are left out, and jobs are numbered instead. Durations, outcomes, and the number of jobs stay visible; check them before sharing. The SVG has no scripts, links, or outside resources.
 
+## Use it in GitHub Actions (preview)
+
+The repository is also a JavaScript action. Started by `workflow_run`, it compares the run that just finished with up to five earlier successes and writes the summary that **Copy Markdown summary** gives, to the job summary of its own run:
+
+```yaml
+name: RunDiff
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: ikooq/rundiff@FULL_COMMIT_SHA # v0.20.0
+```
+
+It needs only `actions: read` and the job's own token, never checks out or runs code from the analyzed run, does not comment on pull requests, and does not fail a workflow because a run was slower. It works in private repositories too; their summaries have no link to the web app. It is not in the GitHub Marketplace and has no `v1` tag yet: pin a full commit SHA. Inputs, outputs, and limits: [docs/ACTION.md](docs/ACTION.md).
+
 ## How comparisons work
 
 - Jobs match by exact full name, including matrix suffixes. GitHub numeric job IDs differ across runs and are not used for matching.
@@ -220,6 +243,7 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 ## Project notes
 
 - Product scope and shared interface: [docs/CONTRACT.md](docs/CONTRACT.md)
+- GitHub Action and the research behind it: [docs/ACTION.md](docs/ACTION.md), [docs/ACTION-RESEARCH.md](docs/ACTION-RESEARCH.md)
 - Two-minute demonstration: [docs/DEMO.md](docs/DEMO.md)
 - Ownership and integration: [docs/PLAN.md](docs/PLAN.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
