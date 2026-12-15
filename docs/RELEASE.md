@@ -6,6 +6,9 @@
 - **Visible focus on the replay:** **Speed** and **Zoom** have the amber focus ring in the light theme too; the violet one was 2.6:1 on the dark panel.
 - **Smaller fixes:** an `aria-label` that screen readers ignore is gone from the headline example, and the label of **Hide names and run numbers in the image** is a 44 px target.
 - Checked on every view at 320 px and at desktop width, in both themes, and with the keyboard; not yet with a screen reader. See [VALIDATION.md](VALIDATION.md).
+- The Action stays pinned to v0.20.1.
+
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49624304447) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49624304395) passed on merge commit `1735f10`, and focus and the replay's ring were checked on the public demo with a live run at desktop width and 390 px.
 
 ## v0.22.0: checked on 110 public runs
 

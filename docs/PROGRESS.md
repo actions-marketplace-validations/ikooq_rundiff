@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.22.1 keyboard focus and accessibility check
+## 2026-12-16 · v0.22.1 keyboard focus and accessibility check ([PR 28](https://github.com/ikooq/rundiff/pull/28))
 
 - Every view was measured at 320 px and at desktop width in both themes, and walked with the keyboard. Fixed what it found: focus no longer falls to the page while an analysis loads (AUDIT A14), the replay's lists have a visible focus ring in the light theme (A15), an ignored label is gone (A16), and the image checkbox is a larger target (A17).
 - 259 tests pass. Not checked with a real screen reader; see [VALIDATION.md](VALIDATION.md).
+- Merged as `1735f10`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49624304447) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49624304395) passed, and the focus and the ring were checked on the public demo at desktop width and 390 px.
 
 ## 2026-12-15 · v0.22.0 checked on 110 public runs ([PR 26](https://github.com/ikooq/rundiff/pull/26), [PR 27](https://github.com/ikooq/rundiff/pull/27))
 
