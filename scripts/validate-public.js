@@ -257,7 +257,7 @@ const hiddenValues = runs => [...new Set(runs.flatMap(run => [run.repository, ru
 
 function pairOutputs(comparison) {
   const { summary, baseline, candidate } = comparison;
-  const sentence = summarizeChange(summary, stoppedEarly(summary.deltaMs, baseline, candidate), Boolean(comparison.differentJobs)).sentence;
+  const sentence = summarizeChange(summary, stoppedEarly(summary.deltaMs, baseline, candidate), Boolean(comparison.differentJobs), comparison).sentence;
   const investigation = investigatePair(comparison);
   const views = withDocument(() => {
     const jobs = createJobsView('v');

@@ -1,3 +1,4 @@
+import { noTimeReason } from './outcome.js';
 import { parseTimestamp } from './time.js';
 
 /**
@@ -210,10 +211,12 @@ export function investigatePair(comparison) {
 export function investigateHistory(history) {
   const alone = Boolean(history?.noBaselineReason);
   const values = (Array.isArray(history?.sampleRuns) ? history.sampleRuns : []).map(run => run.durationMs);
+  const spread = alone ? null : describeSpread(values, history?.candidateDurationMs);
   return {
     kind: alone ? 'alone' : 'history',
     changes: alone ? { items: [], changed: 0, unknown: 0 } : rankHistoryChanges(history),
-    spread: alone ? null : describeSpread(values, history?.candidateDurationMs),
+    // A candidate in which no job ran has no time to place, which is not the same as an unknown one.
+    spread: spread && { ...spread, noTimeReason: spread.position === null ? noTimeReason(history?.candidate) : null },
     candidate: { outcomes: countOutcomes(history?.candidate), parallelism: describeParallelism(history?.candidate) },
   };
 }

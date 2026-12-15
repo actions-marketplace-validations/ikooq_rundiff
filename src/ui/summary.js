@@ -92,7 +92,9 @@ export function summaryFacts(investigation) {
     const all = spread.count === 1 ? "the one timed earlier run" : `all ${runs}`;
     const position = spread.position === "above" ? `Longer than ${all}.`
       : spread.position === "below" ? `Shorter than ${all}.`
-        : spread.position === "within" ? `Within the range of ${runs}.` : `Candidate time unknown; ${runs}.`;
+        : spread.position === "within" ? `Within the range of ${runs}.`
+          : spread.noTimeReason ? `The candidate run ${spread.noTimeReason}, so it has no time to place among ${runs}.`
+            : `Candidate time unknown; ${runs}.`;
     facts.push({ label: "Compared with earlier runs", text: `${position}${describeVariation(spread)}${spread.smallSample ? " With so few runs, the range says little about normal variation." : ""}` });
   }
   if (investigation.kind !== "alone") {

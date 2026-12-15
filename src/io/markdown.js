@@ -1,7 +1,7 @@
 import { parseRunUrl } from '../github/client.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
 import { describeFailures } from '../core/outcome.js';
-import { didNotRun, formatDuration, formatSideDuration, formatSignedDuration } from '../ui/format.js';
+import { didNotRun, formatDuration, formatRunDuration, formatSideDuration, formatSignedDuration, hasNoRunTime, historyJobTimes } from '../ui/format.js';
 import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 
@@ -151,7 +151,7 @@ export function renderMarkdownSummary(comparison) {
     '| --- | --- | --- | --- |',
     `| Run | ${runReference(comparison.baseline)} | ${runReference(comparison.candidate)} | |`,
     `| Outcome | ${outcome(comparison.baseline)} | ${outcome(comparison.candidate)} | |`,
-    `| Elapsed wall time | ${duration(summary.baselineDurationMs)} | ${duration(summary.candidateDurationMs)} | ${change(summary.deltaMs, summary.deltaPercent)} |`,
+    `| Elapsed wall time | ${formatRunDuration(comparison.baseline, summary.baselineDurationMs)} | ${formatRunDuration(comparison.candidate, summary.candidateDurationMs)} | ${hasNoRunTime(comparison.baseline, summary.baselineDurationMs) || hasNoRunTime(comparison.candidate, summary.candidateDurationMs) ? '—' : change(summary.deltaMs, summary.deltaPercent)} |`,
     ...(comparison.differentJobs ? ['', 'Different jobs ran; see Warnings.'] : []),
     ...failureLines(comparison.candidate),
     '',
@@ -189,12 +189,12 @@ function runAloneLines(history) {
     '## RunDiff run summary', '',
     `- **Run:** ${runReference(history.candidate)} — ${outcome(history.candidate)}`,
     `- **Workflow:** ${safeText(history.candidate.workflowName, 120)} (${safeText(history.candidate.repository, 120)})`,
-    `- **Elapsed time:** ${duration(history.candidateDurationMs)}.`,
+    `- **Elapsed time:** ${formatRunDuration(history.candidate, history.candidateDurationMs)}.`,
     `- **No baseline:** ${safeText(history.noBaselineReason, 260)}`,
     ...failureLines(history.candidate),
     '', ...summaryLines(investigateHistory(history)).slice(0, -1),
     ...(jobs.length ? ['', '### Jobs (up to 10)', '', '| Job | Outcome | Elapsed |', '| --- | --- | ---: |',
-      ...jobs.map((job) => `| ${safeText(job.name, 120)} | ${safeText(job.ambiguous ? 'Ambiguous name' : job.candidateConclusion ?? 'Unknown', 40)} | ${duration(job.candidateDurationMs)} |`)] : []),
+      ...jobs.map((job) => `| ${safeText(job.name, 120)} | ${safeText(job.ambiguous ? 'Ambiguous name' : job.candidateConclusion ?? 'Unknown', 40)} | ${historyJobTimes(job).candidate} |`)] : []),
   ];
 }
 
@@ -210,7 +210,7 @@ export function renderHistoryMarkdownSummary(history) {
     '| --- | --- | --- | --- |',
     `| Run | ${history.sampleCount} first-attempt ${history.sampleCount === 1 ? 'success' : 'successes'} | ${runReference(history.candidate)} | |`,
     `| Outcome | success | ${outcome(history.candidate)} | |`,
-    `| Elapsed time | ${duration(history.baselineMedianMs)} | ${duration(history.candidateDurationMs)} | ${change(history.deltaMs, history.deltaPercent)} |`,
+    `| Elapsed time | ${duration(history.baselineMedianMs)} | ${formatRunDuration(history.candidate, history.candidateDurationMs)} | ${hasNoRunTime(history.candidate, history.candidateDurationMs) ? '—' : change(history.deltaMs, history.deltaPercent)} |`,
     '',
     `Earlier runs: ${history.sampleCount} timed of ${history.discoveredCount} loaded${history.unavailableCount ? ` (${history.unavailableCount} more found but not loaded)` : ''}; range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}.${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}`,
     ...failureLines(history.candidate),
@@ -222,7 +222,7 @@ export function renderHistoryMarkdownSummary(history) {
     '', '### Candidate jobs (up to 10)', '',
     '| Job | Candidate outcome | Earlier median | Candidate | Observed change | Coverage |',
     '| --- | --- | ---: | ---: | ---: | ---: |',
-    ...history.jobs.slice(0, 10).map((job) => `| ${safeText(job.name, 120)} | ${safeText(job.candidateConclusion ?? 'Unknown', 40)} | ${duration(job.baselineMedianMs)} | ${duration(job.candidateDurationMs)} | ${signedDuration(job.deltaMs)} | ${job.coverage}/${history.sampleCount} |`),
+    ...history.jobs.slice(0, 10).map((job) => { const times = historyJobTimes(job); return `| ${safeText(job.name, 120)} | ${safeText(job.candidateConclusion ?? 'Unknown', 40)} | ${times.median} | ${times.candidate} | ${times.change} | ${job.coverage}/${history.sampleCount} |`; }),
   ];
   if (history.jobs.length > 10) lines.push('', `${history.jobs.length - 10} more jobs omitted.`);
   if (history.warnings.length) lines.push('', '### Warnings', '', ...history.warnings.slice(0, 5).map((warning) => `- ${safeText(warning, 260)}`));
