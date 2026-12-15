@@ -130,3 +130,134 @@ test('image buttons wait for a result and pass the format and the hide-names cho
   ui.setLoading(true);
   assert.equal(button('Download PNG').disabled, true);
 }));
+
+const runUrl = (id) => `https://github.com/o/r/actions/runs/${id}`;
+const byClass = (root, name) => find(root, (node) => node.classList?.contains(name))[0];
+const urlInputs = (root) => find(root, (node) => node.tagName === 'INPUT' && node.type === 'url');
+
+test('a shared link fills the form and says nothing is requested until the reader chooses to', async () => {
+  await withPage(`?mode=history&candidate=${encodeURIComponent(runUrl(5))}`, async () => {
+    let ui = null;
+    const mounted = mount('', { onCompareHistory: () => { calls.push('live'); ui.setLoading(true); } });
+    const { root, calls, button } = mounted;
+    ui = mounted.ui;
+    const note = byClass(root, 'shared-note');
+    const [, candidate] = urlInputs(root);
+    assert.equal(candidate.value, runUrl(5));
+    assert.equal(note.hidden, false);
+    assert.equal(note.textContent, 'Filled in from a shared link. Nothing is requested from GitHub until you choose Analyze history.');
+    assert.ok(candidate.getAttribute('aria-describedby').split(' ').includes(note.id));
+    assert.deepEqual(calls, []);
+    // Once an analysis starts, the note has done its job and does not come back.
+    const form = find(root, (node) => node.tagName === 'FORM')[0];
+    form.dispatchEvent({ type: 'submit', submitter: button('Analyze history'), preventDefault() {} });
+    assert.deepEqual(calls, ['live']);
+    assert.equal(note.hidden, true);
+    ui.setLoading(false);
+    assert.equal(note.hidden, true);
+    assert.equal(note.textContent, '');
+  });
+
+  await withPage(`?baseline=${encodeURIComponent(runUrl(4))}&candidate=${encodeURIComponent(runUrl(5))}`, async () => {
+    const { root } = mount();
+    const note = byClass(root, 'shared-note');
+    assert.match(note.textContent, /until you choose Compare runs\.$/);
+    const [, candidate] = urlInputs(root);
+    candidate.value = runUrl(6);
+    candidate.dispatchEvent({ type: 'input', target: candidate });
+    assert.equal(note.hidden, true);
+  });
+
+  for (const search of ['', '?candidate=not-a-run', '?demo=failure']) {
+    await withPage(search, async () => {
+      const { root } = mount();
+      assert.equal(byClass(root, 'shared-note').hidden, true, search);
+    });
+  }
+});
+
+test('the share button says why it is unavailable, or what its link holds', () => withPage('', async () => {
+  const { root, ui, button } = mount();
+  const hint = byClass(root, 'share-hint');
+  const share = button('Copy share link');
+  assert.equal(share.getAttribute('aria-describedby'), hint.id);
+  const [baseline, candidate] = urlInputs(root);
+  const type = (input, value) => { input.value = value; input.dispatchEvent({ type: 'input', target: input }); };
+
+  assert.equal(share.disabled, true);
+  assert.equal(hint.textContent, 'Enter a run URL to make a share link.');
+  type(candidate, runUrl(5));
+  assert.equal(share.disabled, false);
+  assert.equal(hint.textContent, 'The link holds only the run URL. Opening it fills in this form and requests nothing until Analyze history is chosen.');
+
+  button('Compare two runs').click();
+  assert.equal(hint.textContent, 'Enter both run URLs to make a share link.');
+  type(baseline, runUrl(4));
+  assert.match(hint.textContent, /^The link holds only the run URLs\. .* until Compare runs is chosen\.$/);
+
+  button('Previous successful run').click();
+  assert.equal(share.disabled, true);
+  assert.equal(hint.textContent, 'A share link is ready once the result shows. It names both runs.');
+
+  // A live result, then a field that no longer matches it.
+  button('Compare two runs').click();
+  const { baseline: before, candidate: after } = createDemo();
+  for (const [run, id] of [[before, 4], [after, 5]]) Object.assign(run, { repository: 'o/r', runId: id, url: runUrl(id) });
+  ui.setResult(compareRuns(before, after));
+  assert.equal(share.disabled, false);
+  type(candidate, runUrl(6));
+  assert.equal(share.disabled, true);
+  assert.equal(hint.textContent, 'The run URLs in the form differ from the result on screen. Compare them before sharing.');
+
+  button('Compare with history').click();
+  const history = createHistoryDemo();
+  for (const [run, id] of [[history.candidate, 9], ...history.baselines.map((run, index) => [run, index + 1])]) Object.assign(run, { repository: 'o/r', runId: id, url: runUrl(id) });
+  ui.setHistoryResult(analyzeHistory(history.candidate, history.baselines, { branch: 'main' }));
+  assert.equal(hint.textContent, 'The run URL in the form differs from the result on screen. Analyze it before sharing.');
+  type(candidate, runUrl(9));
+  assert.equal(share.disabled, false);
+
+  type(baseline, ''); type(candidate, '');
+  button('Failed run').click();
+  const failed = createFailureDemo();
+  ui.setResult(compareRuns(failed.baseline, failed.candidate));
+  assert.equal(hint.textContent, 'The link opens this offline example, which makes no API request.');
+}));
+
+test('a copy that worked is not shown as an error', () => withPage('', async () => {
+  const { root, button, status } = mount();
+  const [, candidate] = urlInputs(root);
+  candidate.value = runUrl(5);
+  candidate.dispatchEvent({ type: 'input', target: candidate });
+  await button('Copy share link').click()[0];
+  assert.match(status.textContent, /^Share link (copied to clipboard\.|ready: )/);
+  assert.equal(status.getAttribute('data-tone'), 'ok');
+  await withPage('?candidate=not-a-run', async () => {
+    const { status: refused } = mount();
+    assert.equal(refused.textContent, 'Ignored invalid or unsupported share link parameters.');
+    assert.equal(refused.getAttribute('data-tone'), 'error');
+  });
+}));
+
+test('with a clipboard, both copies report success in the plain tone', () => withPage('', async () => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const copied = [];
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async (text) => { copied.push(text); } } } });
+  try {
+    const { root, ui, button, status } = mount('', { onCopyMarkdown: () => '## RunDiff' });
+    const [, candidate] = urlInputs(root);
+    candidate.value = runUrl(5);
+    candidate.dispatchEvent({ type: 'input', target: candidate });
+    await button('Copy share link').click()[0];
+    assert.equal(status.textContent, 'Share link copied to clipboard.');
+    assert.equal(status.getAttribute('data-tone'), 'ok');
+    const demo = createHistoryDemo();
+    ui.setHistoryResult(analyzeHistory(demo.candidate, demo.baselines, { branch: 'main' }));
+    await button('Copy Markdown summary').click()[0];
+    assert.equal(status.textContent, 'Markdown summary copied to clipboard.');
+    assert.equal(status.getAttribute('data-tone'), 'ok');
+    assert.equal(copied.length, 2);
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', saved);
+  }
+}));

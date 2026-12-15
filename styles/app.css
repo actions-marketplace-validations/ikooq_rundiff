@@ -529,6 +529,9 @@ input[type=file]::file-selector-button {
   font-size:14px;
   margin-bottom:0
 }
+.form-status[data-tone=ok] {
+  color:var(--ink)
+}
 .form-status:empty,.loading:empty,.outcome:empty {
   display:none
 }
