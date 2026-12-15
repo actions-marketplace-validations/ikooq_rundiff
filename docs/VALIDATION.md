@@ -1,5 +1,13 @@
 # RunDiff validation record
 
+## Replay zoom — 2026-12-15
+
+- ROADMAP v0.18 left replay zoom undone. **Zoom** now shows 2×, 4×, 8×, or 16× of the shared ruler around the selected moment, offering only levels that keep at least ten seconds in view. Playback crosses the visible part in 20 seconds at 1×.
+- Seven new tests: the offered levels; a window that stays put while the moment is inside it and re-centres when it leaves, never before 0:00 or past the end; bars cut at an edge, left out, or shown as an instant; playback speed for the visible part, including a zoom change while playing; the page at 4× (axis 3:08–4:08–5:08, bars, the line in the middle, the jobs outside labelled), after the slider moves to 0:00 and to the end, and a new comparison reopening at the whole run; runs that took no time, whose instants stay at 0:00; and a run too short to zoom. Making every bar visible, re-centring on every move, or keeping the zoom for a new comparison each made a test fail.
+- Browser check on the local server (`npm start`, with its Content-Security-Policy), Chromium in the Claude desktop app: in **Slower run**, 4× showed 3:08–5:08 and cut bars faded at the edge; **ArrowDown** on the focused zoom chose 8× (3:38–4:38) and **Tab** moved on to the slider. Playing at 8× moved about three seconds of run time a second and turned to 4:08–5:08 when the line reached 4:38. At 390 × 844 and 16×, `scrollWidth` was 390 and nothing reached past the right edge. No policy violation.
+- The first screenshot showed that a CSS mask on cut bars also hid the outline of the active bar; the fade is now an overlay, and the outline stays. The README images were retaken with headless Chrome at 4×, in the dark theme with reduced motion.
+- Not checked: Firefox and Safari, a screen reader, and the public demo, which follows after merge.
+
 ## Page policy on GitHub Pages — 2026-12-15
 
 - AUDIT A9, found in the browser checklist: the public demo had no Content-Security-Policy. `index.html` now carries the local server's policy in a `<meta>` element, without `frame-ancestors`, which browsers ignore there.

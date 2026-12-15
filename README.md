@@ -48,11 +48,13 @@ Parallel job times are never added together, and nothing in the list names a cau
 
 ## Run replay
 
-Choose **Slower run** to see the shared timeline without any API calls. Move the **Replay time** slider, choose **Jump to baseline finish**, or press **Play**. Play moves the line across the whole ruler in 20 seconds at 1×, or faster at 2× and 4×; that is not the real length of the runs. With reduced motion turned on in the system, the line moves in one-second steps. Moving the slider or jumping pauses it, and the status line stays quiet for screen readers until playback stops. At **4:08**, the baseline is finished while the candidate is still in **Run tests**. The candidate finishes at **8:00**. This view makes parallel work and the order of steps visible; it does not infer dependencies or diagnose a cause.
+Choose **Slower run** to see the shared timeline without any API calls. Move the **Replay time** slider, choose **Jump to baseline finish**, or press **Play**. Play moves the line across the visible ruler in 20 seconds at 1×, or faster at 2× and 4×; that is not the real length of the runs. With reduced motion turned on in the system, the line moves in one-second steps. Moving the slider or jumping pauses it, and the status line stays quiet for screen readers until playback stops. At **4:08**, the baseline is finished while the candidate is still in **Run tests**. The candidate finishes at **8:00**.
+
+**Zoom** shows part of the ruler around the selected moment: 2×, 4×, 8×, or 16×, as long as at least ten seconds stay in view, because GitHub reports whole seconds. The visible part stays put while the line moves inside it, and moves on when the line leaves it. A bar that continues past an edge fades there, and a job outside the visible part says when it ended or starts. A new comparison opens with the whole run. This view makes parallel work and the order of steps visible; it does not infer dependencies or diagnose a cause.
 
 The timeline aligns each run to its own start and displays the first 12 jobs. A skipped job is labeled **Skipped**. The full job and step comparison remains below it. Missing or invalid timestamps are marked as unknown. Jobs already finished before a selected rerun began are labeled instead of drawn at 0:00. Reruns can contain only selected jobs, so a timeline of one attempt may describe only a partial rerun.
 
-![RunDiff replay at the baseline finish, showing the candidate still running tests](docs/images/replay.png)
+![RunDiff replay zoomed to 4× around the baseline finish at 4:08, showing 3:08 to 5:08, with the candidate still running tests](docs/images/replay.png)
 
 [See the mobile replay](docs/images/replay-mobile.png).
 
@@ -249,7 +251,7 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 - Ownership and integration: [docs/PLAN.md](docs/PLAN.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
 - Validation evidence: [docs/VALIDATION.md](docs/VALIDATION.md)
-- Browser checklist of 33 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
+- Browser checklist of 34 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
 - Handoff for the next maintainer or agent: [docs/HANDOFF.md](docs/HANDOFF.md)
 - Reproducible public examples: [docs/CASES.md](docs/CASES.md)
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)

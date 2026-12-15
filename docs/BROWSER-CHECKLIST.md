@@ -1,6 +1,6 @@
 # Browser checklist
 
-Thirty-three scenarios to run in a real browser before a release, and after one on the public demo. Unit tests cover calculations, loading, and escaping; this list covers what only a browser shows: focus, layout, clipboard, downloads, and the order of what appears.
+Thirty-four scenarios to run in a real browser before a release, and after one on the public demo. Unit tests cover calculations, loading, and escaping; this list covers what only a browser shows: focus, layout, clipboard, downloads, and the order of what appears.
 
 Each scenario lists its **kind**:
 
@@ -57,6 +57,7 @@ An HTTP check of the page, such as `curl`, does not count as a pass for any scen
 | 31 | Phone width | Offline | At 390 × 844: the start page, the three examples, a pair from history, all steps open. | No horizontal scrolling. Nothing reaches past the right edge. |
 | 32 | Console | All | Read the console after the run. | No error from the app. The browser logs a failed request for scenario 26; that is expected. |
 | 33 | Several scenarios in a row | Mocked and Offline | Failed request, failure example, history example, a pair, back, import, slowdown example. | Each result replaces the previous one. The error goes away with the next result. No stale sections. |
+| 34 | Replay zoom | Offline | In **Slower run**, choose **Zoom** 4×, move the slider to 0:00, play at 8×, then choose **Whole run**. At 390 × 844, choose 16×. | 4× shows 3:08–5:08 with the line in the middle; bars cut by an edge fade there; jobs outside say when they ended. The visible part moves only when the line leaves it. No horizontal scrolling. |
 
 ## Result: v0.20.1 on 2026-12-15
 
@@ -101,6 +102,8 @@ Run in Chromium, in the Claude desktop app's built-in browser, by script and wit
 The local server (`npm start`, source files) passed scenarios 1–4 and the HTML and PNG exports with no API request. Its CSP refused the test script's own `fetch` of the example files, so scenario 24 was run only on Pages.
 
 **Recheck after v0.20.2,** when the public demo gained the same policy: scenarios 1–4, 13–16, 19, 21, 23, 24 (files given with a `DataTransfer`), 29, 31, and 32 passed on Pages, with no policy violation from the app. Scenario 8 passed after the anonymous quota reset; before it, the page showed GitHub's limit message. See VALIDATION.md.
+
+**Scenario 34** was added with v0.21.0 and passed on the local server; see [VALIDATION.md](VALIDATION.md).
 
 ### Notes from this run
 
