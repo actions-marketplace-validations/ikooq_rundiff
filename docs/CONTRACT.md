@@ -198,3 +198,5 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
+
+Since v0.20.2, index.html carries a Content-Security-Policy `<meta>` element before any script or stylesheet, because GitHub Pages cannot send headers. Its value is `META_POLICY` from `scripts/csp.js`: the page's own files, connections only to `https://api.github.com`, images from the page and `data:` URLs, no plugins, no `<base>`, and nothing inline. The local server sends the same policy as a header, plus `frame-ancestors 'none'`, which only a header can enforce. Code under `src/` must not write `style` attributes or markup, or evaluate strings; setting `element.style` properties is allowed.

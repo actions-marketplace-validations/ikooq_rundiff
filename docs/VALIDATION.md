@@ -1,5 +1,11 @@
 # RunDiff validation record
 
+## Page policy on GitHub Pages — 2026-12-15
+
+- AUDIT A9, found in the browser checklist: the public demo had no Content-Security-Policy. `index.html` now carries the local server's policy in a `<meta>` element, without `frame-ancestors`, which browsers ignore there.
+- Five new tests: the policy allows only the page and `api.github.com` and nothing inline; `index.html` has exactly that policy before every script and stylesheet; the page and `src/` contain nothing the policy would block; the built page keeps it; the local server sends the header and the page with the same policy. Changing a directive in `index.html` or adding a `style` attribute made them fail.
+- Browser check of `dist/` served under `/rundiff/` with no CSP header, as Pages serves it: the `<meta>` policy was in force (a script's `fetch` of another site was refused with a `connect-src` violation). With it, the three examples, steps, replay playback, history and Back to history, the theme switch, Markdown, the HTML report, PNG and SVG images, a JSON import, and a live **Previous successful run** analysis (4 anonymous requests) all worked, with no violation from the app. PNG export took 0.6–6.7 s because the browser pane was hidden and throttled.
+
 ## Different-jobs wording — 2026-12-15
 
 - AUDIT A8, found on ikooq/rundiff run 49527622798 in the v0.20.0 check: three jobs were new, and only `test (24)` was still running when the earlier runs had ended. The warning now reads `Only in the candidate and still running after the earlier runs ended: test (24).`, checked on the local server with that live run (anonymous). The **Different jobs ran** section says that other jobs that differ but finished earlier are not listed; at 390 px there is no horizontal overflow.

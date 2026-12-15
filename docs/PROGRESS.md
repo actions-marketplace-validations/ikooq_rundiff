@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · v0.20.2 page policy on Pages (branch `fix/pages-csp`)
+
+- `index.html` carries the local server's Content-Security-Policy in a `<meta>` element; `scripts/csp.js` holds it for both (AUDIT A9). Five tests keep the page, the build, and the header equal and refuse anything inline.
+- Checked in a browser on the built site served without a header, as Pages serves it: the policy is in force, and every feature, including PNG export, import, and a live analysis, worked without a violation.
+- Open: pull request, merge, and public check.
+
 ## 2026-12-15 · Handoff and browser checklist ([PR 21](https://github.com/ikooq/rundiff/pull/21))
 
 - [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md): 33 scenarios with steps, expected results, and whether each is real, offline, or mocked. All 33 passed on the public v0.20.1 demo; the local server passed the offline subset.

@@ -52,6 +52,11 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Found in the v0.20.0 check on ikooq/rundiff run 49527622798. The earlier runs had one job, `test`; this run had `action`, `test (22)`, and `test (24)`. The warning reads `Only in the candidate: test (24).`, because it names only jobs still running after the earlier runs had ended: those can explain extra elapsed time. The rule is sound, but the sentence reads as if `test (24)` were the only new job.
 - Fixed: the warning says what the list is: `Only in the candidate and still running after the earlier runs ended: test (24).` On the other side it reads `Only in the baseline` (or `in earlier runs`) `and still running after the candidate ended`. The **Different jobs ran** section adds that other jobs that differ but finished earlier are not listed. Markdown summaries keep warnings up to 260 characters, so the longest such sentence is never cut.
 
+### A9 · P2 · The public demo had no Content-Security-Policy — fixed in v0.20.2
+
+- Found in the 33-scenario browser check: `scripts/serve.js` sent a policy, but GitHub Pages cannot set headers and `index.html` had no `<meta>` policy, so the public demo ran without one. Imported text was already rendered with `textContent`, so this was a missing layer of defense, not a known hole.
+- Fixed: `index.html` carries the same policy in a `<meta>` element; `scripts/csp.js` holds it for both, and tests keep them equal, place it before every script and stylesheet, and refuse inline scripts, style attributes, markup writes, and string evaluation. Framing still cannot be forbidden on Pages: `frame-ancestors` works only as a header.
+
 ## Code risks
 
 - `src/ui/app.js` is 1,444 lines with pair, history, replay, and export UI in one closure. Changes are hard to review and test in isolation. Split by view before the v0.18 redesign (P2).
