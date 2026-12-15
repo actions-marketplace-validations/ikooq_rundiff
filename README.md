@@ -197,7 +197,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@167a7fbcc89fc3c01613749f597073eaacaf83ea # v0.20.0
+      - uses: ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29 # v0.20.1
 ```
 
 It needs only `actions: read` and the job's own token, never checks out or runs code from the analyzed run, does not comment on pull requests, and does not fail a workflow because a run was slower. It works in private repositories too; their summaries have no link to the web app. It is not in the GitHub Marketplace and has no `v1` tag yet: pin a full commit SHA, such as the one above, which this repository's own [RunDiff workflow](.github/workflows/rundiff.yml) uses. Inputs, outputs, and limits: [docs/ACTION.md](docs/ACTION.md).
