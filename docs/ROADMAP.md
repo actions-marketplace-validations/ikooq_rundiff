@@ -14,7 +14,7 @@ Plans, not promises. A version is released only after its tests, a browser check
 - A pure `src/core/investigation.js`: ranked changes (absolute and relative, deterministic ties), historical spread (median, range, coverage, small-sample caveats), failure overview, and parallelism (concurrency, idle gaps) without critical-path or queueing claims.
 - Skip baseline loading for runs in which no job started (AUDIT A4).
 
-## v0.18 · Redesign (in review)
+## v0.18 · Redesign (released)
 
 - Dark and light themes with a system default and a manual switch.
 - First screen with one URL field and three offline examples (slowdown, failure, history).

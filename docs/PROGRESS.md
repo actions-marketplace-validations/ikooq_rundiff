@@ -2,11 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.18 redesign (branch `feat/redesign`)
+## 2026-12-15 · v0.18.0 redesign ([PR 16](https://github.com/ikooq/rundiff/pull/16))
 
 - New first screen and three offline examples, dark and light themes, coverage beside the median (AUDIT A5), replay playback, skipped jobs labeled.
 - Contrast test for both themes; checked from 320 to 1920 px; new screenshots.
-- Open: pull request, CI, merge, and public Pages check. Replay zoom and the rest of the `app.js` split are not done.
+- Merged as `fb0ec2d`; CI, Pages publication, and the public browser check passed. Released as v0.18.0.
+- Not done: replay zoom and the rest of the `app.js` split. Found: AUDIT A7 (`0 ms` spread wording).
 
 ## 2026-12-15 · v0.17.0 investigation summary ([PR 15](https://github.com/ikooq/rundiff/pull/15))
 

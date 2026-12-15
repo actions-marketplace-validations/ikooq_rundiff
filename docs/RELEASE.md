@@ -4,6 +4,8 @@
 
 A new first screen asks **Why did your GitHub Actions run change?** and offers three offline examples: a slower run, a failed run, and a five-run history. The page has a dark graphite theme and the light one, following the system until you choose. The earlier median now says how many earlier runs it comes from, right beside it. The replay can play, at 1×, 2×, or 4×, and respects reduced motion. Skipped jobs are labeled on the ruler, and a failed run's summary line is red. Text contrast is checked by a test in both themes. Details are in [VALIDATION.md](VALIDATION.md) and [DESIGN.md](DESIGN.md).
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49507978250) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49507978543) passed on the merge commit, followed by a public browser check. No community announcement is part of this release.
+
 ## v0.17.0: what stands out, first
 
 Every result now starts with a short list of observations: the jobs whose time changed most, with the step that changed most inside each, whether the run took longer or shorter than all earlier runs, job outcomes, jobs only in one run, how many jobs ran at once, and long stretches with no job running. The page, the Markdown summary, and the HTML report say the same thing. Nothing in it names a cause, and parallel job times are never added. A run in which no job started is now shown on its own after two requests instead of up to fourteen. Measurements are in [VALIDATION.md](VALIDATION.md) and [PERFORMANCE.md](PERFORMANCE.md).

@@ -42,6 +42,11 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - `safeText` escapes `.`, `(`, `#`, and similar, so the raw summary reads `runs\. Not loaded: \#123 \(not found\)\.`. It renders correctly on GitHub but is noisy when pasted elsewhere.
 - Fix: escape only what starts Markdown syntax at that position; keep table pipes and HTML escaped. Needs injection tests before changing.
 
+### A7 · P3 · A zero spread reads as false precision — open
+
+- Found in the v0.18.0 public check on ikooq/rundiff run 48256689554: earlier runs took 10 to 18 s, most of them exactly 18 s, so the median absolute deviation is zero and **What stands out** says `They typically differed from their median by 0 ms.` GitHub timestamps have one-second resolution.
+- Fix: when the deviation is under a second, say that most earlier runs took the median time, and never print milliseconds there.
+
 ## Code risks
 
 - `src/ui/app.js` is 1,444 lines with pair, history, replay, and export UI in one closure. Changes are hard to review and test in isolation. Split by view before the v0.18 redesign (P2).
