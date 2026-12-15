@@ -11,6 +11,7 @@ import { createDemo, createFailureDemo, createHistoryDemo, isSyntheticDemoUrl } 
 import { mountThemeSwitch } from './ui/theme.js';
 import { renderReport, renderHistoryReport, downloadFile } from './io/report.js';
 import { renderHistoryMarkdownSummary, renderMarkdownSummary } from './io/markdown.js';
+import { renderComparisonImage, renderHistoryImage, svgToPngBlob } from './io/image.js';
 
 let result = null;
 let historyResult = null;
@@ -145,6 +146,16 @@ const ui = mountApp(document.querySelector('#app'), {
   onExport: () => {
     try { downloadFile(historyResult ? renderHistoryReport(historyResult) : renderReport(result), 'rundiff-report.html'); }
     catch (error) { ui.setError(error.message); }
+  },
+  onExportImage: async ({ format, hideNames }) => {
+    try {
+      const svg = historyResult ? renderHistoryImage(historyResult, { hideNames }) : renderComparisonImage(result, { hideNames });
+      const name = historyResult ? 'rundiff-history' : 'rundiff-comparison';
+      if (format === 'svg') downloadFile(svg, `${name}.svg`, 'image/svg+xml');
+      else downloadFile(await svgToPngBlob(svg), `${name}.png`, 'image/png');
+    } catch (error) {
+      ui.setError(error instanceof Error ? error.message : 'Could not create the image.');
+    }
   },
   onCopyMarkdown: () => historyResult ? renderHistoryMarkdownSummary(historyResult) : renderMarkdownSummary(result)
 });

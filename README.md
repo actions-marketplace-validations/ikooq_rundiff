@@ -19,14 +19,15 @@ The page follows the system's light or dark setting. **Theme** in the top bar sw
 - Paste one public run URL to compare it with the median and range of up to five earlier first-attempt successes of the same workflow and branch.
 - Check the first run of a new pull request against the default branch, clearly labeled as a different branch.
 - Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
-- Copy a link that fills two run URLs or opens one-URL history mode; the visitor starts the comparison explicitly.
+- Copy a link that fills two run URLs, opens one-URL history mode, or opens an offline example; the visitor starts any live comparison explicitly.
 - Read a short **What stands out** list first, with the number of earlier runs behind the median shown next to it: the largest measured job changes with the step that changed most, where the run lies among earlier runs, job outcomes, how many jobs ran at once, and long stretches with no job running.
 - See job and step durations, status changes, and added or removed items.
 - See which job and step failed first in an unsuccessful run, with a link to its log on GitHub.
 - Replay both runs against one shared elapsed-time ruler to see which jobs and steps were active at a selected moment.
-- Try a built-in synthetic example without authentication or API calls.
+- Try three built-in synthetic examples without authentication or API calls, or link straight to one.
 - Import normalized JSON snapshots and export a standalone HTML report.
 - Copy a short Markdown summary into a PR or issue yourself.
+- Download the result as a PNG or SVG image, with an option to hide repository, workflow, run, and job names.
 - Process imported files in the browser; no backend or paid API.
 
 Timing differences are observations, not proof of a root cause. RunDiff does not claim that a slower step proves a cache failure or a code regression.
@@ -143,6 +144,8 @@ Enter two public GitHub Actions run URLs, then choose **Copy share link**. The l
 
 Pair links contain only two normalized run URLs in `baseline` and `candidate` query parameters. In history mode, **Copy share link** contains only `mode=history` and one normalized `candidate` URL. Neither link contains snapshots, comparison results, or credentials. The repository names and run IDs are visible in the link, browser history, and any place you paste it, so share only public runs you are comfortable disclosing. Invalid or unsupported parameters are ignored with a message. Links use the current site path, including `/rundiff/` on GitHub Pages. Clipboard failure shows the link for manual copying.
 
+A link can also open one of the offline examples directly, without any API request: [slower run](https://ikooq.github.io/rundiff/?demo=slowdown), [failed run](https://ikooq.github.io/rundiff/?demo=failure), and [five-run history](https://ikooq.github.io/rundiff/?demo=history). While an example is on screen and no run URL is typed, **Copy share link** copies that link. A `demo` parameter next to run URLs is ignored as ambiguous.
+
 Try a [pre-filled public rerun comparison](https://ikooq.github.io/rundiff/?baseline=https%3A%2F%2Fgithub.com%2Factions%2Frunner%2Factions%2Fruns%2F47853886128%2Fattempts%2F1&candidate=https%3A%2F%2Fgithub.com%2Factions%2Frunner%2Factions%2Fruns%2F47853886128%2Fattempts%2F2), then choose **Compare runs**. Rerun attempts may contain only selected jobs.
 
 ## Local snapshots and reports
@@ -162,9 +165,19 @@ Export produces a standalone HTML report with job and step timing, outcomes, and
 
 ## Copy a Markdown summary
 
-After any comparison, choose **Copy Markdown summary** to copy a compact report for a PR or issue. It includes run links, elapsed wall time, outcomes, warnings, and up to ten jobs. Durations use the same units as the page, such as `1 h 47 m 10 s`, in the summary and in the HTML report. Status and presence changes appear first, followed by the largest measured job duration changes. Unknown timings stay unknown; the report never adds parallel job times or claims a cause for a change.
+After any comparison, choose **Copy Markdown summary** to copy a compact report for a PR or issue. It opens with a small table of the two runs, their outcomes, and elapsed time, then lists what failed first, what stands out, up to ten jobs, and warnings. Durations use the same units as the page, such as `1 h 47 m 10 s`, in the summary and in the HTML report. Status and presence changes appear first, followed by the largest measured job duration changes. Unknown timings stay unknown; the report never adds parallel job times or claims a cause for a change.
+
+Names are escaped only where they would start Markdown or HTML, so `test (ubuntu-latest, 3.11)` stays as written. Mentions, issue references such as `#12`, `GH-12`, or `/issues/12`, and bare addresses in names get a zero-width space or a backslash: GitHub shows the text but does not notify anyone, link an issue, or make a link. A name like `$x$` can still render as math on GitHub, and a bare commit hash can still link to a commit.
 
 If clipboard access is unavailable, RunDiff displays a text field for manual copying. Clipboard access normally requires HTTPS and a browser permission. The summary can include public run names, job names, and metadata from imported snapshots: review it before pasting. RunDiff never posts it automatically. The full HTML export remains available when you need all jobs and steps.
+
+## Download an image
+
+After any comparison, **Download PNG** or **Download SVG** saves a picture of the result for a chat, a slide, or a forum that does not render Markdown: the elapsed times, the change, and up to twelve jobs on one clock, or each job against its earlier median for a history. The image is drawn in the browser; nothing is uploaded.
+
+![Image of a public flask comparison: totals and twelve jobs on one clock](docs/images/export.png)
+
+With **Hide names and run numbers in the image**, the repository, workflow, branch, run numbers, and job names are left out, and jobs are numbered instead. Durations, outcomes, and the number of jobs stay visible; check them before sharing. The SVG has no scripts, links, or outside resources.
 
 ## How comparisons work
 

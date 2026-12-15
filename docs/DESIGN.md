@@ -23,6 +23,10 @@ The page follows `prefers-color-scheme` until the visitor chooses **Dark** or **
 
 The opener and the replay stay dark in both themes. Durations use a monospaced face and tabular figures. `test/ui/contrast.test.js` checks every text pair against 4.5:1 and bars, control borders, and the focus ring against 3:1, in both themes.
 
+## Exported images
+
+PNG and SVG exports always use the dark theme's colors, so a picture looks the same wherever it is posted: baseline violet, candidate mint, slower orange, faster green, failure red. They use system fonts and are 1200 units wide; the PNG is drawn at twice that. The time axis uses round steps such as 0, 1 m, 2 m.
+
 ## Layout and access
 
 At narrow widths the opener, inputs, dot chart, tracks, and controls stack without horizontal page overflow from 320 to 1920 px. Controls keep a visible focus ring and touch targets of at least 44 px; a native range input and native selects provide keyboard control. Forced-colors mode retains borders, dot outlines and labels. Synthetic IDs render as plain text so the demo never implies a fake GitHub run is live.

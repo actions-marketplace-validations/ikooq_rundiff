@@ -37,10 +37,10 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - The 4-of-5 notice is the first item under **Read before sharing**, below the dot chart. The intro says `Candidate versus 4 timed earlier successes`, which is true but easy to read as complete.
 - Fixed: the earlier median says `From 4 of 5 earlier successes` beside it, in the warning color when runs are missing, and adds `few runs` below three.
 
-### A6 · P3 · Markdown escapes plain punctuation — open
+### A6 · P3 · Markdown escapes plain punctuation — fixed in v0.19.0
 
 - `safeText` escapes `.`, `(`, `#`, and similar, so the raw summary reads `runs\. Not loaded: \#123 \(not found\)\.`. It renders correctly on GitHub but is noisy when pasted elsewhere.
-- Fix: escape only what starts Markdown syntax at that position; keep table pipes and HTML escaped. Needs injection tests before changing.
+- Fixed: only what would start Markdown or HTML is escaped. GitHub's Markdown renderer, called without posting, showed that a backslash does not stop `#12`, `GH-12`, `/issues/12`, or a checkbox after a list marker, so those now get a zero-width space like `@`. Forty-one hostile names render as plain text there, in list items, failure lines, and table cells. Remaining on purpose: `$x$` can render as math, and a bare commit hash can link to a commit; neither notifies anyone.
 
 ### A7 · P3 · A zero spread reads as false precision — fixed in v0.18.1
 

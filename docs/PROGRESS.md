@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · v0.19 sharing (branch `feat/sharing`)
+
+- PNG and SVG images with hidden names, `?demo=` links, a Markdown summary that opens with a table and escapes only Markdown syntax (AUDIT A6). Checked on GitHub's renderer, in the browser, and under `/rundiff/`.
+- Open: pull request, CI, merge, and public Pages check.
+
 ## 2026-12-15 · v0.18.1 spread wording ([PR 17](https://github.com/ikooq/rundiff/pull/17))
 
 - AUDIT A7 fixed and checked on the real run that showed it.

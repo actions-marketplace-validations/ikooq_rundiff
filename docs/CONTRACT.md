@@ -174,6 +174,12 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - `mountApp` accepts `onFailureDemo`; `src/samples/demo.js` exports `createFailureDemo()`. Timeline rows carry `baselineSkipped` and `candidateSkipped`.
 - Colors are CSS custom properties defined for `:root` and `:root[data-theme=dark]`; `test/ui/contrast.test.js` reads both blocks.
 
+## v0.19 sharing
+
+- `src/ui/share.js` exports `DEMO_NAMES` (`slowdown`, `failure`, `history`) and `buildDemoShareUrl(baseHref, demo)`. `parseShareParams` also returns `demo`: a known name given once and alone, otherwise `null`; a `demo` next to run parameters, repeated, or unknown sets `hadInvalid`. `mountApp` opens that example after mounting, through the same path as its button, and copies `?demo=<name>` as the share link while that example is shown and no run URL is typed.
+- `src/io/markdown.js` exports `plainText(value, limit)` and a narrower `safeText`: it escapes HTML, code, emphasis, strikethrough, link brackets, table pipes, underscores at word edges, `://` and `www.`, and a heading, list, or quote marker at the start; it puts a zero-width space after `@` and every `[`, before digits after `#`, `GH-`, and `/issues/`, `/pull/`, `/pulls/`, or `/discussions/`. `plainText` also replaces half of a surrogate pair and drops U+FFFE and U+FFFF. Summaries open with a table of runs, outcomes, and elapsed time.
+- `src/io/image.js` exports `renderComparisonImage(comparison, { hideNames })`, `renderHistoryImage(history, { hideNames })`, `axisTicks(maxMs)`, `imageSize(svg)`, and the browser-only `svgToPngBlob(svg, { scale })`. Output is SVG 1200 units wide using only `svg`, `title`, `desc`, `rect`, `text`, and `line`. `mountApp` accepts `onExportImage({ format: 'png' | 'svg', hideNames })`.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

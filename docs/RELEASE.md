@@ -1,5 +1,13 @@
 # RunDiff release and launch materials
 
+## v0.19.0: share what changed
+
+- **Images:** **Download PNG** or **Download SVG** saves a picture of the result: elapsed times, the change, and up to twelve jobs on one clock, or each job against its earlier median. **Hide names and run numbers in the image** leaves out the repository, workflow, branch, run numbers, and job names. Drawn in the browser; nothing is uploaded.
+- **Example links:** `?demo=slowdown`, `?demo=failure`, and `?demo=history` open an offline example directly, and **Copy share link** copies that link while an example is shown.
+- **Readable Markdown:** the summary opens with a table of runs, outcomes, and elapsed time, and names are escaped only where they would start Markdown, so `test (ubuntu-latest, 3.11)` stays as written (AUDIT A6). Issue references such as `#12` and `GH-12` in names no longer link an issue when pasted on GitHub.
+
+Details are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.18.1: no false precision in the spread
 
 When earlier runs varied by less than a second, **What stands out** said they differed from their median by `0 ms`. GitHub times are to the second, so it now says that at least half of them took within a second of their median, or that they all took the same time. With one earlier run it no longer says "all 1". Found in the v0.18.0 public check; see [VALIDATION.md](VALIDATION.md).

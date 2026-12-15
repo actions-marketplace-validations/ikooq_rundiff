@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compareRuns } from '../../src/core/compare.js';
 import { createDemo } from '../../src/samples/demo.js';
-import { renderHistoryMarkdownSummary, renderMarkdownSummary } from '../../src/io/markdown.js';
+import { plainText, renderHistoryMarkdownSummary, renderMarkdownSummary, safeText } from '../../src/io/markdown.js';
 import { analyzeHistory } from '../../src/core/history.js';
 import { createHistoryDemo } from '../../src/samples/demo.js';
 import { renderHistoryReport } from '../../src/io/report.js';
@@ -18,10 +18,10 @@ test('summarizes wall time, run links, outcomes and bounded job changes determin
   const first = renderMarkdownSummary(comparison);
   assert.equal(first, renderMarkdownSummary(comparison));
   assert.deepEqual(comparison, before);
-  assert.match(first, /Elapsed wall time:\*\* 4 m 8 s → 8 m; change \+3 m 52 s/);
-  assert.match(first, /Run #101, attempt 1 \(synthetic example\)/);
+  assert.match(first, /\| Elapsed wall time \| 4 m 8 s \| 8 m \| \+3 m 52 s \(\+93\.5%\) \|/);
+  assert.match(first, /\| Run \| Run #\u200b101, attempt 1 \(synthetic example\) \| Run #\u200b102, attempt 1 \(synthetic example\) \| \|/);
   assert.doesNotMatch(first, /\]\(https:\/\/github\.com\/example\/rundiff-demo/);
-  assert.ok(first.includes('| test \\(ubuntu, Node 22\\) | matched'));
+  assert.ok(first.includes('| test (ubuntu, Node 22) | matched'));
   assert.match(first, /\| legacy checks \| removed/);
   assert.match(first, /success → success/);
   assert.match(first, /not the sum of parallel jobs/);
@@ -37,7 +37,7 @@ test('history summaries and standalone report keep outcomes, unknown times and u
   const history = analyzeHistory(demo.candidate, demo.baselines, { branch: '<script>' });
   const markdown = renderHistoryMarkdownSummary(history);
   const html = renderHistoryReport(history);
-  assert.match(markdown, /Candidate.*failure/);
+  assert.match(markdown, /\| Outcome \| success \| failure \|/);
   assert.match(markdown, /Unknown/);
   assert.match(markdown, /&lt;img/);
   assert.match(markdown, /@\u200bteam/);
@@ -58,7 +58,7 @@ test('escapes untrusted Markdown, HTML, line breaks, table pipes and mentions', 
   assert.match(output, /&lt;img/);
   assert.match(output, /\\\|/);
   assert.match(output, /@\u200beveryone/);
-  assert.match(output, /\\\[click\\\]\\\(javascript:/);
+  assert.match(output, /\\\[\u200bclick\\\]\(javascript:/);
   assert.match(output, /### Warnings/);
 });
 
@@ -69,10 +69,10 @@ test('unknown and zero durations remain distinct; zero baseline has no percentag
   comparison.jobs[0].candidateDurationMs = null;
   comparison.jobs[0].deltaMs = null;
   const output = renderMarkdownSummary(comparison);
-  assert.match(output, /0 ms → 1 s; change \+1 s \(percentage unavailable\)/);
+  assert.match(output, /\| Elapsed wall time \| 0 ms \| 1 s \| \+1 s \(percentage unavailable\) \|/);
   assert.match(output, /\| 0 ms \| Unknown \| Unknown \|/);
   comparison.summary = { baselineDurationMs: null, candidateDurationMs: null, deltaMs: null, deltaPercent: null };
-  assert.match(renderMarkdownSummary(comparison), /Unknown → Unknown; change Unknown/);
+  assert.match(renderMarkdownSummary(comparison), /\| Elapsed wall time \| Unknown \| Unknown \| Unknown \|/);
 });
 
 test('caps rows, warning text and total output while keeping stable ties', () => {
@@ -99,4 +99,31 @@ test('refuses invalid or inconsistent run hyperlinks', () => {
   comparison.baseline.url = 'https://github.com/another/repo/actions/runs/101';
   assert.throws(() => renderMarkdownSummary(comparison), /inconsistent/);
   assert.throws(() => renderMarkdownSummary(null), /Compare two runs/);
+});
+
+test('keeps plain punctuation readable and escapes only what starts Markdown (AUDIT A6)', () => {
+  for (const plain of ['test (ubuntu-latest, 3.11) / Run tests!', 'build_linux_x64 & test', 'Run {x}: 1.5 s', '漢字_テスト']) {
+    assert.equal(safeText(plain), plain);
+  }
+  assert.equal(safeText('_bar_ *x* ~~s~~ `c` [a](b) a|b \\'), '\\_bar\\_ \\*x\\* \\~\\~s\\~\\~ \\`c\\` \\[\u200ba\\](b) a\\|b \\\\');
+  assert.equal(safeText('&copy; <img src=x>'), '&amp;copy; &lt;img src=x&gt;');
+  assert.equal(safeText('see https://evil.example and www.evil.example'), 'see https:\\/\\/evil.example and www\\.evil.example');
+  for (const [line, expected] of [['# x', '\\# x'], ['- x', '\\- x'], ['+ x', '\\+ x'], ['1. x', '1\\. x'], ['2) x', '2\\) x'], ['> x', '&gt; x'], ['[ ] x', '\\[\u200b \\] x'], ['- [ ] x', '\\- \\[\u200b \\] x']]) {
+    assert.equal(safeText(line), expected);
+  }
+  // GitHub links these through backslash escapes and notifies the issue or person.
+  assert.equal(safeText('fix #12, o/r#3, GH-4, gh-5, @team, a@b.com'), 'fix #\u200b12, o/r#\u200b3, GH-\u200b4, gh-\u200b5, @\u200bteam, a@\u200bb.com');
+  assert.equal(safeText('1.5 s and #hash'), '1.5 s and #hash');
+});
+
+test('closes the bypasses an independent review found', () => {
+  // "_" is a word character to a regular expression, but GitHub links "a_www.example.com".
+  assert.equal(safeText('a_www.example.com and _www.x.y'), 'a_www\\.example.com and \\_www\\.x.y');
+  // A checkbox follows any list marker, with or without a space, escaped or not.
+  for (const line of ['1. [ ] deploy', '-[ ] x', '*[ ] x', '+[x] x', '10.[X] x']) assert.match(safeText(line), /\\\[\u200b/, line);
+  // Issue, pull request and discussion paths link from the rendered text, even without a host.
+  assert.equal(safeText('https://github.com/o/r/issues/1 www.github.com/o/r/pull/2 o/r/discussions/3'),
+    'https:\\/\\/github.com/o/r/issues/\u200b1 www\\.github.com/o/r/pull/\u200b2 o/r/discussions/\u200b3');
+  // XML cannot hold U+FFFF or half of a surrogate pair.
+  assert.equal(plainText('W\uffff\ud800 \udc00x \u{1F680}'), 'W\ufffd \ufffdx \u{1F680}');
 });
