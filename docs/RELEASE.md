@@ -6,6 +6,8 @@
 - **Reasons by kind:** each earlier run that did not load is named by what happened: not reachable, an answer RunDiff cannot use, jobs that changed while loading, too large, not found, an HTTP status, or the rate limit. Anything else reads **could not be loaded**, not a guess.
 - The Action stays pinned to v0.20.1.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49626953133) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49626953111) passed on merge commit `e2a23e0`. On the public demo a live history behaved as before, and a simulated GitHub showed the new reasons; no real run over the limit was used.
+
 ## v0.22.1: keyboard focus stays with you
 
 - **Focus while loading:** starting an analysis from the keyboard no longer drops focus to the page. It moves to **Cancel** while loading, then to the heading of the result, to **Retry** after an error, or back to the button after a cancel.

@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.22.2 failures named by kind
+## 2026-12-16 · v0.22.2 failures named by kind ([PR 29](https://github.com/ikooq/rundiff/pull/29))
 
 - The reason an earlier run did not load comes from the error's kind, not its wording (AUDIT code risk). Doing so found AUDIT A18: a run with more than 20,000 jobs and steps read every job page, then was refused in words about a snapshot, or listed as unreachable in a history. It now stops at the page that passes the limit and says so.
 - 262 tests pass. Checked in the browser with a simulated GitHub and one live history; see [VALIDATION.md](VALIDATION.md).
+- Merged as `e2a23e0`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49626953133) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49626953111) passed, and the reasons were checked on the public demo with a simulated GitHub and one live run.
 
 ## 2026-12-16 · v0.22.1 keyboard focus and accessibility check ([PR 28](https://github.com/ikooq/rundiff/pull/28))
 
