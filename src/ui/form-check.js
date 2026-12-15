@@ -53,7 +53,7 @@ export function validateCandidateUrl(candidateValue) {
   if (!candidateUrl) {
     let message = "Enter a valid public GitHub Actions run URL on github.com.";
     // A pull request link is a likely paste, and its message says what to do.
-    try { parseGithubRunUrl(candidateValue); } catch (error) { if (/pull request/.test(error.message)) message = error.message; }
+    try { parseGithubRunUrl(candidateValue); } catch (error) { if (error.kind === "pull-request") message = error.message; }
     return {
       ok: false,
       message,

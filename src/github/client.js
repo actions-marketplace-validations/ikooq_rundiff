@@ -1,4 +1,15 @@
-import { normalizeRun } from './snapshot.js';
+import { MAX_ITEMS, normalizeRun } from './snapshot.js';
+
+/**
+ * An error that says what went wrong by its kind, never by its wording:
+ * 'network' (no answer), 'invalid' (an answer RunDiff cannot use), 'changed'
+ * (the run changed while it was read), 'too-large', 'rate-limit', or
+ * 'pull-request' (a pasted link to a pull request, not a run). HTTP
+ * answers carry their status instead.
+ */
+export function githubError(kind, message, extra = {}) {
+  return Object.assign(new Error(message), { kind, ...extra });
+}
 
 /** "07:23 UTC, in about 45 minutes", with the date only when it is not today. */
 function resetTime(seconds, now = Date.now()) {
@@ -33,8 +44,8 @@ function rateLimitGuidance(headers) {
 }
 
 /** A failure that another request may not repeat. */
-function transientError(message) {
-  return Object.assign(new Error(message), { transient: true });
+function transientError(message, kind) {
+  return Object.assign(new Error(message), { transient: true }, kind ? { kind } : {});
 }
 
 async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) {
@@ -49,7 +60,7 @@ async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) 
     if (signal?.aborted) throw error;
     // Browsers also land here for a gateway timeout: GitHub sends it without
     // CORS headers, so its status cannot be read.
-    throw transientError('Could not reach GitHub, or it did not answer in time. Check your connection, then retry or use the built-in demo.');
+    throw transientError('Could not reach GitHub, or it did not answer in time. Check your connection, then retry or use the built-in demo.', 'network');
   }
   if (!response.ok) {
     if (response.status === 404) {
@@ -70,7 +81,7 @@ async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) 
   }
   try { return await response.json(); } catch (error) {
     if (signal?.aborted) throw error;
-    throw transientError('GitHub returned an incomplete or invalid JSON response. Try again later.');
+    throw transientError('GitHub returned an incomplete or invalid JSON response. Try again later.', 'invalid');
   }
 }
 
@@ -154,7 +165,7 @@ export function parseRunUrl(value) {
     throw new Error('Use an HTTPS run URL on github.com without credentials or a custom port.');
   }
   if (/^\/[^/]+\/[^/]+\/pull\/\d+(?:\/|$)/.test(url.pathname)) {
-    throw new Error('This link opens a pull request, which can have many runs. Open one of its checks on GitHub and paste that link.');
+    throw githubError('pull-request', 'This link opens a pull request, which can have many runs. Open one of its checks on GitHub and paste that link.');
   }
   const match = url.pathname.match(RUN_PATH);
   if (!match || ['.', '..'].includes(match[1]) || ['.', '..'].includes(match[2])) {
@@ -189,7 +200,7 @@ export async function fetchRunMetadata(value, { fetchImpl = globalThis.fetch, si
   }
   if (job?.id !== jobId || job.run_id !== runId || !Number.isSafeInteger(job.run_attempt) ||
       job.run_attempt < 1 || job.run_attempt > run.run_attempt) {
-    throw new Error('GitHub returned inconsistent job metadata.');
+    throw githubError('invalid', 'GitHub returned inconsistent job metadata.');
   }
   return job.run_attempt === run.run_attempt ? run : final(`${base}/attempts/${job.run_attempt}`);
 }
@@ -199,11 +210,11 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
   const base = `/repos/${repository}/actions/runs/${runId}`;
   const run = runMetadata ?? await fetchRunMetadata(value, { fetchImpl, signal, cache });
   if (!run || typeof run !== 'object' || Array.isArray(run)) {
-    throw new Error('GitHub returned invalid run metadata.');
+    throw githubError('invalid', 'GitHub returned invalid run metadata.');
   }
   const selectedAttempt = attempt ?? run.run_attempt;
   if (run.id !== runId || !Number.isSafeInteger(selectedAttempt) || selectedAttempt < 1 || run.run_attempt !== selectedAttempt) {
-    throw new Error('GitHub returned inconsistent run or attempt metadata.');
+    throw githubError('invalid', 'GitHub returned inconsistent run or attempt metadata.');
   }
   // A completed attempt is final, whichever page size read it. The snapshot is
   // kept rather than GitHub's much larger answers, and handed out as a copy.
@@ -213,26 +224,33 @@ export async function fetchRun(value, { fetchImpl = globalThis.fetch, signal, ru
   const jobs = [];
   let expectedTotal = null;
   const seenIds = new Set();
+  let items = 0;
   for (;;) {
     const { size, result } = await fetchJobPage(`${base}/attempts/${selectedAttempt}/jobs`, jobs.length, paging, { fetchImpl, signal });
     if (!result || typeof result !== 'object' || Array.isArray(result) || !Array.isArray(result.jobs) || !Number.isSafeInteger(result.total_count) || result.total_count < 0 || result.jobs.length > size) {
-      throw new Error('GitHub returned an invalid jobs page.');
+      throw githubError('invalid', 'GitHub returned an invalid jobs page.');
     }
-    if (expectedTotal !== null && result.total_count !== expectedTotal) throw new Error('Run jobs changed while loading. Retry after the run has completed.');
+    if (expectedTotal !== null && result.total_count !== expectedTotal) throw githubError('changed', 'Run jobs changed while loading. Retry after the run has completed.');
     expectedTotal = result.total_count;
-    if (expectedTotal > MAX_JOBS) throw new Error('This run exceeds the 10,000-job safety limit. Use a smaller run or import a snapshot.');
+    if (expectedTotal > MAX_JOBS) throw githubError('too-large', 'This run exceeds the 10,000-job safety limit. Use a smaller run.');
     for (const job of result.jobs) {
-      if (seenIds.has(job.id)) throw new Error('GitHub returned duplicate jobs across pages. Retry this comparison.');
+      if (seenIds.has(job.id)) throw githubError('invalid', 'GitHub returned duplicate jobs across pages. Retry this comparison.');
       seenIds.add(job.id);
       jobs.push(job);
+      items += 1 + (Array.isArray(job?.steps) ? job.steps.length : 0);
     }
-    if (jobs.length > expectedTotal) throw new Error('GitHub returned inconsistent job counts.');
+    // Stop at the page that crosses the limit, rather than spend the quota on the rest.
+    if (items > MAX_ITEMS) throw githubError('too-large', 'This run has more than 20,000 jobs and steps together, the most RunDiff reads. Use a smaller run.');
+    if (jobs.length > expectedTotal) throw githubError('invalid', 'GitHub returned inconsistent job counts.');
     if (jobs.length === expectedTotal) {
-      const snapshot = normalizeRun(run, jobs, repository);
+      let snapshot;
+      try { snapshot = normalizeRun(run, jobs, repository); } catch (error) {
+        throw githubError('invalid', `GitHub returned run data that RunDiff cannot read: ${error.message}`);
+      }
       if (cache && run.status === 'completed' && jobs.every(isCompleted)) cache.set(snapshotKey, structuredClone(snapshot));
       return snapshot;
     }
     // Only the last page may be short; the next offset depends on it.
-    if (result.jobs.length < size) throw new Error('GitHub returned an incomplete jobs listing. Retry this comparison.');
+    if (result.jobs.length < size) throw githubError('invalid', 'GitHub returned an incomplete jobs listing. Retry this comparison.');
   }
 }

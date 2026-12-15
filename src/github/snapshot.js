@@ -1,7 +1,8 @@
 import { parseTimestamp } from '../core/time.js';
 
 // A narrow JSON boundary: arbitrary imported properties never enter app state.
-const MAX_ITEMS = 20000;
+/** Jobs and steps together; a larger run or file is refused. */
+export const MAX_ITEMS = 20000;
 const object = (value, path) => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${path} must be an object.`);
   return value;
@@ -60,7 +61,7 @@ export function validateSnapshot(input) {
   if (input.schemaVersion !== 1) throw new Error('Unsupported snapshot schemaVersion. Expected 1.');
   if (!Array.isArray(input.jobs)) throw new Error('Snapshot.jobs must be an array.');
   let items = input.jobs.length;
-  if (items > MAX_ITEMS) throw new Error('Snapshot contains too many jobs or steps (limit 20,000).');
+  if (items > MAX_ITEMS) throw Object.assign(new Error('Snapshot contains too many jobs or steps (limit 20,000).'), { kind: 'too-large' });
   const repository = string(input.repository, 'Snapshot.repository');
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) throw new Error('Snapshot.repository must be owner/repo.');
   const runId = integer(input.runId, 'Snapshot.runId');
@@ -77,7 +78,7 @@ export function validateSnapshot(input) {
       const job = object(rawJob, path);
       if (!Array.isArray(job.steps)) throw new Error(`${path}.steps must be an array.`);
       items += job.steps.length;
-      if (items > MAX_ITEMS) throw new Error('Snapshot contains too many jobs or steps (limit 20,000).');
+      if (items > MAX_ITEMS) throw Object.assign(new Error('Snapshot contains too many jobs or steps (limit 20,000).'), { kind: 'too-large' });
       return {
         id: integer(job.id, `${path}.id`), name: string(job.name, `${path}.name`), ...timing(job, path),
         steps: job.steps.map((rawStep, stepIndex) => {

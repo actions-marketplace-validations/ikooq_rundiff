@@ -4,12 +4,14 @@ import { createJobPaging, fetchRun, getGithubJson } from '../../src/github/clien
 
 const run = { id: 123, run_attempt: 1, name: 'CI', status: 'completed', conclusion: 'success', run_started_at: '2026-12-01T00:00:00Z' };
 const url = 'https://github.com/owner/repo/actions/runs/123';
-const job = id => ({ id, name: `test ${id}`, status: 'completed', conclusion: 'success',
-  started_at: '2026-12-01T00:00:00Z', completed_at: '2026-12-01T00:01:00Z', steps: [] });
+const step = number => ({ number, name: `step ${number}`, status: 'completed', conclusion: 'success',
+  started_at: '2026-12-01T00:00:00Z', completed_at: '2026-12-01T00:00:01Z' });
+const job = (id, steps = 0) => ({ id, name: `test ${id}`, status: 'completed', conclusion: 'success',
+  started_at: '2026-12-01T00:00:00Z', completed_at: '2026-12-01T00:01:00Z', steps: Array.from({ length: steps }, (_, i) => step(i + 1)) });
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 
 /** `fail(size, page, call)` returns a response or throws to break a jobs request; undefined serves it. */
-function github(total, fail = () => undefined) {
+function github(total, fail = () => undefined, steps = 0) {
   const pages = [];
   return { pages, fetchImpl: async target => {
     const { pathname, searchParams } = new URL(target);
@@ -20,7 +22,7 @@ function github(total, fail = () => undefined) {
     const failure = fail(size, page, pages.length);
     if (failure) return failure;
     const first = (page - 1) * size + 1;
-    return json({ total_count: total, jobs: Array.from({ length: Math.max(0, Math.min(size, total - first + 1)) }, (_, i) => job(first + i)) });
+    return json({ total_count: total, jobs: Array.from({ length: Math.max(0, Math.min(size, total - first + 1)) }, (_, i) => job(first + i, steps)) });
   } };
 }
 const ids = snapshot => snapshot.jobs.map(item => item.id);
@@ -88,4 +90,20 @@ test('other resources are repeated once, and never after cancellation', async ()
     throw controller.signal.reason;
   } }), { name: 'AbortError' });
   assert.equal(calls, 1);
+});
+
+test('a run with more jobs and steps than RunDiff reads stops at the page that crosses the limit', async () => {
+  // 1,000 jobs of 25 steps: 2,600 items a page, so the eighth page passes 20,000.
+  const api = github(1000, () => undefined, 25);
+  await assert.rejects(fetchRun(url, api), error => error.kind === 'too-large' &&
+    /more than 20,000 jobs and steps together/.test(error.message) && !/Snapshot/.test(error.message));
+  assert.equal(api.pages.length, 8);
+});
+
+test('run data that RunDiff cannot read is called that, with the field, not a lost connection', async () => {
+  const long = job(1, 1);
+  long.steps[0].name = 'x'.repeat(20001);
+  const api = github(1, () => json({ total_count: 1, jobs: [long] }));
+  await assert.rejects(fetchRun(url, api), error => error.kind === 'invalid' &&
+    error.message === 'GitHub returned run data that RunDiff cannot read: jobs[0].steps[0].name must be a string of at most 20,000 characters.');
 });

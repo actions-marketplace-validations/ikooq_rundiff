@@ -1,5 +1,13 @@
 # RunDiff validation record
 
+## Why an earlier run did not load, by kind — 2026-12-16
+
+- AUDIT code risk: the reason an earlier run did not load was chosen by words in its error message. Reproduced the gap it hid (AUDIT A18) with a simulated run of 1,000 jobs of 25 steps: before, all 10 job pages were read and the pasted run was refused with `Snapshot contains too many jobs or steps (limit 20,000).`; after, 8 pages and `This run has more than 20,000 jobs and steps together, the most RunDiff reads. Use a smaller run.`
+- Tests: 262 pass (3 new). On the code before the change, the new tests in `large-runs.test.js` and `partial-history.test.js` fail. Mutations caught: 6, in the page limit, the invalid-data wrapper, the changed kind, the network kind, the fallback reason, and the pull-request link.
+- Browser check on the local server, **simulated GitHub** (the page's `fetch` was replaced, so no request left the browser): a history of five earlier runs, one unreachable, one with a 20,001-character step name, one too large, read `Compared with 2 of 5 earlier successful runs. Not loaded: #94 (GitHub could not be reached), #92 (invalid response from GitHub), #91 (too many jobs and steps to read).` The unreachable run had made the pages smaller, so the large one took 31 pages of 25 jobs before it stopped. A pasted run of the same size stopped after 8 pages of 100, with the message above in the alert and focus on **Retry**.
+- Live check, after reloading the page with the real `fetch`: the cli/cli history of 49390792792 loaded 5 of 5 earlier runs in 11 requests, as before.
+- Not checked: a real run over 20,000 jobs and steps on GitHub; none was looked for, to keep the anonymous quota.
+
 ## Keyboard, focus, and the accessibility tree on every view — 2026-12-16
 
 - ROADMAP v1.0 criterion: keyboard and screen-reader checks on all views, no horizontal overflow from 320 px. Checked on the local server (`npm start`, with its Content-Security-Policy), Chromium in the Claude desktop app, no policy violation.

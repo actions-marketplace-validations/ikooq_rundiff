@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.22.2 failures named by kind
+
+- The reason an earlier run did not load comes from the error's kind, not its wording (AUDIT code risk). Doing so found AUDIT A18: a run with more than 20,000 jobs and steps read every job page, then was refused in words about a snapshot, or listed as unreachable in a history. It now stops at the page that passes the limit and says so.
+- 262 tests pass. Checked in the browser with a simulated GitHub and one live history; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-16 · v0.22.1 keyboard focus and accessibility check ([PR 28](https://github.com/ikooq/rundiff/pull/28))
 
 - Every view was measured at 320 px and at desktop width in both themes, and walked with the keyboard. Fixed what it found: focus no longer falls to the page while an analysis loads (AUDIT A14), the replay's lists have a visible focus ring in the light theme (A15), an ignored label is gone (A16), and the image checkbox is a larger target (A17).
