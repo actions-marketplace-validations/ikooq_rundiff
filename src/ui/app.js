@@ -6,7 +6,8 @@
 import { describeDelta, formatDuration, formatSignedDuration, formatPercent, laneScale, summarizeChange } from "./format.js";
 import { absentSide, describeChange, describeStatus, safeHttpUrl, statusText } from "./status.js";
 import { defaultDirection, directionText, sortRows } from "./sort.js";
-import { buildHistoryShareUrl, buildShareUrl, normalizePublicRunUrl, parseShareParams } from "./share.js";
+import { buildDemoShareUrl, buildHistoryShareUrl, buildShareUrl, normalizePublicRunUrl, parseShareParams } from "./share.js";
+import { isSyntheticDemoUrl } from "../samples/demo.js";
 import { activityAt, buildTimeline } from "../core/timeline.js";
 import { describeFailures, stoppedEarly } from "../core/outcome.js";
 import { investigateHistory, investigatePair } from "../core/investigation.js";
@@ -197,6 +198,7 @@ export function mountApp(root, callbacks = {}) {
   const onImport = typeof callbacks.onImport === "function" ? callbacks.onImport : null;
   const onExport = typeof callbacks.onExport === "function" ? callbacks.onExport : null;
   const onCopyMarkdown = typeof callbacks.onCopyMarkdown === "function" ? callbacks.onCopyMarkdown : null;
+  const onExportImage = typeof callbacks.onExportImage === "function" ? callbacks.onExportImage : null;
   const onCancel = typeof callbacks.onCancel === "function" ? callbacks.onCancel : null;
   const controller = new AbortController();
   const listen = (node, type, fn) => node.addEventListener(type, fn, { signal: controller.signal });
@@ -220,6 +222,9 @@ export function mountApp(root, callbacks = {}) {
     replayTimeline: null,
     replayElapsedMs: 0,
     playSpeed: 1,
+    // The offline example on screen, and the one just asked for, so it can be shared as a `?demo=` link.
+    demo: null,
+    pendingDemo: null,
   };
   const panels = new Map();
   let seq = 0;
@@ -288,6 +293,24 @@ export function mountApp(root, callbacks = {}) {
     text: "Copy Markdown summary",
     disabled: true,
   });
+  const imageButton = (format) => h("button", {
+    className: "secondary",
+    type: "button",
+    text: `Download ${format.toUpperCase()}`,
+    disabled: true,
+    attrs: { "aria-describedby": `${uid}-export-hint` },
+  });
+  const pngButton = imageButton("png");
+  const svgButton = imageButton("svg");
+  const hideNames = h("input", { id: `${uid}-hide-names`, type: "checkbox" });
+  const imageActions = h("div", { className: "image-actions", attrs: { role: "group", "aria-label": "Image of the result" } }, [
+    h("label", { className: "hide-names", attrs: { for: hideNames.id } }, [
+      hideNames,
+      h("span", { text: "Hide names and run numbers in the image" }),
+    ]),
+    pngButton,
+    svgButton,
+  ]);
   const markdownFallbackText = h("textarea", {
     id: `${uid}-markdown-fallback`,
     className: "markdown-fallback-text",
@@ -357,6 +380,7 @@ export function mountApp(root, callbacks = {}) {
       ]),
       urlHelpBox,
       h("div", { className: "actions" }, [compareButton, demoButton, shareButton, markdownButton, exportButton]),
+      imageActions,
       exportHint,
       markdownFallback,
       h("details", { className: "import-panel" }, [
@@ -424,6 +448,7 @@ export function mountApp(root, callbacks = {}) {
   /** An example or an import is not a request to repeat, and replaces any earlier notice. */
   function forgetRequest() {
     state.lastRequest = null;
+    state.pendingDemo = null;
     state.notice = "";
     syncActions();
   }
@@ -443,6 +468,13 @@ export function mountApp(root, callbacks = {}) {
   function clearMarkdownFallback() {
     markdownFallbackText.value = "";
     markdownFallback.hidden = true;
+  }
+
+  // A shown example is shared as its `?demo=` link while no run URL is typed.
+  function demoShareLink() {
+    const typed = candidateUrl.value.trim() || (state.mode === "pair" && baselineUrl.value.trim());
+    if (!state.demo || typed || typeof window === "undefined") return null;
+    return buildDemoShareUrl(window.location.href, state.demo);
   }
 
   function syncActions() {
@@ -481,9 +513,12 @@ export function mountApp(root, callbacks = {}) {
     const canShare = matchesShown && typeof window !== "undefined" && (isHistory
       ? buildHistoryShareUrl(window.location.href, candidateUrl.value)
       : buildShareUrl(window.location.href, baselineUrl.value, candidateUrl.value)) !== null;
-    shareButton.disabled = busy || isPrevious || !canShare;
+    shareButton.disabled = busy || (!demoShareLink() && (isPrevious || !canShare));
     markdownButton.disabled = busy || !(state.comparison || state.history);
     exportButton.disabled = busy || !(state.comparison || state.history);
+    pngButton.disabled = exportButton.disabled;
+    svgButton.disabled = exportButton.disabled;
+    hideNames.disabled = busy;
     exportHint.textContent = state.comparison || state.history
       ? "Export uses the result currently on screen."
       : "Export is available after a comparison is shown.";
@@ -1213,42 +1248,32 @@ export function mountApp(root, callbacks = {}) {
     if (state.destroyed || state.loading) return;
     forgetRequest();
     setFormStatus("");
+    state.pendingDemo = state.mode === "history" ? "history" : "slowdown";
     if (state.mode === "history") onHistoryDemo?.();
     else onDemo?.();
   });
 
-  listen(heroDemoButton, "click", () => {
-    if (state.destroyed || state.loading) return;
+  // Each offline example, from its button or a `?demo=` link. None makes an API request.
+  const demos = {
+    slowdown: { mode: "pair", run: () => onDemo?.(), focus: ".replay-heading" },
+    failure: { mode: "pair", run: () => onFailureDemo?.(), focus: ".failures h2" },
+    history: { mode: "history", run: () => onHistoryDemo?.(), focus: ".history-intro h2" },
+  };
+  function openDemo(name) {
+    const demo = Object.hasOwn(demos, name) ? demos[name] : null;
+    if (!demo || state.destroyed || state.loading) return;
     forgetRequest();
-    state.mode = "pair";
+    state.mode = demo.mode;
+    state.pendingDemo = name;
     syncActions();
-    onDemo?.();
+    demo.run();
     if (typeof window !== "undefined") {
-      window.setTimeout(() => results.querySelector(".replay-heading")?.focus(), 0);
+      window.setTimeout(() => results.querySelector(demo.focus)?.focus(), 0);
     }
-  });
-
-  listen(heroFailureButton, "click", () => {
-    if (state.destroyed || state.loading) return;
-    forgetRequest();
-    state.mode = "pair";
-    syncActions();
-    onFailureDemo?.();
-    if (typeof window !== "undefined") {
-      window.setTimeout(() => results.querySelector(".failures h2")?.focus(), 0);
-    }
-  });
-
-  listen(heroHistoryButton, "click", () => {
-    if (state.destroyed || state.loading) return;
-    forgetRequest();
-    state.mode = "history";
-    syncActions();
-    onHistoryDemo?.();
-    if (typeof window !== "undefined") {
-      window.setTimeout(() => results.querySelector(".history-intro h2")?.focus(), 0);
-    }
-  });
+  }
+  listen(heroDemoButton, "click", () => openDemo("slowdown"));
+  listen(heroFailureButton, "click", () => openDemo("failure"));
+  listen(heroHistoryButton, "click", () => openDemo("history"));
 
   listen(importButton, "click", () => {
     if (state.destroyed || state.loading) return;
@@ -1276,6 +1301,13 @@ export function mountApp(root, callbacks = {}) {
     if (state.destroyed || state.loading || !(state.comparison || state.history)) return;
     onExport?.();
   });
+
+  for (const [button, format] of [[pngButton, "png"], [svgButton, "svg"]]) {
+    listen(button, "click", () => {
+      if (state.destroyed || state.loading || !(state.comparison || state.history)) return;
+      onExportImage?.({ format, hideNames: hideNames.checked === true });
+    });
+  }
 
   listen(markdownButton, "click", async () => {
     if (state.destroyed || state.loading || !(state.comparison || state.history)) return;
@@ -1313,11 +1345,11 @@ export function mountApp(root, callbacks = {}) {
     const shownPair = state.comparison &&
       matchesRun(baselineUrl.value, state.comparison.baseline) &&
       matchesRun(candidateUrl.value, state.comparison.candidate);
-    const shareUrl = state.mode === 'history'
+    const shareUrl = demoShareLink() ?? (state.mode === 'history'
       ? buildHistoryShareUrl(window.location.href, shownHistory ? state.history.candidate.url : candidateUrl.value)
       : buildShareUrl(window.location.href,
         shownPair ? state.comparison.baseline.url : baselineUrl.value,
-        shownPair ? state.comparison.candidate.url : candidateUrl.value);
+        shownPair ? state.comparison.candidate.url : candidateUrl.value));
     if (!shareUrl) {
       setFormStatus(state.mode === 'history'
         ? "Enter a valid public GitHub Actions run URL to share."
@@ -1347,6 +1379,8 @@ export function mountApp(root, callbacks = {}) {
     if (shared.hadInvalid) {
       setFormStatus("Ignored invalid or unsupported share link parameters.");
     }
+    // After mounting, so the host can receive the result.
+    if (shared.demo) queueMicrotask(() => openDemo(shared.demo));
   }
 
   listen(baselineFile, "change", refreshFileNames);
@@ -1474,6 +1508,7 @@ export function mountApp(root, callbacks = {}) {
       state.comparison = comparison && typeof comparison === "object" ? comparison : null;
       state.history = null;
       state.fromHistory = state.comparison !== null && fromHistory === true;
+      state.demo = state.comparison && isSyntheticDemoUrl(state.comparison.candidate?.url) ? state.pendingDemo : null;
       if (state.comparison) state.mode = 'pair';
       state.replayTimeline = state.comparison ? buildTimeline(state.comparison) : null;
       state.replayElapsedMs = state.replayTimeline?.available
@@ -1487,6 +1522,7 @@ export function mountApp(root, callbacks = {}) {
     setHistoryResult(history) {
       if (state.destroyed) return;
       state.history = history && typeof history === "object" ? history : null;
+      state.demo = state.history && isSyntheticDemoUrl(state.history.candidate?.url) ? state.pendingDemo : null;
       state.comparison = null;
       state.fromHistory = false;
       state.replayTimeline = null;

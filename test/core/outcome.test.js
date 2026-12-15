@@ -62,7 +62,7 @@ test('a failed run is never described as faster and every export names the first
   assert.equal(summary.qualifier, 'Not a speedup');
   assert.doesNotMatch(`${summary.sentence} ${describeDelta(-5, -50, true).text}`, /faster/);
   for (const output of [renderMarkdownSummary(pair), renderHistoryMarkdownSummary(history)]) {
-    assert.match(output, /What failed first\n\n- fmt \/ rustfmt \\-\\-check — failure after 10 s \(\[log\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/9\/job\/92\)\)/);
+    assert.match(output, /What failed first\n\n- fmt \/ rustfmt --check — failure after 10 s \(\[log\]\(https:\/\/github\.com\/owner\/repo\/actions\/runs\/9\/job\/92\)\)/);
   }
   for (const output of [renderReport(pair), renderHistoryReport(history)]) {
     assert.match(output, /What failed first[\s\S]*<strong>fmt<\/strong> \/ rustfmt --check — failure after 10 s/);

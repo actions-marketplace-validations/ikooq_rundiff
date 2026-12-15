@@ -43,6 +43,7 @@ test('parseShareParams decodes valid params and safely ignores malformed or over
     candidateUrl: CANDIDATE,
     mode: 'pair',
     hadInvalid: false,
+    demo: null,
   });
 
   const malicious = '?baseline=' + encodeURIComponent('<img src=x onerror=alert(1)>') + '&candidate=' + encodeURIComponent(CANDIDATE);
@@ -56,7 +57,7 @@ test('parseShareParams decodes valid params and safely ignores malformed or over
   assert.equal(parsedLong.baselineUrl, null);
   assert.equal(parsedLong.hadInvalid, true);
 
-  assert.deepEqual(parseShareParams(''), { baselineUrl: null, candidateUrl: null, mode: 'pair', hadInvalid: false });
+  assert.deepEqual(parseShareParams(''), { baselineUrl: null, candidateUrl: null, mode: 'pair', hadInvalid: false, demo: null });
 });
 
 test('history share URL contains only mode and public candidate and rejects synthetic or hostile runs', () => {
@@ -64,7 +65,7 @@ test('history share URL contains only mode and public candidate and rejects synt
   const url = new URL(link);
   assert.equal(url.pathname, '/rundiff/');
   assert.deepEqual([...url.searchParams.keys()], ['mode', 'candidate']);
-  assert.deepEqual(parseShareParams(url.search), { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'history', hadInvalid: false });
+  assert.deepEqual(parseShareParams(url.search), { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'history', hadInvalid: false, demo: null });
   assert.equal(buildHistoryShareUrl(url.href, 'https://github.com/example/rundiff-demo/actions/runs/1'), null);
   assert.equal(buildHistoryShareUrl(url.href, '<img src=x onerror=alert(1)>'), null);
   assert.equal(parseShareParams('?mode=history&candidate=%3Cscript%3E').hadInvalid, true);
@@ -88,8 +89,8 @@ test('normalizePublicRunUrl strips trailing slash and rejects ports', () => {
 
 test('duplicate share parameters are ignored with a warning', () => {
   const duplicateBaseline = parseShareParams(`?baseline=${encodeURIComponent(BASELINE)}&baseline=${encodeURIComponent(CANDIDATE)}&candidate=${encodeURIComponent(CANDIDATE)}`);
-  assert.deepEqual(duplicateBaseline, { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'pair', hadInvalid: true });
+  assert.deepEqual(duplicateBaseline, { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'pair', hadInvalid: true, demo: null });
 
   const duplicateMode = parseShareParams(`?mode=history&mode=pair&candidate=${encodeURIComponent(CANDIDATE)}`);
-  assert.deepEqual(duplicateMode, { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'pair', hadInvalid: true });
+  assert.deepEqual(duplicateMode, { baselineUrl: null, candidateUrl: CANDIDATE, mode: 'pair', hadInvalid: true, demo: null });
 });

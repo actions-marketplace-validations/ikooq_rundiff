@@ -10,18 +10,51 @@ const MAX_WARNINGS = 5;
 const MAX_FAILURES = 5;
 const MAX_OUTPUT = 16000;
 
-export function safeText(value, limit = 160) {
+/**
+ * One line of plain text, at most `limit` characters: no control or direction-override
+ * characters, and nothing XML cannot hold (U+FFFE, U+FFFF, half of a surrogate pair).
+ */
+export function plainText(value, limit = 160) {
   const plain = String(value ?? 'Unknown')
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ')
-    .replace(/[\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[\u202a-\u202e\u2066-\u2069\ufffe\uffff]/g, '')
+    .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '\ufffd')
     .replace(/\s+/g, ' ')
     .trim();
   const characters = [...plain];
-  const shortened = characters.length > limit ? `${characters.slice(0, limit).join('')}…` : plain;
-  return shortened
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/([\\`*_{}\[\]()#+\-.!|])/g, '\\$1')
-    .replace(/@/g, '@\u200b');
+  return characters.length > limit ? `${characters.slice(0, limit).join('')}…` : plain;
+}
+
+const WORD = /[\p{L}\p{N}]/u;
+
+// GitHub links "#12", "GH-12", "@name" and paths such as "/issues/12" from the
+// rendered text, so backslashes do not stop them, and it notifies the issue or person.
+// A zero-width space keeps the text and drops the link.
+function noReferences(text) {
+  return text.replace(/@/g, '@\u200b').replace(/#(?=\d)/g, '#\u200b').replace(/\b(GH)-(?=\d)/gi, '$1-\u200b')
+    .replace(/(\/(?:issues|pull|pulls|discussions)\/)(?=\d)/gi, '$1\u200b');
+}
+
+/**
+ * Untrusted text for one line of GitHub-flavored Markdown. Only what would start
+ * Markdown or HTML is escaped, so "test (ubuntu-latest, 3.11)" stays as written.
+ */
+export function safeText(value, limit = 160) {
+  return noReferences(plainText(value, limit)
+    // An entity such as "&copy;" would turn into another character; "build & test" stays.
+    .replace(/&(?=#?[A-Za-z0-9]+;)/g, '&amp;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Code, emphasis, strikethrough, links and table cells. GitHub draws "[ ]" after a
+    // list marker as a checkbox even when escaped, so "[" also gets a zero-width space.
+    .replace(/[\\`*~[\]|]/g, (char) => char === '[' ? '\\[\u200b' : `\\${char}`)
+    // Underscores emphasize only at word edges; snake_case stays as written.
+    .replace(/_/g, (match, offset, text) => WORD.test(text[offset - 1] ?? '') && WORD.test(text[offset + 1] ?? '') ? '_' : '\\_')
+    // A bare address would become a link.
+    .replace(/:\/\//g, ':\\/\\/')
+    .replace(/(?<![A-Za-z0-9])www\./gi, (match) => `${match.slice(0, 3)}\\.`)
+    // At the start of a list item these would begin a heading, a list or a rule.
+    .replace(/^[#=+-]/, '\\$&')
+    .replace(/^(\d{1,9})([.)])(?=\s|$)/, '$1\\$2'));
 }
 
 function runUrl(snapshot) {
@@ -38,7 +71,7 @@ function runUrl(snapshot) {
 
 function runReference(snapshot) {
   const label = `Run #${snapshot.runId}, attempt ${snapshot.attempt}`;
-  return isSyntheticDemoUrl(snapshot.url) ? `${label} (synthetic example)` : `[${label}](${runUrl(snapshot)})`;
+  return isSyntheticDemoUrl(snapshot.url) ? `${noReferences(label)} (synthetic example)` : `[${label}](${runUrl(snapshot)})`;
 }
 
 // The same units as the page: "1 h 47 m 10 s" reads better than "6430.00 s".
@@ -49,6 +82,11 @@ function percentage(value) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 'percentage unavailable';
   const rounded = Math.round(Math.abs(value) * 10) / 10;
   return `${value > 0 ? '+' : value < 0 ? '−' : ''}${rounded.toFixed(1)}%`;
+}
+
+/** "+3 m 52 s (+93.5%)", or "Unknown" when either time is unknown. */
+function change(deltaMs, deltaPercent) {
+  return typeof deltaMs === 'number' && Number.isFinite(deltaMs) ? `${signedDuration(deltaMs)} (${percentage(deltaPercent)})` : 'Unknown';
 }
 
 function outcome(item) {
@@ -93,10 +131,14 @@ export function renderMarkdownSummary(comparison) {
   const lines = [
     '## RunDiff comparison',
     '',
-    `- **Baseline:** ${runReference(comparison.baseline)} — ${outcome(comparison.baseline)}`,
-    `- **Candidate:** ${runReference(comparison.candidate)} — ${outcome(comparison.candidate)}`,
-    `- **Workflow:** ${safeText(comparison.candidate.workflowName, 120)} (${safeText(comparison.candidate.repository, 120)})`,
-    `- **Elapsed wall time:** ${duration(summary.baselineDurationMs)} → ${duration(summary.candidateDurationMs)}; change ${signedDuration(summary.deltaMs)} (${percentage(summary.deltaPercent)}).${comparison.differentJobs ? ' Different jobs ran; see Warnings.' : ''}`,
+    `**Workflow:** ${safeText(comparison.candidate.workflowName, 120)} (${safeText(comparison.candidate.repository, 120)})`,
+    '',
+    '| | Baseline | Candidate | Change |',
+    '| --- | --- | --- | --- |',
+    `| Run | ${runReference(comparison.baseline)} | ${runReference(comparison.candidate)} | |`,
+    `| Outcome | ${outcome(comparison.baseline)} | ${outcome(comparison.candidate)} | |`,
+    `| Elapsed wall time | ${duration(summary.baselineDurationMs)} | ${duration(summary.candidateDurationMs)} | ${change(summary.deltaMs, summary.deltaPercent)} |`,
+    ...(comparison.differentJobs ? ['', 'Different jobs ran; see Warnings.'] : []),
     ...failureLines(comparison.candidate),
     '',
     'Job durations can overlap. Elapsed time is not the sum of parallel jobs. Timing changes do not establish a cause.',
@@ -148,17 +190,21 @@ export function renderHistoryMarkdownSummary(history) {
       !Array.isArray(history.warnings)) throw new Error('Analyze a run history before copying a Markdown summary.');
   const lines = history.noBaselineReason ? runAloneLines(history) : [
     '## RunDiff history', '',
-    `- **Candidate:** ${runReference(history.candidate)} — ${outcome(history.candidate)}`,
-    `- **Workflow:** ${safeText(history.candidate.workflowName, 120)} (${safeText(history.candidate.repository, 120)})`,
-    `- **Baseline branch:** ${safeText(history.branch, 120)}`,
-    `- **Earlier first-attempt successes:** ${history.sampleCount} timed of ${history.discoveredCount} loaded${history.unavailableCount ? ` (${history.unavailableCount} more found but not loaded)` : ''}; median ${duration(history.baselineMedianMs)}; range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}.`,
-    `- **Candidate elapsed time:** ${duration(history.candidateDurationMs)}; observed change versus median ${signedDuration(history.deltaMs)} (${percentage(history.deltaPercent)}).${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}`,
+    `**Workflow:** ${safeText(history.candidate.workflowName, 120)} (${safeText(history.candidate.repository, 120)}) · **Baseline branch:** ${safeText(history.branch, 120)}`,
+    '',
+    '| | Earlier median | Candidate | Observed change |',
+    '| --- | --- | --- | --- |',
+    `| Run | ${history.sampleCount} first-attempt ${history.sampleCount === 1 ? 'success' : 'successes'} | ${runReference(history.candidate)} | |`,
+    `| Outcome | success | ${outcome(history.candidate)} | |`,
+    `| Elapsed time | ${duration(history.baselineMedianMs)} | ${duration(history.candidateDurationMs)} | ${change(history.deltaMs, history.deltaPercent)} |`,
+    '',
+    `Earlier runs: ${history.sampleCount} timed of ${history.discoveredCount} loaded${history.unavailableCount ? ` (${history.unavailableCount} more found but not loaded)` : ''}; range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}.${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}`,
     ...failureLines(history.candidate),
     '',
     'Each run is one observation. Parallel jobs can overlap. Timing differences do not establish a cause.',
     '', ...summaryLines(investigateHistory(history)),
     '### Earlier runs', '',
-    ...history.sampleRuns.slice(0, 5).map((run) => `- ${isSyntheticDemoUrl(run.url) ? `Run #${run.runId} (synthetic example)` : `[Run #${run.runId}, attempt ${run.attempt}](${runUrl({ ...history.candidate, ...run })})`} — ${duration(run.durationMs)}`),
+    ...history.sampleRuns.slice(0, 5).map((run) => `- ${isSyntheticDemoUrl(run.url) ? `${noReferences(`Run #${run.runId}`)} (synthetic example)` : `[Run #${run.runId}, attempt ${run.attempt}](${runUrl({ ...history.candidate, ...run })})`} — ${duration(run.durationMs)}`),
     '', '### Candidate jobs (up to 10)', '',
     '| Job | Candidate outcome | Earlier median | Candidate | Observed change | Coverage |',
     '| --- | --- | ---: | ---: | ---: | ---: |',

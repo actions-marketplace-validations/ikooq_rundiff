@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## Sharing — 2026-12-15
+
+- Markdown (AUDIT A6): GitHub's Markdown endpoint (`POST /markdown`, mode `gfm`, context `ikooq/rundiff`; it renders and posts nothing) showed that the old backslash before `#12` still produced an issue link and that `GH-12` and `gh-12` link too, so those get a zero-width space like `@`. It also showed that `[ ]` at the start of an item becomes a checkbox even when escaped. An independent review then found four more ways through, each confirmed on the same endpoint: `a_www.example.com` still linked (`_` counts as a word character in a regular expression), `1. [ ] x` and `-[ ] x` became checkboxes, `owner/repo/issues/1` and even `/pull/16` linked from the rendered text, and U+FFFF or half of a surrogate pair made the SVG invalid and PNG export fail. After the fixes, 41 hostile names rendered as plain text in list items, failure lines, and table cells (123 places): no `<a`, emphasis, strikethrough, code, HTML, heading, nested or ordered list, quote, rule, or checkbox. A full summary of a pair with real run links rendered its table and three links and no issue reference. Left as is: `$x$` can render as math, and a bare commit hash can link to a commit; neither notifies anyone.
+- Images with hidden names show only known outcome labels, because an imported snapshot can hold any text as a status; the review found `Passed (success, acme/secret-repo)` before.
+- Images: the failure example drawn to PNG in the browser was 2400 × 1168 pixels; the history example with names hidden showed `GitHub Actions run`, `Names and run numbers hidden`, and `Job 1` to `Job 3`. A live comparison of pallets/flask run 41077327268 with the previous successful run (24 anonymous requests) became `docs/images/export.png`.
+- `?demo=failure` on the local server opened the failed example with focus on **What failed first**; **Copy share link** offered `http://127.0.0.1:4173/?demo=failure` (the browser pane refused the clipboard, so the link was shown).
+- `dist/` served under `/rundiff/` by a scratch server, at 390 px: `?demo=history` opened the history example, all 27 scripts and styles came from `/rundiff/` with one version, the share link kept `/rundiff/`, a PNG of a run without a baseline was drawn, and no console message appeared. At 320 px the three examples had no horizontal overflow. The new image row was checked at 1280 px in dark and at 390 px in light.
+- Local verification: `npm run check` checked 68 JavaScript files, `npm test` passed 204 tests, and `npm run build` produced the static site.
+
 ## Spread under a second — 2026-12-15
 
 - Problem (AUDIT A7): on ikooq/rundiff run 48256689554 the summary said `They typically differed from their median by 0 ms.` Earlier runs took 10 to 18 s, four of them 18 s, so the median absolute deviation was zero; GitHub times have one-second resolution.

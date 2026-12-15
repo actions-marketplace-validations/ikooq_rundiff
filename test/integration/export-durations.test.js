@@ -32,7 +32,7 @@ test('short, zero, and unknown durations stay distinct in every export', () => {
   const pair = compareRuns(run(1, 0), run(2, null));
   const history = analyzeHistory(run(9, 4.5), [run(1, 0), run(2, 0.25), run(3, 61)], { branch: 'main' });
   const [markdown, report] = exports(pair, history);
-  assert.match(markdown, /0 ms → Unknown/);
+  assert.match(markdown, /\| Elapsed wall time \| 0 ms \| Unknown \| Unknown \|/);
   assert.match(report, /0 ms → Unknown/);
   for (const output of exports(pair, history).slice(2)) {
     assert.match(output, /4\.5 s/);
