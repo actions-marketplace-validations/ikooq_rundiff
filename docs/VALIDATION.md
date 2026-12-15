@@ -15,6 +15,7 @@
 - With every job list failing, the page made three attempts and reported the error. Tests cover each page size, a failure on a later page, parallel runs, quota errors, and cancellation.
 - Limit: such an analysis can use a large part of the anonymous hourly quota.
 - Local verification: `npm run check` checked 49 JavaScript files, `npm test` passed 135 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `a15f981`, at 390 px, anonymous with a fresh quota of 60: all 20 scripts and styles carried one version. For the same deno run GitHub again dropped the first job list after 10.8 seconds; the analysis finished after 77 seconds and 24 requests. The only console errors were the CORS report of that dropped response. [Checks](https://github.com/ikooq/rundiff/actions/runs/49457400643) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49457400626) passed.
 
 ## Job links — 2026-12-15
 
