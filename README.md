@@ -125,7 +125,7 @@ For example, [this biome benchmark run](https://ikooq.github.io/rundiff/?mode=hi
 
 A run that fails early is short, not fast. When the shorter side of a comparison did not succeed, RunDiff labels the difference **Not a speedup** (or **Not a slowdown** for an unsuccessful baseline) instead of calling it faster or slower. The same rule applies to each job and step. A failed run that took longer keeps its measured difference.
 
-**What failed first** lists up to five unsuccessful jobs of the candidate by finish time, with the first failed step and a link to the job log. Markdown and HTML exports include the list. An earlier failure can lead to later ones, but the order does not prove it. RunDiff does not read logs; opening one on GitHub may require signing in.
+**What failed first** lists up to five unsuccessful jobs of the candidate by finish time, with the first failed step and a link to the job log. Markdown and HTML exports include the list. An earlier failure can lead to later ones, but the order does not prove it. RunDiff does not read logs; opening one on GitHub may require signing in. A run that GitHub lists without jobs shows **Why no job ran** instead, from its own conclusion: waiting for approval (often a pull request from a fork), a workflow that failed to start, or a run that ended before any job started.
 
 For example, [this tokio run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Ftokio-rs%2Ftokio%2Factions%2Fruns%2F49199619419) ended in 1 m 26 s against an earlier 24 m 19 s. Three of its jobs failed, the formatting check first.
 
@@ -210,6 +210,7 @@ It needs only `actions: read` and the job's own token, never checks out or runs 
 - Steps match by exact unique name within a matched job, including when their step numbers move.
 - Duplicate names stay ambiguous. Renames appear as removed and added items; RunDiff does not guess.
 - Unknown timing stays unknown. A genuine zero duration remains zero; percentages are unavailable when the baseline is zero.
+- A skipped job or step did not run: it shows a dash rather than an unknown time, and it is not a warning. A run with no jobs, or one that skipped every job, reads **No jobs** or **Every job skipped** instead of an unknown time, and its change reads **No time to compare**.
 - Run elapsed time is measured from `run_started_at` to the latest known non-skipped job completion. It never sums parallel job times or uses mutable `updated_at` as completion time.
 - Added/removed means presence in the selected attempts. A partial rerun can omit jobs whose earlier outputs were reused; it does not establish a workflow definition change. Reruns show a warning.
 - Previous-success search uses the candidate's workflow ID, source repository, and branch. It chooses the greatest earlier successful run number it can verify within 24 listing requests, relying on GitHub numbering a workflow's runs in creation order once the observed runs confirm it; if the bound is reached, it reports the limit instead of guessing.
@@ -243,6 +244,12 @@ An optional real-data smoke check downloads snapshots and a report into ignored 
 npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 ```
 
+A larger check runs both one-URL analyses on recent runs of public repositories, with the exports and views, and looks for results that do not add up; it uses `gh` for the higher hourly limit and writes to ignored `work/public-validation/`. The last results are in [docs/PUBLIC-RUNS.md](docs/PUBLIC-RUNS.md).
+
+```sh
+npm run validate:public -- owner/repo other/repo
+```
+
 ## Project notes
 
 - Product scope and shared interface: [docs/CONTRACT.md](docs/CONTRACT.md)
@@ -251,9 +258,10 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 - Ownership and integration: [docs/PLAN.md](docs/PLAN.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
 - Validation evidence: [docs/VALIDATION.md](docs/VALIDATION.md)
-- Browser checklist of 34 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
+- Browser checklist of 35 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
 - Handoff for the next maintainer or agent: [docs/HANDOFF.md](docs/HANDOFF.md)
 - Reproducible public examples: [docs/CASES.md](docs/CASES.md)
+- Checks on public runs from many repositories: [docs/PUBLIC-RUNS.md](docs/PUBLIC-RUNS.md)
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)
 - Technical launch and short-post drafts: [docs/LAUNCH.md](docs/LAUNCH.md)
 - Repository metrics, how to read them, and `npm run metrics`: [docs/METRICS.md](docs/METRICS.md)

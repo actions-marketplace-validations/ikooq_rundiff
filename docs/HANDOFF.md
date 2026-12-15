@@ -22,7 +22,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | `main` | the commit that records the view split (PR 25), after the v0.21.0 release; Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main`; asset version `5f791319eed0` since the view split (v0.21.0 shipped `b30f256d2f85`) |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 241 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 253 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -48,12 +48,12 @@ From AGENTS.md and the project owner. They take priority over speed.
 | `src/ui/` | The page. `app.js` (about 800 lines) builds the form, the actions, and the pair result, and delegates to `history-view.js`, `jobs-view.js`, and `replay-view.js`; `sections.js` holds blocks both results use, `form-check.js` the URL checks. `dom.js`, `theme.js`, `player.js`, `zoom.js`, `share.js`, and others are helpers. |
 | `src/main.js` | Wires the UI to loaders and exports. |
 | `action/`, `action.yml` | The GitHub Action: `run.js` (logic, testable), `main.js` (entry). Imports `src/` directly; no build step. |
-| `scripts/` | `serve.js` (local server with CSP), `build.js` and `version-assets.js` (Pages build with `?v=` hashes), `check.js` (syntax), `snapshot.js`, `smoke-live.js`, `measure-history.js`. |
+| `scripts/` | `serve.js` (local server with CSP), `build.js` and `version-assets.js` (Pages build with `?v=` hashes), `check.js` (syntax), `snapshot.js`, `smoke-live.js`, `measure-history.js`, `metrics.js`, and `validate-public.js` (both analyses on recent public runs through `gh`; it builds the views with the test DOM from `test/ui/fake-dom.js`). |
 | `test/` | `core/`, `integration/`, `ui/`, `action/`. `npm test` runs `test/**/*.test.js`, so a helper such as `test/ui/fake-dom.js`, a small DOM for view tests, is not counted as a test. |
 | `.github/workflows/` | `ci.yml` (check, tests on Node 22 and 24, and an `action` job on a real runner), `pages.yml` (publish), `rundiff.yml` (this repository's own use of the Action after each Checks run). |
 | `docs/` | See the list below. |
 
-Docs worth knowing: [PROGRESS.md](PROGRESS.md) (what was done and verified, newest first), [ROADMAP.md](ROADMAP.md) (versions and v1.0 criteria), [AUDIT.md](AUDIT.md) (defects with status), [VALIDATION.md](VALIDATION.md) (evidence for each change), [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md) (the 34 browser scenarios and the last result), [RELEASE.md](RELEASE.md) (release notes), [ACTION.md](ACTION.md) and [ACTION-RESEARCH.md](ACTION-RESEARCH.md), [CASES.md](CASES.md) (public runs used as examples), [LAUNCH.md](LAUNCH.md) and [METRICS.md](METRICS.md) (unposted drafts and traffic notes).
+Docs worth knowing: [PROGRESS.md](PROGRESS.md) (what was done and verified, newest first), [ROADMAP.md](ROADMAP.md) (versions and v1.0 criteria), [AUDIT.md](AUDIT.md) (defects with status), [VALIDATION.md](VALIDATION.md) (evidence for each change), [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md) (the 35 browser scenarios and the last result), [RELEASE.md](RELEASE.md) (release notes), [ACTION.md](ACTION.md) and [ACTION-RESEARCH.md](ACTION-RESEARCH.md), [CASES.md](CASES.md) (public runs used as examples), [PUBLIC-RUNS.md](PUBLIC-RUNS.md) (the check on 110 public runs), [LAUNCH.md](LAUNCH.md) and [METRICS.md](METRICS.md) (unposted drafts and traffic notes).
 
 ## Commands
 
@@ -63,9 +63,10 @@ npm test          # all tests
 npm run build     # dist/ as Pages serves it
 npm start         # http://127.0.0.1:4173 with a CSP header
 npm run metrics   # repository counts through gh; see METRICS.md
+npm run validate:public -- owner/repo ...   # both analyses on recent public runs through gh; see PUBLIC-RUNS.md
 ```
 
-`node scripts/snapshot.js <run URL> <file.json>` saves a public run for import. Live scripts use the anonymous API quota (60 requests an hour for your IP address); check it with `curl -s https://api.github.com/rate_limit`.
+`node scripts/snapshot.js <run URL> <file.json>` saves a public run for import. Live scripts use the anonymous API quota (60 requests an hour for your IP address); check it with `curl -s https://api.github.com/rate_limit`. `validate:public` and `metrics` use `gh` instead, signed in as you, so keep the machine awake: a sleep makes every request in flight time out at once.
 
 ## How a change gets released
 
@@ -93,4 +94,4 @@ In the owner's order of priority: correctness, data safety, reliability, usefuln
 
 1. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
 2. Rerun `npm run metrics` about a week after any public introduction and record the row in METRICS.md.
-3. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.
+3. Toward v1.0 (ROADMAP): screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag. The public-run criterion was met by v0.22.0 ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)); repeat `npm run validate:public` on the code that gets the tag.

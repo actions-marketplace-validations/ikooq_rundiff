@@ -421,7 +421,7 @@ export function mountApp(root, callbacks = {}) {
 
     const summary = summarizeChange(state.comparison.summary,
       stoppedEarly(state.comparison.summary?.deltaMs, state.comparison.baseline, state.comparison.candidate),
-      Boolean(state.comparison.differentJobs));
+      Boolean(state.comparison.differentJobs), state.comparison);
     outcome.append(
       h("span", { className: "mark", attrs: { "aria-hidden": "true" }, text: summary.mark }),
       h("span", { text: ` ${summary.sentence}` }),

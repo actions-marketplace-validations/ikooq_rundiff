@@ -1,5 +1,13 @@
 # RunDiff release and launch materials
 
+## v0.22.0: checked on 110 public runs
+
+- **Checked on 110 public runs from 22 repositories**, each analyzed both ways a single URL allows: 210 results and 10 refusals that say why, no unexplained error. The method, the runs, and the limits are in [PUBLIC-RUNS.md](PUBLIC-RUNS.md); `npm run validate:public` repeats it.
+- **Skipped jobs and steps are no longer warnings.** A skipped step did not run, so its time is not unknown. One deno comparison had shown 2,314 such warnings; the bat comparison went from 265 to 4.
+- **Why no job ran:** a run that GitHub lists without jobs says why, from its conclusion: waiting for approval, as GitHub asks for some pull requests from forks, or a workflow that failed to start. The page, the Markdown summary, and the HTML report show it, and the warnings say the run has no jobs instead of calling its time unknown.
+- **A dash for what did not run:** a skipped job or step shows a dash, and the row says **No time to compare**. A run in which no job ran reads **No jobs** or **Every job skipped** in its figures, chart, and exports, instead of **Unknown**. A time that should exist and does not still reads **Unknown**.
+- The Action stays pinned to v0.20.1; its job summary gets these changes when the pin moves.
+
 ## v0.21.0: zoom into the replay
 
 - **Replay zoom:** choose 2×, 4×, 8×, or 16× to see part of the shared ruler around the selected moment, down to ten seconds. The visible part stays put while the line moves inside it. A bar cut by an edge fades there, and a job outside the visible part says when it ended or starts.

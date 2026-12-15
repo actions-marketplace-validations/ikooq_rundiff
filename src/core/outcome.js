@@ -31,6 +31,29 @@ export function stoppedEarlyWarning(deltaMs, baseline, candidate) {
  * jobs that only report an earlier one. Cancelled jobs are listed only when
  * nothing failed. The order is an observation, not a proven cause.
  */
+/**
+ * Why a run has no elapsed time although nothing about it is missing: it has
+ * no jobs, or every job was skipped. Null otherwise, including when a time is
+ * really unknown.
+ */
+export function noTimeReason(run) {
+  if (!Array.isArray(run?.jobs)) return null;
+  if (run.jobs.length === 0) return 'has no jobs';
+  return run.jobs.every(job => job.conclusion === 'skipped') ? 'skipped every job' : null;
+}
+
+// Public runs without jobs were seen waiting for approval or failing to start.
+// GitHub's conclusion says which; RunDiff does not guess beyond it.
+function noJobsReason(conclusion) {
+  if (conclusion === 'action_required') {
+    return 'GitHub lists no jobs because the run is waiting for approval (Action required), as GitHub asks for some pull requests from contributors. No job has started.';
+  }
+  if (conclusion === 'startup_failure') {
+    return 'GitHub lists no jobs because the workflow failed to start (Startup failure). The run page on GitHub shows the reason.';
+  }
+  return 'GitHub lists no jobs for this run, so it ended before any job started.';
+}
+
 export function describeFailures(run) {
   const jobs = run.jobs.filter(isUnsuccessful);
   const failed = jobs.filter(job => FAILED.has(job.conclusion));
@@ -55,5 +78,6 @@ export function describeFailures(run) {
     items,
     otherCancelled: failed.length ? jobs.filter(job => job.conclusion === 'cancelled').length : 0,
     noJobs: run.jobs.length === 0,
+    noJobsReason: run.jobs.length === 0 ? noJobsReason(run.conclusion) : null,
   };
 }

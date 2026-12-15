@@ -1,7 +1,7 @@
 /** The history result: the candidate against up to five earlier successes, or on its own. */
 
 import { chip, h } from "./dom.js";
-import { describeDelta, formatDuration, formatPercent, formatSignedDuration } from "./format.js";
+import { describeDelta, formatDuration, formatPercent, formatRunDuration, formatSideDuration, formatSignedDuration, hasNoRunTime, historyJobTimes } from "./format.js";
 import { describeStatus, statusText } from "./status.js";
 import { normalizePublicRunUrl } from "./share.js";
 import { stoppedEarly } from "../core/outcome.js";
@@ -17,7 +17,7 @@ function renderRunAlone(history, uid) {
         h("p", { text: `No baseline to compare with. ${history.noBaselineReason}` })]),
     ]),
     h("div", { className: "figures" }, [
-      figure("Elapsed time", formatDuration(history.candidateDurationMs), "neutral", "•"),
+      figure("Elapsed time", formatRunDuration(history.candidate, history.candidateDurationMs), "neutral", "•"),
     ]),
     renderFailures(history.candidate, uid),
     renderStandsOut(investigateHistory(history), uid),
@@ -28,10 +28,15 @@ function renderRunAlone(history, uid) {
       h("strong", { className: "history-job-name", text: job.name }),
       h("span", { className: "history-job-values", text: job.ambiguous
         ? "Ambiguous name — several jobs share it"
-        : `${job.candidateConclusion ?? "Unknown"} · ${formatDuration(job.candidateDurationMs)}` }),
+        : `${job.candidateConclusion ?? "Unknown"} · ${formatSideDuration({ conclusion: job.candidateConclusion }, job.candidateDurationMs)}` }),
     ]))) : h("p", { text: "GitHub lists no jobs for this run." }),
     history.jobs.length > jobs.length ? h("p", { className: "note", text: `${history.jobs.length - jobs.length} more jobs omitted from this overview.` }) : null,
   ]);
+}
+
+function historyJobText(job, sampleCount) {
+  const times = historyJobTimes(job);
+  return `Candidate ${job.candidateConclusion ?? 'Unknown'} · Median ${times.median} · Candidate ${times.candidate} · ${times.change} · ${job.coverage}/${sampleCount} baseline runs`;
 }
 
 /**
@@ -58,7 +63,7 @@ export function renderHistory(history, { uid, onReplay = null }) {
     h("strong", { className: "history-job-name", text: job.name }),
     h("span", { className: "history-job-values", text: job.ambiguous
       ? "Ambiguous name — no job median"
-      : `Candidate ${job.candidateConclusion ?? 'Unknown'} · Median ${formatDuration(job.baselineMedianMs)} · Candidate ${formatDuration(job.candidateDurationMs)} · ${formatSignedDuration(job.deltaMs)} · ${job.coverage}/${history.sampleCount} baseline runs` }),
+      : historyJobText(job, history.sampleCount) }),
   ]));
   const known = [...history.sampleRuns.map((run) => run.durationMs), history.candidateDurationMs]
     .filter((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0);
@@ -67,7 +72,7 @@ export function renderHistory(history, { uid, onReplay = null }) {
     h("span", { className: "history-point-label", text: label }),
     h("span", { className: "history-point-track", attrs: { "aria-hidden": "true" } },
       value === null ? null : h("span", { className: "history-point-dot" })),
-    h("strong", { text: formatDuration(value) }),
+    h("strong", { text: candidate ? formatRunDuration(history.candidate, value) : formatDuration(value) }),
     run && onReplay ? h("button", {
       className: "secondary history-replay", type: "button", text: "Replay",
       attrs: { "aria-label": `Replay candidate against earlier run #${run.runId}` },
@@ -89,8 +94,10 @@ export function renderHistory(history, { uid, onReplay = null }) {
     ]),
     h("div", { className: "figures" }, [
       figure("Earlier median", formatDuration(history.baselineMedianMs), partial || history.sampleCount < 3 ? "partial" : "neutral", partial ? "!" : "•", coverage),
-      figure("Candidate", formatDuration(history.candidateDurationMs), "neutral", "•"),
-      figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, stopped ? "Not a speedup" : history.differentJobs ? "Different jobs ran" : formatPercent(history.deltaPercent)),
+      figure("Candidate", formatRunDuration(history.candidate, history.candidateDurationMs), "neutral", "•"),
+      hasNoRunTime(history.candidate, history.candidateDurationMs)
+        ? figure("Observed change", "—", "unknown", "–", "No time to compare")
+        : figure("Observed change", formatSignedDuration(history.deltaMs), delta.tone, delta.mark, stopped ? "Not a speedup" : history.differentJobs ? "Different jobs ran" : formatPercent(history.deltaPercent)),
     ]),
     renderDifferentJobs(history.differentJobs, uid),
     renderFailures(history.candidate, uid),

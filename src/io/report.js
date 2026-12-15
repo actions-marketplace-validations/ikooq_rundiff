@@ -1,6 +1,6 @@
 import { describeFailures } from '../core/outcome.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
-import { formatDuration, formatSignedDuration } from '../ui/format.js';
+import { formatDuration, formatRunDuration, formatSideDuration, formatSignedDuration, historyJobTimes } from '../ui/format.js';
 import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 
@@ -16,13 +16,13 @@ function summarySection(investigation) {
 }
 
 function failureSection(run) {
-  const { items } = describeFailures(run);
-  if (!items.length) return '';
+  const { items, unsuccessful, noJobsReason } = describeFailures(run);
+  if (!items.length) return unsuccessful && noJobsReason ? `<h2>Why no job ran</h2><p>${escapeHtml(noJobsReason)}</p>` : '';
   return `<h2>${items[0].conclusion === 'cancelled' ? 'What was cancelled' : 'What failed first'}</h2><ol>${items.slice(0, 20).map(item =>
     `<li><strong>${escapeHtml(item.name)}</strong> / ${escapeHtml(item.step ?? 'no failed step reported')} — ${escapeHtml(item.conclusion)}${item.elapsedMs === null ? '' : ` after ${duration(item.elapsedMs)}`}${!item.url || isSyntheticDemoUrl(item.url) ? '' : `<br><small>${escapeHtml(item.url)}</small>`}</li>`).join('')}</ol>${items.length > 20 ? `<p>${items.length - 20} more not shown.</p>` : ''}`;
 }
 function cells(row, isStep = false) {
-  return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${duration(row.baselineDurationMs)}</td><td>${duration(row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
+  return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${formatSideDuration(row.baseline, row.baselineDurationMs)}</td><td>${formatSideDuration(row.candidate, row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
 }
 export function renderReport(result) {
   if (!result) throw new Error('Compare two runs before exporting.');
@@ -33,7 +33,7 @@ export function renderReport(result) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>RunDiff comparison report</title><style>body{font:16px/1.6 system-ui,sans-serif;margin:auto;padding:32px;max-width:1100px;color:#17212f;background:#f7f9fc}h1{letter-spacing:-.04em}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid #cad3df;overflow-wrap:anywhere}th{font-weight:600}p,li{overflow-wrap:anywhere}.table{overflow-x:auto}small{color:#465467}@media print{body{padding:0;background:white}}</style></head>
 <body><h1>RunDiff comparison</h1><p><strong>Baseline:</strong> ${baseline}<br><strong>Candidate:</strong> ${candidate}</p>
-<p>Run elapsed time: ${duration(result.summary.baselineDurationMs)} → ${duration(result.summary.candidateDurationMs)} (${delta(result.summary.deltaMs)}).${result.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>
+<p>Run elapsed time: ${formatRunDuration(result.baseline, result.summary.baselineDurationMs)} → ${formatRunDuration(result.candidate, result.summary.candidateDurationMs)} (${delta(result.summary.deltaMs)}).${result.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>
 ${failureSection(result.candidate)}
 ${summarySection(investigatePair(result))}
 <p>Observed timing differences do not establish a root cause. GitHub run elapsed time ends at the latest known job completion; parallel job times are never summed.</p>
@@ -51,15 +51,15 @@ export function renderHistoryReport(history) {
   const alone = Boolean(history.noBaselineReason);
   const rows = history.sampleRuns.slice(0, 5).map((run) =>
     `<tr><th scope="row">Run #${escapeHtml(run.runId)}</th><td>${escapeHtml(run.attempt)}</td><td>${duration(run.durationMs)}</td></tr>`).join('');
-  const jobs = history.jobs.slice(0, 100).map((job) =>
-    `<tr><th scope="row">${escapeHtml(job.name)}</th><td>${escapeHtml(job.candidateConclusion ?? 'Unknown')}</td>${alone ? `<td>${duration(job.candidateDurationMs)}</td>` : `<td>${duration(job.baselineMedianMs)}</td><td>${duration(job.candidateDurationMs)}</td><td>${delta(job.deltaMs)}</td><td>${escapeHtml(job.coverage)}/${escapeHtml(history.sampleCount)}</td>`}</tr>`).join('');
+  const jobs = history.jobs.slice(0, 100).map((job) => ({ job, times: historyJobTimes(job) })).map(({ job, times }) =>
+    `<tr><th scope="row">${escapeHtml(job.name)}</th><td>${escapeHtml(job.candidateConclusion ?? 'Unknown')}</td>${alone ? `<td>${times.candidate}</td>` : `<td>${times.median}</td><td>${times.candidate}</td><td>${times.change}</td><td>${escapeHtml(job.coverage)}/${escapeHtml(history.sampleCount)}</td>`}</tr>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>RunDiff history report</title><style>body{font:16px/1.5 system-ui,sans-serif;margin:auto;padding:30px;max-width:1000px;color:#17212f}table{border-collapse:collapse;width:100%;margin:14px 0 30px}th,td{text-align:left;padding:9px;border-bottom:1px solid #ccd4dd;overflow-wrap:anywhere}p,li{overflow-wrap:anywhere}@media print{body{padding:0}}</style></head><body>
 <h1>RunDiff history</h1><p><strong>Candidate:</strong> ${escapeHtml(candidate.repository)} · ${escapeHtml(candidate.workflowName)} · #${escapeHtml(candidate.runId)} / attempt ${escapeHtml(candidate.attempt)} · ${escapeHtml(candidate.conclusion ?? candidate.status ?? 'Unknown')}</p>
 ${alone ? `<p><strong>No baseline:</strong> ${escapeHtml(history.noBaselineReason)}</p>
-<p>Elapsed time: ${duration(history.candidateDurationMs)}.</p>` : `<p><strong>Baseline branch:</strong> ${escapeHtml(history.branch ?? 'Unknown')}. ${escapeHtml(history.sampleCount)} of ${escapeHtml(history.discoveredCount)} loaded earlier successes have known elapsed time.${history.unavailableCount ? ` ${escapeHtml(history.unavailableCount)} more were found but could not be loaded.` : ''}</p>
-<p>Earlier median ${duration(history.baselineMedianMs)} (range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}); candidate ${duration(history.candidateDurationMs)}; observed change ${delta(history.deltaMs)}.${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>`}
+<p>Elapsed time: ${formatRunDuration(candidate, history.candidateDurationMs)}.</p>` : `<p><strong>Baseline branch:</strong> ${escapeHtml(history.branch ?? 'Unknown')}. ${escapeHtml(history.sampleCount)} of ${escapeHtml(history.discoveredCount)} loaded earlier successes have known elapsed time.${history.unavailableCount ? ` ${escapeHtml(history.unavailableCount)} more were found but could not be loaded.` : ''}</p>
+<p>Earlier median ${duration(history.baselineMedianMs)} (range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}); candidate ${formatRunDuration(candidate, history.candidateDurationMs)}; observed change ${delta(history.deltaMs)}.${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>`}
 ${failureSection(candidate)}
 ${summarySection(investigateHistory(history))}
 <p>Each run is one observation. Timing differences do not establish a cause. Parallel job durations are not summed.</p>

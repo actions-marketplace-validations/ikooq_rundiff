@@ -1,6 +1,6 @@
 {
   "name": "rundiff",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "private": true,
   "type": "module",
   "description": "Analyze GitHub Actions run history in your browser",
@@ -13,7 +13,8 @@
     "smoke:live": "node scripts/smoke-live.js",
     "measure:history": "node scripts/measure-history.js",
     "snapshot": "node scripts/snapshot.js",
-    "metrics": "node scripts/metrics.js"
+    "metrics": "node scripts/metrics.js",
+    "validate:public": "node scripts/validate-public.js"
   },
   "license": "MIT"
 }

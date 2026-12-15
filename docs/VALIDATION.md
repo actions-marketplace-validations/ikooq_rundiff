@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## 110 public runs, and what did not run — 2026-12-15
+
+- ROADMAP v1.0 criterion: at least 100 public runs across 15 repositories without an unexplained error. `npm run validate:public` analyzed 110 recent runs from 22 repositories with both **Previous successful run** and **Compare with history**, through `gh`, with the page's loaders, calculations, exports, and views (built in the test DOM). Details and the full list: [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
+- First pass, before the fixes: no unexplained error from RunDiff. Four reports came from the check itself (the workflow named **RunDiff** matched the image title) and three timeouts from the computer sleeping 4 h 32 min. Its warnings and runs without jobs led to AUDIT A10, A11, and A12; the browser check of those led to A13.
+- Final pass on `d85b981`: Previous 100 results and 10 refusals; History 110 results; no timeout, no unexplained error. The 10 refusals were each checked with the API: no earlier success from the same source on the branch or the default branch. A 40-second network gap stopped 7 analyses with the page's `Could not reach GitHub` message; rerun, they matched the pass before.
+- Tests: 254 pass (13 new across the check, the warnings, the reasons, and the display). Mutations caught: 7 in the check, 2 in the skipped-item warnings, 9 in the no-jobs reasons and times, 7 in the dashes, and 19 in the run figures and exports; one uncaught branch in the HTML report was redundant and removed.
+- Browser check on the local server, anonymous API, Content-Security-Policy on, no violation: checklist scenario 35. bat 49268558801 showed 4 warnings instead of 265, 320 dashes and no **Unknown** in 844 lanes, and no horizontal scrolling at 390 px. actions/runner 49538166714 read **No jobs**, **—**, **No time to compare**, and **Why no job ran** with the approval sentence. fzf 49299909909 read **Elapsed time No jobs** and the startup-failure sentence after 2 requests. cli/cli 49390792792 read **Every job skipped** in the figures and the chart, `The candidate run skipped every job, so it has no time to place among 5 timed earlier runs.`, and **Median — · Candidate — · —** on the job cards, and fit 390 px.
+- Not checked: Firefox, Safari, a screen reader; the views were not laid out in a browser for all 110 runs, only the four above.
+
 ## Views split out of app.js — 2026-12-15
 
 - AUDIT code risks: `src/ui/app.js` held every view in one closure. `history-view.js`, `jobs-view.js`, `replay-view.js`, `sections.js`, and `form-check.js` now hold them; `app.js` went from 1,628 to 796 lines. The functions were moved by script from their original lines, not retyped: of the 555 string literals in the old `app.js`, the only ones missing afterwards are 14 selectors that the views no longer need, because they keep their own nodes, and one import path written with other quotes.

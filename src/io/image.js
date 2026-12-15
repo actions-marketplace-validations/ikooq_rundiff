@@ -7,7 +7,7 @@
  */
 import { buildTimeline } from '../core/timeline.js';
 import { stoppedEarly } from '../core/outcome.js';
-import { formatDuration, formatPercent, formatSignedDuration } from '../ui/format.js';
+import { formatDuration, formatPercent, formatRunDuration, formatSignedDuration, hasNoRunTime } from '../ui/format.js';
 import { describeStatus } from '../ui/status.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
 import { plainText } from './markdown.js';
@@ -152,8 +152,8 @@ function footer(top, note) {
   ];
 }
 
-function changeFigure(label, deltaMs, deltaPercent, stopped) {
-  if (!finite(deltaMs)) return { label, value: 'Unknown', note: 'A time is unknown.' };
+function changeFigure(label, deltaMs, deltaPercent, stopped, noTime = false) {
+  if (!finite(deltaMs)) return noTime ? { label, value: '—', note: 'No time to compare.' } : { label, value: 'Unknown', note: 'A time is unknown.' };
   const fill = stopped || deltaMs === 0 ? COLORS.ink : deltaMs > 0 ? COLORS.slower : COLORS.faster;
   return {
     label, value: formatSignedDuration(deltaMs), valueFill: fill,
@@ -179,6 +179,7 @@ export function renderComparisonImage(comparison, { hideNames = false } = {}) {
   }
   const { baseline, candidate, summary } = comparison;
   const stopped = stoppedEarly(summary.deltaMs, baseline, candidate);
+  const noTime = hasNoRunTime(baseline, summary.baselineDurationMs) || hasNoRunTime(candidate, summary.candidateDurationMs);
   const subtitle = hideNames ? 'Names and run numbers hidden'
     : synthetic(baseline, candidate) ? 'Synthetic example'
       : `Baseline ${runLabel(baseline)} · Candidate ${runLabel(candidate)}`;
@@ -187,9 +188,9 @@ export function renderComparisonImage(comparison, { hideNames = false } = {}) {
   const parts = [
     ...header(candidate, subtitle, hideNames),
     ...figures(168, [
-      { label: 'Baseline', swatch: COLORS.baseline, value: formatDuration(summary.baselineDurationMs), note: baselineOutcome.label, noteFill: baselineOutcome.fill },
-      { label: 'Candidate', swatch: COLORS.candidate, value: formatDuration(summary.candidateDurationMs), note: candidateOutcome.label, noteFill: candidateOutcome.fill },
-      changeFigure('Change', summary.deltaMs, summary.deltaPercent, stopped),
+      { label: 'Baseline', swatch: COLORS.baseline, value: formatRunDuration(baseline, summary.baselineDurationMs), note: baselineOutcome.label, noteFill: baselineOutcome.fill },
+      { label: 'Candidate', swatch: COLORS.candidate, value: formatRunDuration(candidate, summary.candidateDurationMs), note: candidateOutcome.label, noteFill: candidateOutcome.fill },
+      changeFigure('Change', summary.deltaMs, summary.deltaPercent, stopped, noTime),
     ]),
     ...legend(330, 'Jobs on one clock', [['Baseline', COLORS.baseline], ['Candidate', COLORS.candidate]]),
   ];
@@ -216,7 +217,7 @@ export function renderComparisonImage(comparison, { hideNames = false } = {}) {
     }
   }
   parts.push(...footer(top + 24, 'Each run starts at zero. Parallel jobs overlap and are not added together.'));
-  const description = `Baseline ${formatDuration(summary.baselineDurationMs)}, candidate ${formatDuration(summary.candidateDurationMs)}, change ${formatSignedDuration(summary.deltaMs)}.`;
+  const description = `Baseline ${formatRunDuration(baseline, summary.baselineDurationMs)}, candidate ${formatRunDuration(candidate, summary.candidateDurationMs)}, change ${noTime ? 'not calculated' : formatSignedDuration(summary.deltaMs)}.`;
   return svgDocument(top + 76, hideNames ? 'RunDiff comparison' : `RunDiff comparison: ${plainText(candidate.workflowName, 80)}`, description, parts);
 }
 
@@ -232,7 +233,7 @@ export function renderHistoryImage(history, { hideNames = false } = {}) {
     : synthetic(candidate) ? `Synthetic example${alone ? '' : ` · earlier successes on ${plainText(history.branch, 40)}`}`
       : alone ? `Candidate ${runLabel(candidate)}, on its own`
         : `Candidate ${runLabel(candidate)} against earlier successes on ${plainText(history.branch, 40)}`;
-  const candidateFigure = { label: 'Candidate', swatch: COLORS.candidate, value: formatDuration(history.candidateDurationMs), note: candidateOutcome.label, noteFill: candidateOutcome.fill };
+  const candidateFigure = { label: 'Candidate', swatch: COLORS.candidate, value: formatRunDuration(candidate, history.candidateDurationMs), note: candidateOutcome.label, noteFill: candidateOutcome.fill };
   const offered = (history.discoveredCount ?? 0) + (history.unavailableCount ?? 0);
   const parts = [
     ...header(candidate, subtitle, hideNames),
@@ -241,7 +242,7 @@ export function renderHistoryImage(history, { hideNames = false } = {}) {
       : [
         { label: 'Earlier median', swatch: COLORS.baseline, value: formatDuration(history.baselineMedianMs), note: `From ${history.sampleCount} of ${offered} earlier successes` },
         candidateFigure,
-        changeFigure('Observed change', history.deltaMs, history.deltaPercent, stoppedEarly(history.deltaMs, { conclusion: 'success' }, candidate)),
+        changeFigure('Observed change', history.deltaMs, history.deltaPercent, stoppedEarly(history.deltaMs, { conclusion: 'success' }, candidate), hasNoRunTime(candidate, history.candidateDurationMs)),
       ]),
     ...legend(330, alone ? 'Job times' : 'Job times against their earlier median',
       alone ? [['Candidate', COLORS.candidate]] : [['Earlier median', COLORS.baseline], ['Candidate', COLORS.candidate]]),
@@ -266,8 +267,8 @@ export function renderHistoryImage(history, { hideNames = false } = {}) {
   }
   parts.push(...footer(top + 24, 'Each run is one observation. Bars are durations from zero, not when a job ran.'));
   const description = alone
-    ? `Candidate ${formatDuration(history.candidateDurationMs)}; no earlier run to compare with.`
-    : `Earlier median ${formatDuration(history.baselineMedianMs)}, candidate ${formatDuration(history.candidateDurationMs)}, change ${formatSignedDuration(history.deltaMs)}.`;
+    ? `Candidate ${formatRunDuration(candidate, history.candidateDurationMs)}; no earlier run to compare with.`
+    : `Earlier median ${formatDuration(history.baselineMedianMs)}, candidate ${formatRunDuration(candidate, history.candidateDurationMs)}, change ${hasNoRunTime(candidate, history.candidateDurationMs) ? 'not calculated' : formatSignedDuration(history.deltaMs)}.`;
   return svgDocument(top + 76, hideNames ? 'RunDiff history' : `RunDiff history: ${plainText(candidate.workflowName, 80)}`, description, parts);
 }
 

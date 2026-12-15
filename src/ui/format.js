@@ -1,5 +1,7 @@
 /** Duration display. Null, non-finite, and negative values stay unknown; zero stays zero. */
 
+import { noTimeReason } from "../core/outcome.js";
+
 function isDuration(value) {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
@@ -32,6 +34,50 @@ export function formatDuration(ms) {
   if (minutes) parts.push(`${minutes} m`);
   if (seconds) parts.push(`${seconds} s`);
   return parts.join(" ") || "0 s";
+}
+
+/** True when a job or step is not in a run, or was skipped there: it has no time, not an unknown one. */
+export function didNotRun(item) {
+  return !item || item.conclusion === "skipped";
+}
+
+/** One side of a job or step row: a dash when it did not run, otherwise its duration. */
+export function formatSideDuration(item, ms) {
+  return didNotRun(item) ? "—" : formatDuration(ms);
+}
+
+/** A row's change when one side did not run: there is nothing to compare, nothing is missing. */
+const NO_TIME = { "has no jobs": "No jobs", "skipped every job": "Every job skipped" };
+
+/** A run's elapsed time. A run with no jobs, or that skipped every job, says so instead of Unknown. */
+export function formatRunDuration(run, ms) {
+  return isDuration(ms) ? formatDuration(ms) : NO_TIME[noTimeReason(run)] ?? "Unknown";
+}
+
+/** True when a run has no elapsed time because no job ran, not because GitHub left a time out. */
+export function hasNoRunTime(run, ms) {
+  return !isDuration(ms) && noTimeReason(run) !== null;
+}
+
+/**
+ * The cells of one history job: earlier median, candidate time, and change. A dash where
+ * there is nothing to measure: no earlier run timed the job, or the candidate did not run it.
+ */
+export function historyJobTimes(job) {
+  const side = { conclusion: job.candidateConclusion };
+  const timedBefore = job.coverage > 0;
+  return {
+    median: timedBefore ? formatDuration(job.baselineMedianMs) : "—",
+    candidate: formatSideDuration(side, job.candidateDurationMs),
+    change: timedBefore && !didNotRun(side) ? formatSignedDuration(job.deltaMs) : "—",
+  };
+}
+
+export function describeRowDelta(row, stopped = false) {
+  if (row.deltaMs == null && (didNotRun(row.baseline) || didNotRun(row.candidate))) {
+    return { text: "No time to compare", tone: "unknown", mark: "–" };
+  }
+  return describeDelta(row.deltaMs, row.deltaPercent, stopped);
 }
 
 export function formatSignedDuration(ms) {
@@ -76,11 +122,25 @@ export function describeDelta(deltaMs, deltaPercent, stopped = false) {
 }
 
 /** `stopped` as above; `differentJobs` marks a difference over different work. */
-export function summarizeChange(summary, stopped = false, differentJobs = false) {
-  const baseline = formatDuration(summary?.baselineDurationMs);
-  const candidate = formatDuration(summary?.candidateDurationMs);
+export function summarizeChange(summary, stopped = false, differentJobs = false, runs = {}) {
+  const baseline = formatRunDuration(runs.baseline, summary?.baselineDurationMs);
+  const candidate = formatRunDuration(runs.candidate, summary?.candidateDurationMs);
   const deltaMs = summary?.deltaMs;
   if (typeof deltaMs !== "number" || !Number.isFinite(deltaMs)) {
+    const side = hasNoRunTime(runs.candidate, summary?.candidateDurationMs) ? "candidate"
+      : hasNoRunTime(runs.baseline, summary?.baselineDurationMs) ? "baseline" : null;
+    if (side) {
+      return {
+        baseline,
+        candidate,
+        change: "—",
+        qualifier: "No time to compare",
+        percent: null,
+        sentence: `Wall-clock change is not calculated: the ${side} run ${noTimeReason(runs[side])}.`,
+        tone: "unknown",
+        mark: "–",
+      };
+    }
     return {
       baseline,
       candidate,

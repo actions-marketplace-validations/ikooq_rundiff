@@ -53,6 +53,104 @@ test('cancelled runs, runs without jobs, and successful runs are told apart', ()
   assert.deepEqual(unknown.items.map(item => [item.name, item.step, item.elapsedMs]), [['b', null, 9000], ['a', null, null]]);
 });
 
+test('a run without jobs says why from its own conclusion, on the page and in both exports', async () => {
+  const { renderFailures } = await import('../../src/ui/sections.js');
+  const { withDocument } = await import('../ui/fake-dom.js');
+  const texts = (node, output = []) => { if (node?.textContent) output.push(node.textContent); for (const child of node?.children ?? []) texts(child, output); return output; };
+  const expected = {
+    action_required: /waiting for approval \(Action required\).*No job has started\./,
+    startup_failure: /the workflow failed to start \(Startup failure\)\. The run page on GitHub shows the reason\./,
+    failure: /GitHub lists no jobs for this run, so it ended before any job started\./,
+  };
+  for (const [conclusion, reason] of Object.entries(expected)) {
+    const empty = run(70, conclusion, 0, []);
+    assert.match(describeFailures(empty).noJobsReason, reason);
+    const page = texts(withDocument(() => renderFailures(empty, 'u'))).join(' ');
+    assert.match(page, /Why no job ran/);
+    assert.match(page, reason);
+    const pair = compareRuns(passed(1), empty);
+    assert.match(renderMarkdownSummary(pair), new RegExp(`### Why no job ran\\n\\n[^\\n]*${reason.source}`));
+    assert.match(renderReport(pair), new RegExp(`<h2>Why no job ran</h2><p>[^<]*${reason.source}`));
+  }
+  assert.equal(describeFailures(passed(1)).noJobsReason, null);
+  // The warnings say why there is no time, instead of calling it unknown. Like normalizeRun,
+  // these runs have no completion time when no job finished.
+  const untimedRun = (...args) => ({ ...run(...args), completedAt: null });
+  const empty = untimedRun(72, 'action_required', 0, []);
+  assert.ok(compareRuns(passed(1), empty).warnings.includes('The candidate run has no jobs, so it has no elapsed time.'));
+  assert.ok(compareRuns(empty, passed(1)).warnings.includes('The baseline run has no jobs, so it has no elapsed time.'));
+  assert.ok(analyzeHistory(empty, [passed(1)], { branch: 'main' }).warnings
+    .includes('The candidate run has no jobs, so it has no elapsed time and no run-level change is calculated.'));
+  const skipped = untimedRun(73, 'skipped', 0, [{ ...job(731, 'deploy', 'skipped', 0), startedAt: null, completedAt: null }]);
+  assert.ok(compareRuns(passed(1), skipped).warnings.includes('The candidate run skipped every job, so it has no elapsed time.'));
+  const untimed = untimedRun(74, 'success', 0, [{ ...job(741, 'test', 'success', 5), completedAt: null }]);
+  assert.ok(compareRuns(passed(1), untimed).warnings.includes('Candidate run duration is unknown.'));
+  assert.equal(describeFailures(run(71, 'skipped', 0, [])).unsuccessful, false);
+  assert.doesNotMatch(renderMarkdownSummary(compareRuns(passed(1), run(71, 'skipped', 0, []))), /Why no job ran/);
+});
+
+test('a run in which no job ran says so in every figure and export, not Unknown', async () => {
+  const { renderHistory } = await import('../../src/ui/history-view.js');
+  const { withDocument } = await import('../ui/fake-dom.js');
+  const { renderComparisonImage, renderHistoryImage } = await import('../../src/io/image.js');
+  const texts = (node, output = []) => { if (node?.textContent) output.push(node.textContent); for (const child of node?.children ?? []) texts(child, output); return output; };
+  const untimedRun = (...args) => ({ ...run(...args), completedAt: null });
+  const empty = untimedRun(80, 'action_required', 0, []);
+  const skipped = untimedRun(81, 'skipped', 0, [{ ...job(811, 'deploy', 'skipped', 0), startedAt: null, completedAt: null }]);
+  const untimed = untimedRun(82, 'success', 0, [{ ...job(821, 'test', 'success', 5), completedAt: null }]);
+
+  const expected = [[passed(1), empty, 'candidate', 'No jobs', 'has no jobs'], [empty, passed(1), 'baseline', 'No jobs', 'has no jobs'],
+    [passed(1), skipped, 'candidate', 'Every job skipped', 'skipped every job']];
+  for (const [baseline, candidate, side, label, reason] of expected) {
+    const pair = compareRuns(baseline, candidate);
+    const summary = summarizeChange(pair.summary, false, false, pair);
+    assert.equal(summary[side], label);
+    assert.equal(summary.change, '—');
+    assert.equal(summary.qualifier, 'No time to compare');
+    assert.equal(summary.sentence, `Wall-clock change is not calculated: the ${side} run ${reason}.`);
+    const cells = side === 'candidate' ? `[^|]+ \\| ${label}` : `${label} \\| [^|]+`;
+    assert.match(renderMarkdownSummary(pair), new RegExp(`\\| Elapsed wall time \\| ${cells} \\| — \\|`));
+    assert.match(renderReport(pair), new RegExp(`Run elapsed time: [^<]*${label}[^<]*\\(—\\)`));
+    const image = renderComparisonImage(pair);
+    assert.match(image, new RegExp(`>${label}<`));
+    assert.match(image, /No time to compare\./);
+    assert.match(image, /change not calculated\./);
+    assert.doesNotMatch(image, /Unknown|A time is unknown/);
+  }
+  // A time GitHub left out is still unknown.
+  const unknown = compareRuns(passed(1), untimed);
+  assert.equal(summarizeChange(unknown.summary, false, false, unknown).candidate, 'Unknown');
+  assert.equal(summarizeChange(unknown.summary, false, false, unknown).change, 'Unknown');
+  assert.match(renderMarkdownSummary(unknown), /\| Elapsed wall time \| [^|]+ \| Unknown \| Unknown \|/);
+
+  // History: the figures, the chart, the job table, and both exports.
+  const history = analyzeHistory(skipped, [passed(1), passed(2)], { branch: 'main' });
+  const figures = withDocument(() => renderHistory(history, { uid: 'u' }));
+  const page = texts(figures).join(' ');
+  for (const figure of figures.querySelectorAll('.figure')) assert.doesNotMatch(texts(figure).join(' '), /Unknown/);
+  assert.match(page, /Every job skipped/);
+  assert.match(texts([...figures.querySelectorAll('.history-point')].at(-1)).join(' '), /^Candidate Every job skipped/);
+  assert.match(page, /No time to compare/);
+  assert.match(page, /The candidate run skipped every job, so it has no time to place among 2 timed earlier runs\./);
+  assert.doesNotMatch(page, /Candidate time unknown/);
+  assert.match(page, /Candidate skipped · Median — · Candidate — · — · 0\/2 baseline runs/);
+  const markdown = renderHistoryMarkdownSummary(history);
+  assert.match(markdown, /\| Elapsed time \| [^|]+ \| Every job skipped \| — \|/);
+  assert.match(markdown, /\| deploy \| skipped \| — \| — \| — \| 0\/2 \|/);
+  assert.match(markdown, /no time to place among 2 timed earlier runs/);
+  const report = renderHistoryReport(history);
+  assert.match(report, /candidate Every job skipped; observed change —/);
+  assert.match(report, /<td>skipped<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>0\/2<\/td>/);
+  const historyImage = renderHistoryImage(history);
+  assert.match(historyImage, />Every job skipped</);
+  assert.match(historyImage, /change not calculated\./);
+  const alone = analyzeHistory(empty, [], { noBaselineReason: 'No job started in this run (action_required), so there is nothing to compare with earlier runs.' });
+  assert.match(texts(withDocument(() => renderHistory(alone, { uid: 'u' }))).join(' '), /Elapsed time No jobs/);
+  assert.match(renderHistoryMarkdownSummary(alone), /- \*\*Elapsed time:\*\* No jobs\./);
+  assert.match(renderHistoryReport(alone), /<p>Elapsed time: No jobs\.<\/p>/);
+  assert.match(renderHistoryImage(alone), /Candidate No jobs; no earlier run to compare with\./);
+});
+
 test('a failed run is never described as faster and every export names the first failure', () => {
   const pair = compareRuns(passed(1), failed);
   const history = analyzeHistory(failed, [passed(1), passed(2), passed(3)], { branch: 'main' });

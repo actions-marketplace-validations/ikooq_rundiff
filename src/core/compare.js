@@ -1,5 +1,5 @@
 import { parseTimestamp } from './time.js';
-import { stoppedEarlyWarning } from './outcome.js';
+import { noTimeReason, stoppedEarlyWarning } from './outcome.js';
 import { differentJobsWarning, findDifferentJobs } from './coverage.js';
 
 /**
@@ -380,21 +380,26 @@ export function compareRuns(baseline, candidate) {
     [{ run: baseline, durationMs: summaryBaselineDurationMs }]);
   if (differentJobs) addWarning(differentJobsWarning(differentJobs));
   if (summaryBaselineDurationMs === null) {
-    addWarning('Baseline run duration is unknown.');
+    const reason = noTimeReason(baseline);
+    addWarning(reason ? `The baseline run ${reason}, so it has no elapsed time.` : 'Baseline run duration is unknown.');
   }
   if (summaryCandidateDurationMs === null) {
-    addWarning('Candidate run duration is unknown.');
+    const reason = noTimeReason(candidate);
+    addWarning(reason ? `The candidate run ${reason}, so it has no elapsed time.` : 'Candidate run duration is unknown.');
   }
 
   const jobRows = alignItems(baseline.jobs, candidate.jobs, 'job', (jobName) => {
     addWarning(`Ambiguous job name "${jobName}": duplicate names cannot be matched.`);
   });
 
+  // A skipped job or step did not run: its time is not unknown, and the job list
+  // already shows it as skipped. Large matrix runs skip thousands of steps.
+  const unknownTime = (row) =>
+    (row.baseline !== null && row.baselineDurationMs === null && row.baseline.conclusion !== 'skipped') ||
+    (row.candidate !== null && row.candidateDurationMs === null && row.candidate.conclusion !== 'skipped');
+
   const jobs = jobRows.map((jobRow) => {
-    if (
-      (jobRow.baseline !== null && jobRow.baselineDurationMs === null) ||
-      (jobRow.candidate !== null && jobRow.candidateDurationMs === null)
-    ) {
+    if (unknownTime(jobRow)) {
       addWarning(`Job "${jobRow.name}" has an unknown duration.`);
     }
 
@@ -434,10 +439,7 @@ export function compareRuns(baseline, candidate) {
     }
 
     for (const stepRow of steps) {
-      if (
-        (stepRow.baseline !== null && stepRow.baselineDurationMs === null) ||
-        (stepRow.candidate !== null && stepRow.candidateDurationMs === null)
-      ) {
+      if (unknownTime(stepRow)) {
         addWarning(`Step "${stepRow.name}" in job "${jobRow.name}" has an unknown duration.`);
       }
     }

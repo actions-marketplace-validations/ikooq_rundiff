@@ -212,6 +212,18 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - `src/ui/replay-view.js`: `createReplayView(uid, { reducedMotion })` owns the player, the moment, the speed, and the zoom, with `load(comparison)`, `section()`, `pause(options)`, `onChange(select)`, `onInput(input)`, and `onClick(origin)`.
 - `src/ui/format.js` also exports `clockTime(ms)`, m:ss or h:mm:ss.
 
+## After the v0.22 public-run check
+
+Found on 110 public runs with `npm run validate:public` (see PUBLIC-RUNS.md). Additive, except for the wording of three warnings.
+
+- `compareRuns` warns that a job or step "has an unknown duration" only when its conclusion is not `skipped`. A skipped item still has a `null` duration and delta.
+- `src/core/outcome.js` exports `noTimeReason(run)`: `'has no jobs'`, `'skipped every job'`, or `null`. When a run's elapsed time is `null` for that reason, `compareRuns` warns `The baseline|candidate run has no jobs|skipped every job, so it has no elapsed time.` and `analyzeHistory` warns `The candidate run … so it has no elapsed time and no run-level change is calculated.` Otherwise the earlier wording stays.
+- `describeFailures(run)` also returns `noJobsReason`: a sentence for a run without jobs, chosen by its conclusion (`action_required`, `startup_failure`, or any other), else `null`. The page, the Markdown summary, and the HTML report show it under **Why no job ran** when the run is unsuccessful.
+- `src/ui/format.js` exports `didNotRun(item)` (absent or skipped), `formatSideDuration(item, ms)` (a dash when it did not run), and `describeRowDelta(row, stopped)` (`No time to compare` when a side did not run). The job list, the history cards, the Markdown job table, and the HTML report use them.
+- `src/ui/format.js` also exports `formatRunDuration(run, ms)` (`No jobs` or `Every job skipped` instead of `Unknown` when `noTimeReason(run)` explains a `null` time), `hasNoRunTime(run, ms)`, and `historyJobTimes(job)`, which returns the `{ median, candidate, change }` cells of a history job, with a dash where no earlier run timed it or the candidate did not run it. `summarizeChange(summary, stopped, differentJobs, runs)` takes `{ baseline, candidate }` as an optional fourth argument; with it, a side without time gives `change: '—'`, `qualifier: 'No time to compare'`, and `Wall-clock change is not calculated: the candidate|baseline run has no jobs|skipped every job.` The figures, the chart, and all exports use these.
+- `investigateHistory(history).spread` gains `noTimeReason`: the reason from `noTimeReason` when the candidate has no time to place, else `null`.
+- `scripts/validate-public.js` is a maintainer tool, not part of the page. It reads only api.github.com through `gh`, with GET, and never stores or prints the token.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
