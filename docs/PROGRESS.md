@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.22.4 run cache bounded by size
+## 2026-12-16 · v0.22.4 run cache bounded by size ([PR 31](https://github.com/ikooq/rundiff/pull/31), not released)
 
 - Measured the run cache (AUDIT code risk): about 300 bytes per job or step, so the 90 entries it allowed could hold 483 MB of runs at the per-run limit. It now also keeps at most 140,000 jobs and steps (seven such runs, 36.7 MB), enough for a history and the next run's.
 - 270 tests pass. Checked in the browser against a simulated GitHub; see [VALIDATION.md](VALIDATION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+- Merged as `0f73686`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49635485978) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49635486442) passed, and the public demo was checked against a simulated GitHub and one real run. No tag or release, at the owner's choice.
 
 ## 2026-12-16 · v0.22.3 share links say what they do ([PR 30](https://github.com/ikooq/rundiff/pull/30))
 

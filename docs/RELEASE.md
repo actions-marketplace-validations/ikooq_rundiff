@@ -1,10 +1,12 @@
 # RunDiff release and launch materials
 
-## v0.22.4: the run cache has a size limit
+## v0.22.4 (merged, not released): the run cache has a size limit
 
 - **Bounded memory:** the cache of finished runs kept up to 90 entries of any size; 90 runs at the per-run limit would hold about 483 MB in one tab. It now also keeps at most 140,000 jobs and steps, about 37 MB.
 - **Same reuse:** a repeated analysis, another mode on the same runs, and the history of the next run still read only what is new. Typical runs, of tens of jobs, are kept as before.
 - The Action stays pinned to v0.20.1.
+
+Merged as `0f73686` ([PR 31](https://github.com/ikooq/rundiff/pull/31)); [Checks](https://github.com/ikooq/rundiff/actions/runs/49635485978) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49635486442) passed. Not tagged: the owner chose to merge without a release, so the public demo runs it, and the next release will list it. On the public demo, against a **simulated** GitHub (runs of 1,000 jobs × 19 steps), the history of run 100 read 60 job pages, again none, the history of 101 only run 101's 10 pages, of 102 only 102's, and back to 100 only run 95's.
 
 ## v0.22.3: share links say what they do
 
