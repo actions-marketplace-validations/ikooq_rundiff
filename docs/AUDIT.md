@@ -110,6 +110,12 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Fixed: the job pages stop at the one that passes the limit (8 of 10 in that example; more when an earlier failure has made the pages smaller), and the run is refused with `This run has more than 20,000 jobs and steps together, the most RunDiff reads. Use a smaller run.` An answer the check refuses reads `GitHub returned run data that RunDiff cannot read: …` with the field. In a history they are **too many jobs and steps to read** and **invalid response from GitHub**; a run whose jobs changed while loading is **its jobs changed while loading**.
 - Done when: `test/integration/large-runs.test.js` counts the pages and checks both messages, and `test/integration/partial-history.test.js` names five failures of five earlier runs by kind; in the browser, a simulated GitHub gave the same reasons and messages.
 
+### A19 · P3 · A copy that worked was shown in the error colour — fixed in v0.22.3
+
+- Found while adding the share hints: **Share link copied to clipboard.** and **Markdown summary copied to clipboard.** appeared in the same place and the same red (`--error-text`) as a refused URL, so a success looked like a failure.
+- Fixed: the form message has a tone. A copy that worked is in the text colour (15.53:1 light, 14.68:1 dark); a problem stays red (7.54:1 and 9.15:1). Both remain an alert, so a screen reader still hears them.
+- Done when: `test/ui/sharing.test.js` copies a link and a Markdown summary with a clipboard and checks the tone, and a refused link keeps the error tone.
+
 ## Code risks
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.
@@ -119,7 +125,8 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 ## UX
 
 - Fixed in v0.18: the first screen asks "Why did your GitHub Actions run change?", offers three offline examples, and keeps the URL field on the first screen of a 390 × 844 phone. The mode switch remains above the field.
-- Share links fill the form and wait for **Compare**, to protect the shared anonymous quota. This is intentional but not stated on the page (P3).
+- Fixed in v0.22.3: share links fill the form and wait for **Compare**, to protect the shared anonymous quota, and the page now says so under the field: `Filled in from a shared link. Nothing is requested from GitHub until you choose Analyze history.` The note goes once an analysis starts or the field changes.
+- Fixed in v0.22.3: **Copy share link** was disabled with no reason given (BROWSER-CHECKLIST note). A hint under the buttons, which the button is described by, now says why (no URL, both URLs needed, Previous successful run before its result, fields that differ from the result) or what the link holds.
 - Fixed in v0.18: dark and light themes, following the system unless chosen.
 
 ## Positioning and adoption

@@ -71,6 +71,8 @@ export function mountApp(root, callbacks = {}) {
     history: null,
     fromHistory: false,
     mode: "history",
+    // The run URLs a share link filled in, until they are compared or changed.
+    sharedFill: null,
     // The offline example on screen, and the one just asked for, so it can be shared as a `?demo=` link.
     demo: null,
     pendingDemo: null,
@@ -84,7 +86,9 @@ export function mountApp(root, callbacks = {}) {
   root.classList.add("shell");
   root.replaceChildren();
 
-  const urlDescription = `${uid}-mode-hint ${uid}-url-help ${uid}-form-status`;
+  const urlDescription = `${uid}-mode-hint ${uid}-shared-note ${uid}-url-help ${uid}-form-status`;
+  // Shown while the fields hold what a share link filled in: nothing has been requested yet.
+  const sharedNote = h("p", { id: `${uid}-shared-note`, className: "hint shared-note", hidden: true });
   const baselineUrl = h("input", {
     id: `${uid}-baseline-url`,
     type: "url",
@@ -177,7 +181,10 @@ export function mountApp(root, callbacks = {}) {
     type: "button",
     text: "Copy share link",
     disabled: true,
+    attrs: { "aria-describedby": `${uid}-share-hint` },
   });
+  // Why the button is unavailable, or what its link holds.
+  const shareHint = h("p", { id: `${uid}-share-hint`, className: "hint share-hint" });
   const formStatus = h("p", { id: `${uid}-form-status`, className: "form-status", attrs: { role: "alert" } });
   const exportHint = h("p", {
     id: `${uid}-export-hint`,
@@ -229,8 +236,10 @@ export function mountApp(root, callbacks = {}) {
           candidateUrl,
         ]),
       ]),
+      sharedNote,
       urlHelpBox,
       h("div", { className: "actions" }, [compareButton, demoButton, shareButton, markdownButton, exportButton]),
+      shareHint,
       imageActions,
       exportHint,
       markdownFallback,
@@ -297,8 +306,10 @@ export function mountApp(root, callbacks = {}) {
     syncActions();
   }
 
-    function setFormStatus(message, invalid = []) {
+    /** A message about the form. `tone` "ok" is for things that worked, such as a copy; anything else reads as a problem. */
+    function setFormStatus(message, invalid = [], tone = "error") {
     formStatus.textContent = message ?? "";
+    formStatus.setAttribute("data-tone", tone === "ok" ? "ok" : "error");
     for (const input of [baselineUrl, candidateUrl]) input.removeAttribute("aria-invalid");
     if (invalid.includes("baseline")) baselineUrl.setAttribute("aria-invalid", "true");
     if (invalid.includes("candidate")) candidateUrl.setAttribute("aria-invalid", "true");
@@ -319,6 +330,19 @@ export function mountApp(root, callbacks = {}) {
     const typed = candidateUrl.value.trim() || (state.mode === "pair" && baselineUrl.value.trim());
     if (!state.demo || typed || typeof window === "undefined") return null;
     return buildDemoShareUrl(window.location.href, state.demo);
+  }
+
+  /** What the share button would copy, or why it cannot. */
+  function shareHintText({ isHistory, isPrevious, matchesShown, canShare }) {
+    if (demoShareLink()) return "The link opens this offline example, which makes no API request.";
+    if (isPrevious) return "A share link is ready once the result shows. It names both runs.";
+    if (!matchesShown) {
+      return isHistory
+        ? "The run URL in the form differs from the result on screen. Analyze it before sharing."
+        : "The run URLs in the form differ from the result on screen. Compare them before sharing.";
+    }
+    if (!canShare) return isHistory ? "Enter a run URL to make a share link." : "Enter both run URLs to make a share link.";
+    return `The link holds only the run ${isHistory ? "URL" : "URLs"}. Opening it fills in this form and requests nothing until ${isHistory ? "Analyze history" : "Compare runs"} is chosen.`;
   }
 
   function syncActions() {
@@ -358,6 +382,14 @@ export function mountApp(root, callbacks = {}) {
       ? buildHistoryShareUrl(window.location.href, candidateUrl.value)
       : buildShareUrl(window.location.href, baselineUrl.value, candidateUrl.value)) !== null;
     shareButton.disabled = busy || (!demoShareLink() && (isPrevious || !canShare));
+    if (!busy) shareHint.textContent = shareHintText({ isHistory, isPrevious, matchesShown, canShare });
+    const filled = state.sharedFill;
+    const showShared = Boolean(filled) && !busy && !state.comparison && !state.history && state.mode === filled.mode &&
+      candidateUrl.value === filled.candidateUrl && (filled.mode === "history" || baselineUrl.value === filled.baselineUrl);
+    sharedNote.hidden = !showShared;
+    sharedNote.textContent = showShared
+      ? `Filled in from a shared link. Nothing is requested from GitHub until you choose ${compareButton.textContent}.`
+      : "";
     markdownButton.disabled = busy || !(state.comparison || state.history);
     exportButton.disabled = busy || !(state.comparison || state.history);
     pngButton.disabled = exportButton.disabled;
@@ -667,7 +699,7 @@ export function mountApp(root, callbacks = {}) {
       if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         await navigator.clipboard.writeText(markdown);
         clearMarkdownFallback();
-        setFormStatus("Markdown summary copied to clipboard.");
+        setFormStatus("Markdown summary copied to clipboard.", [], "ok");
         return;
       }
     } catch {
@@ -698,9 +730,9 @@ export function mountApp(root, callbacks = {}) {
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         await navigator.clipboard.writeText(shareUrl);
-        setFormStatus("Share link copied to clipboard.");
+        setFormStatus("Share link copied to clipboard.", [], "ok");
       } else {
-        setFormStatus(`Share link ready: ${shareUrl}`);
+        setFormStatus(`Share link ready: ${shareUrl}`, [], "ok");
       }
     } catch {
       setFormStatus(`Could not access clipboard. Share link: ${shareUrl}`);
@@ -715,6 +747,9 @@ export function mountApp(root, callbacks = {}) {
     if (shared.baselineUrl) baselineUrl.value = shared.baselineUrl;
     if (shared.candidateUrl) candidateUrl.value = shared.candidateUrl;
     if (shared.mode === 'pair' && shared.baselineUrl && shared.candidateUrl) state.mode = 'pair';
+    if (shared.candidateUrl && (state.mode === 'history' || shared.baselineUrl)) {
+      state.sharedFill = { mode: state.mode, baselineUrl: baselineUrl.value, candidateUrl: candidateUrl.value };
+    }
     if (shared.hadInvalid) {
       setFormStatus("Ignored invalid or unsupported share link parameters.");
     }
@@ -750,6 +785,7 @@ export function mountApp(root, callbacks = {}) {
       state.progress = "";
       if (state.loading) {
         state.notice = "";
+        state.sharedFill = null;
         clearMarkdownFallback();
       }
       syncActions();

@@ -1,5 +1,12 @@
 # RunDiff release and launch materials
 
+## v0.22.3: share links say what they do
+
+- **Opened from a link:** the form says `Filled in from a shared link. Nothing is requested from GitHub until you choose Analyze history.` (or **Compare runs**), so a visitor knows the page is waiting for them and why.
+- **Copy share link explains itself:** a hint under the buttons says why the button is disabled (no URL yet, both URLs needed, the result of **Previous successful run** not shown yet, or fields that differ from the result) or that the link holds only the run URLs.
+- **Success looks like success:** **Share link copied** and **Markdown summary copied** are in the text colour, not the red of an error.
+- The Action stays pinned to v0.20.1.
+
 ## v0.22.2: say why a run did not load
 
 - **Too large, said plainly:** a run with more than 20,000 jobs and steps together stops loading at the page that passes the limit, instead of after all of them, and says `This run has more than 20,000 jobs and steps together, the most RunDiff reads.` Before, it spoke of a snapshot nobody had imported, and an earlier run of that size was listed as **GitHub could not be reached**.

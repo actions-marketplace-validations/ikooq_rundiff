@@ -39,8 +39,8 @@ An HTTP check of the page, such as `curl`, does not count as a pass for any scen
 | 13 | Replay from history | Offline | In a history result, choose **Replay** beside an earlier run. | That pair on one clock, with **Back to history**. No API request. |
 | 14 | Back to history | Offline | Choose **Back to history**. | The same history result. Focus returns to its heading. No API request. |
 | 15 | Jobs and steps | Offline | Choose **Show N steps** on a job. | `aria-expanded` turns true and the steps are listed. |
-| 16 | Copy share link | Offline / Real | Copy the link of an example and of a live result. | `?demo=slowdown` for the example; `?mode=history&candidate=…` for history. The page confirms the copy. |
-| 17 | Open the link in a new tab | Real | Open a copied link in a new tab. | The mode and the URL fields are filled. |
+| 16 | Copy share link | Offline / Real | Copy the link of an example and of a live result. Read the hint under the buttons with no URL, in **Compare two runs** with one URL, in **Previous successful run**, and after changing a field under a result. | `?demo=slowdown` for the example; `?mode=history&candidate=…` for history. The page confirms the copy in the text colour, not red. The hint says why the button is disabled, or what the link holds. |
+| 17 | Open the link in a new tab | Real | Open a copied link in a new tab. | The mode and the URL fields are filled, with `Filled in from a shared link. Nothing is requested from GitHub until you choose …` under them. |
 | 18 | No automatic request | Real | Wait a few seconds on that tab. | No API request until **Analyze history** or **Compare** is chosen. |
 | 19 | Copy Markdown summary | Offline | Copy the summary. | It starts with `## RunDiff comparison` and a table. The page confirms the copy. |
 | 20 | Clipboard refused | Mocked | Make `writeText` reject, then copy the summary and the link. | A read-only text area with the summary to copy by hand; the link is shown in the status line. |
@@ -114,5 +114,5 @@ The local server (`npm start`, source files) passed scenarios 1–4 and the HTML
 ### Notes from this run
 
 - **The public demo sent no Content-Security-Policy** (AUDIT A9). `scripts/serve.js` sent one, but GitHub Pages cannot set headers and `index.html` had no CSP `<meta>` element. The app renders imported text with `textContent`, so this was defense in depth, not a known hole. Fixed in v0.20.2: `index.html` carries the same policy.
-- **Copy share link stays disabled while a run URL is typed and an example is shown.** This is intended: the link would not match what is on the screen. Clearing the field enables it, which copied `?demo=slowdown`. The page does not say why the button is disabled.
+- **Copy share link stays disabled while a run URL is typed and an example is shown.** This is intended: the link would not match what is on the screen. Since v0.22.3 a hint under the buttons says why. Clearing the field enables it, which copied `?demo=slowdown`. The page does not say why the button is disabled.
 - **Not covered:** Firefox and Safari, a screen reader, the browser's real clipboard permission prompt, saving files to disk, and opening the report with the network actually off.

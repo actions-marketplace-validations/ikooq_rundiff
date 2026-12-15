@@ -1,5 +1,12 @@
 # RunDiff validation record
 
+## Share links say what they do — 2026-12-16
+
+- AUDIT UX: a share link filled the form and waited, without saying so, and **Copy share link** could be disabled with no reason. Found on the way: a copy that worked was shown in the error colour (AUDIT A19).
+- Tests: 266 pass (4 new in `test/ui/sharing.test.js`): the note after a history link and a pair link, gone once an analysis starts or the field changes, absent for no link, an invalid one, and `?demo=`; every hint of the share button; and the tone of both copies with and without a clipboard. Mutations caught: 10 of 10; the plain tone of a copied link was missed until the test with a fake clipboard was added.
+- Browser check on the local server (`npm start`, with its Content-Security-Policy): a history link and a pair link to fzf opened with the note under the field and **no API request**; the note is part of the field's description. **Analyze history** (2 requests) hid it for good. The hint read correctly with a URL, after a result, after changing the field, with one URL in **Compare two runs**, and in **Previous successful run**. Note and hint 6.95:1 (light) and 8.02:1 (dark); at 320 px no horizontal overflow. The clipboard of the browser pane refused the copy, so the page showed the link in the error tone, as intended; the plain tone was measured by setting it on the message: 15.53:1 and 14.68:1.
+- Not checked: a copy that reached a real clipboard in a browser; it would have written to the owner's clipboard. Unit tests cover it with a fake clipboard.
+
 ## Why an earlier run did not load, by kind — 2026-12-16
 
 - AUDIT code risk: the reason an earlier run did not load was chosen by words in its error message. Reproduced the gap it hid (AUDIT A18) with a simulated run of 1,000 jobs of 25 steps: before, all 10 job pages were read and the pasted run was refused with `Snapshot contains too many jobs or steps (limit 20,000).`; after, 8 pages and `This run has more than 20,000 jobs and steps together, the most RunDiff reads. Use a smaller run.`
