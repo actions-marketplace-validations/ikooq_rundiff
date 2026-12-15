@@ -68,4 +68,4 @@ An unknown time is an empty output, never zero. The action does not fail a workf
 
 ## Verification
 
-Each push and pull request runs the action from that commit in the `action` job of [Checks](../.github/workflows/ci.yml), on a real runner with `actions: read`, against a finished run of this repository. See [ACTION-RESEARCH.md](ACTION-RESEARCH.md) for the GitHub behavior this design relies on, with sources.
+Each push and pull request runs the action from that commit in the `action` job of [Checks](../.github/workflows/ci.yml), on a real runner with `actions: read`, against a finished run of this repository. After each Checks run, [RunDiff](../.github/workflows/rundiff.yml) runs the example above on that run, pinned to a commit SHA. See [ACTION-RESEARCH.md](ACTION-RESEARCH.md) for the GitHub behavior this design relies on, with sources.
