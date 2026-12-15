@@ -6,7 +6,7 @@
 - **Example links:** `?demo=slowdown`, `?demo=failure`, and `?demo=history` open an offline example directly, and **Copy share link** copies that link while an example is shown.
 - **Readable Markdown:** the summary opens with a table of runs, outcomes, and elapsed time, and names are escaped only where they would start Markdown, so `test (ubuntu-latest, 3.11)` stays as written (AUDIT A6). Issue references such as `#12` and `GH-12` in names no longer link an issue when pasted on GitHub.
 
-Details are in [VALIDATION.md](VALIDATION.md).
+Details are in [VALIDATION.md](VALIDATION.md). [Checks](https://github.com/ikooq/rundiff/actions/runs/49522160226) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49522160246) passed on the merge commit, followed by a public browser check.
 
 ## v0.18.1: no false precision in the spread
 

@@ -22,7 +22,7 @@ Plans, not promises. A version is released only after its tests, a browser check
 - Split `src/ui/app.js` by view first. Started: DOM helpers, theme, and playback are separate modules; the views are still in `app.js`.
 - Not done in v0.18: replay zoom.
 
-## v0.19 · Sharing (in review)
+## v0.19 · Sharing (released)
 
 - Better Markdown with a metric table and the largest changes; less escaping (AUDIT A6).
 - PNG/SVG export without dependencies, with an option to hide names.
