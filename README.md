@@ -18,6 +18,7 @@ For an immediate offline demonstration, choose **Try five-run history**. The syn
 - Check the first run of a new pull request against the default branch, clearly labeled as a different branch.
 - Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
 - Copy a link that fills two run URLs or opens one-URL history mode; the visitor starts the comparison explicitly.
+- Read a short **What stands out** list first: the largest measured job changes with the step that changed most, where the run lies among earlier runs, job outcomes, how many jobs ran at once, and long stretches with no job running.
 - See job and step durations, status changes, and added or removed items.
 - See which job and step failed first in an unsuccessful run, with a link to its log on GitHub.
 - Replay both runs against one shared elapsed-time ruler to see which jobs and steps were active at a selected moment.
@@ -27,6 +28,17 @@ For an immediate offline demonstration, choose **Try five-run history**. The syn
 - Process imported files in the browser; no backend or paid API.
 
 Timing differences are observations, not proof of a root cause. RunDiff does not claim that a slower step proves a cache failure or a code regression.
+
+## What stands out
+
+Every result starts with a few plain observations, the same in the page, the Markdown summary, and the HTML report:
+
+- **Changed:** the jobs whose measured duration changed most, ranked by absolute change, then relative change, then name. In a two-run comparison each names the step that changed most inside it; in a history each says how many earlier runs its median comes from. A job that failed or was cancelled is marked, since it stopped at a different point.
+- **Compared with earlier runs:** whether the candidate took longer than all, shorter than all, or within the range of the earlier runs, and how much they typically differed from their median (median absolute deviation). With fewer than three runs, it says the range means little.
+- **Ran in one run only**, **Job outcomes**, and **Jobs at once**: the most jobs running at the same time, from their start and finish times.
+- **No job running** and **Before the first job:** shown only when they add up to 30 seconds or more. RunDiff cannot tell whether that was waiting for a runner, an approval, or a job dependency, and it does not call it queueing.
+
+Parallel job times are never added together, and nothing in the list names a cause. The rules are in `src/core/investigation.js`.
 
 ## Run replay
 
@@ -88,6 +100,8 @@ Some runs have nothing to compare with: the workflow never succeeded on either b
 ### Earlier runs that cannot be loaded
 
 If some earlier successes are found but cannot be loaded (deleted, an error from GitHub, an invalid answer, or no connection), RunDiff compares with the ones that did load and says so first: `Compared with 4 of 5 earlier successful runs. Not loaded: #49044799377 (not found).` The same line is in the Markdown summary and the HTML report. After a quota answer, RunDiff requests nothing more and shows when GitHub says the limit resets. If none of them loads, the run is shown on its own with the reasons.
+
+A run in which no job started, such as a `startup_failure` or a run waiting for approval, is shown on its own after two requests, without looking for earlier runs it could not be compared with.
 
 While it loads, the page names the current stage, such as `Loading earlier runs: 2 of 5 done.`, without a made-up percentage. **Cancel** stops the requests. After an error or a cancellation, **Retry** repeats the same analysis, and **Try the offline example** needs no request.
 

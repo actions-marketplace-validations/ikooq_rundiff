@@ -26,11 +26,11 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Fix: named stages (`Loading earlier runs: 2 of 5 done.`), Cancel that aborts requests, and Retry plus the offline example under an error. No percentage is shown, since the work per stage is unknown in advance.
 - Done when: `test/ui/loading.test.js` passes and the browser shows no request after Cancel.
 
-### A4 · P2 · Runs in which no job started still load earlier runs — open
+### A4 · P2 · Runs in which no job started still load earlier runs — fixed in v0.17
 
 - Cause: history loads baselines before it knows the candidate has no jobs. 13 of 52 surveyed runs (`startup_failure`, `action_required`) spent 3 to 11 requests on baselines they cannot be compared with.
 - Fix: load the candidate's jobs first; with no jobs, show it on its own without loading earlier runs.
-- Done when: a test counts requests for a zero-job candidate.
+- Done when: a test counts requests for a zero-job candidate. Measured on 18 public runs: 147 requests before, 40 after.
 
 ### A5 · P2 · A partial sample is labeled below the chart — open
 

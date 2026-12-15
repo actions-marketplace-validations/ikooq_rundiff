@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { compareRuns } from '../../src/core/compare.js';
+import { analyzeHistory } from '../../src/core/history.js';
+import { investigateHistory, investigatePair } from '../../src/core/investigation.js';
+import { describeOutcomes, summaryFacts } from '../../src/ui/summary.js';
+import { renderHistoryMarkdownSummary, renderMarkdownSummary } from '../../src/io/markdown.js';
+import { renderHistoryReport, renderReport } from '../../src/io/report.js';
+
+const at = seconds => new Date(Date.UTC(2026, 11, 1) + seconds * 1000).toISOString();
+const step = (name, from, to) => ({ name, number: 1, status: 'completed', conclusion: 'success', startedAt: at(from), completedAt: at(to) });
+const job = (name, from, to, extra = {}) => ({ id: from + 1, name, status: 'completed', conclusion: 'success', startedAt: at(from), completedAt: at(to), steps: [], ...extra });
+const run = (runId, jobs, extra = {}) => ({ schemaVersion: 1, repository: 'owner/repo', workflowName: 'CI', runId, attempt: 1,
+  url: `https://github.com/owner/repo/actions/runs/${runId}/attempts/1`, status: 'completed', conclusion: 'success',
+  startedAt: at(0), completedAt: jobs.map(item => item.completedAt).sort().at(-1) ?? at(0), jobs, ...extra });
+const text = facts => facts.map(fact => `${fact.label}: ${fact.text}`);
+
+test('a pair summary names the largest changes, outcomes, and run shape', () => {
+  const baseline = run(1, [job('build', 0, 100, { steps: [step('test', 0, 90)] }), job('lint', 0, 20), job('docs', 30, 40), job('legacy', 0, 5)]);
+  const candidate = run(2, [job('build', 0, 190, { steps: [step('test', 0, 180)] }), job('lint', 0, 20, { conclusion: 'failure' }), job('docs', 200, 210),
+    job('types', 0, 30)], { conclusion: 'failure' });
+  assert.deepEqual(text(summaryFacts(investigatePair(compareRuns(baseline, candidate)))), [
+    'Changed: build: +1 m 30 s (+90%); most in step "test" +1 m 30 s (+100%)',
+    'Ran in one run only: Candidate only: types. Baseline only: legacy.',
+    'Job outcomes: Candidate: 3 succeeded, 1 failed. Baseline: 4 succeeded.',
+    'Jobs at once: Candidate: up to 3. Baseline: up to 3.',
+  ]);
+});
+
+test('a history summary says where the candidate lies and how much earlier runs varied', () => {
+  const history = analyzeHistory(run(10, [job('build', 0, 300)]),
+    [run(5, [job('build', 0, 100)]), run(6, [job('build', 0, 120)])]);
+  const facts = text(summaryFacts(investigateHistory(history)));
+  assert.equal(facts[0], 'Compared with earlier runs: Longer than all 2 timed earlier runs. They typically differed from their median by 10 s. With so few runs, the range says little about normal variation.');
+  assert.equal(facts[1], 'Changed: build: +3 m 10 s (+173%) against its median, from 2 of 2 earlier runs');
+});
+
+test('a run on its own gets outcomes and shape, without comparison claims', () => {
+  const alone = analyzeHistory(run(10, []), [], { noBaselineReason: 'No job started in this run (startup_failure), so there is nothing to compare with earlier runs.' });
+  assert.deepEqual(text(summaryFacts(investigateHistory(alone))), [
+    'Job outcomes: No jobs.',
+  ]);
+  const untimed = analyzeHistory(run(10, [{ ...job('a', 0, 10), startedAt: null }]), [], { noBaselineReason: 'None.' });
+  assert.equal(text(summaryFacts(investigateHistory(untimed)))[1], 'Run shape: No job has a known start and finish. Concurrency and gaps are not shown.');
+  // Short waits are left out; long ones are shown with the longest gap.
+  const quick = analyzeHistory(run(10, [job('a', 8, 20), job('b', 30, 40)]), [], { noBaselineReason: 'None.' });
+  assert.deepEqual(text(summaryFacts(investigateHistory(quick))).slice(1), ['Jobs at once: Up to 1.']);
+  const late = analyzeHistory(run(10, [job('a', 45, 60), job('b', 70, 80), job('c', 100, 110)]), [], { noBaselineReason: 'None.' });
+  assert.deepEqual(text(summaryFacts(investigateHistory(late))).slice(1), [
+    'Jobs at once: Up to 1.',
+    'No job running: 30 s in 2 gaps, longest 20 s from 1 m 20 s.',
+    'Before the first job: 45 s.',
+  ]);
+  const cancelled = analyzeHistory(run(10, [job('slow', 0, 500, { conclusion: 'cancelled' })], { conclusion: 'cancelled' }), [run(5, [job('slow', 0, 100)])]);
+  assert.match(text(summaryFacts(investigateHistory(cancelled)))[1], /^Changed: slow \(cancelled\): \+6 m 40 s \(\+400%\) against its median/);
+  assert.equal(describeOutcomes({ total: 3, success: 0, failure: 0, cancelled: 0, timed_out: 0, skipped: 3, in_progress: 0, other: 0 }), '3 skipped');
+});
+
+test('summaries in exports escape job and step names', () => {
+  const hostile = '<img src=x onerror=alert(1)>|**x**';
+  const baseline = run(1, [job(hostile, 0, 10, { steps: [step(hostile, 0, 10)] })]);
+  const candidate = run(2, [job(hostile, 0, 50, { steps: [step(hostile, 0, 50)] })]);
+  const comparison = compareRuns(baseline, candidate);
+  const markdown = renderMarkdownSummary(comparison);
+  assert.match(markdown, /### What stands out/);
+  assert.ok(!markdown.includes('<img') && !markdown.includes('|**x**'));
+  const html = renderReport(comparison);
+  assert.match(html, /<h2>What stands out<\/h2>/);
+  assert.ok(!html.includes('<img'));
+
+  const history = analyzeHistory(candidate, [baseline]);
+  assert.match(renderHistoryMarkdownSummary(history), /- \*\*Compared with earlier runs:\*\* /);
+  assert.ok(!renderHistoryReport(history).includes('<img'));
+});

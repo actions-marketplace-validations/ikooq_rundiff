@@ -160,6 +160,13 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - Client errors carry `kind: 'rate-limit'` for a quota answer, and `status` for other HTTP errors.
 - `mountApp` accepts `onCancel`. Its handle adds `setProgress(message)` (ignored when not loading) and `setNotice(message)` (shown after loading stops).
 
+## v0.17 investigation summary
+
+- `src/core/investigation.js` is pure and deterministic. `rankChanges(comparison)` and `rankHistoryChanges(history)` return `{ items, changed, unknown }`; items carry `name`, `baselineMs`, `candidateMs`, `deltaMs`, `deltaPercent` (or `null`), `outcome`, and, for a pair, `largestStep`; for a history, `coverage` and `sampleCount`. Only matched, uniquely named items with both durations known and a non-zero change are ranked: absolute change, then relative change, then name.
+- `describeSpread(values, candidateMs)` returns count, median, min, max, range, median absolute deviation, `position` (`above`, `below`, `within`, or `null`), and `smallSample` (fewer than 3). `countOutcomes(run)` counts jobs as success, failure (including `startup_failure`), cancelled, timed_out, skipped, in_progress (any job not completed), and other. `describeParallelism(run)` returns the most jobs at once, the start of the first job, and gaps of at least one second with no job running; jobs that finished before the attempt started are left out, and job times are never summed. `describePresence(comparison)` lists jobs in one run only.
+- `investigatePair(comparison)` and `investigateHistory(history)` combine them. `src/ui/summary.js` turns either into `{ label, text }` facts for the page, the Markdown summary, and the HTML report.
+- `loadHistory` loads the candidate's jobs before it searches for earlier runs; with no jobs it resolves at once with `baselines: []` and a `noBaselineReason`. `findHistoricalSuccessfulRuns` accepts `candidateRun`, metadata already read, and `checkCandidateRun` is exported. Progress stages run `candidate`, `discovery`, `history`.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

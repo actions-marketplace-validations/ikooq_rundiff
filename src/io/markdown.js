@@ -2,6 +2,8 @@ import { parseRunUrl } from '../github/client.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
 import { describeFailures } from '../core/outcome.js';
 import { formatDuration, formatSignedDuration } from '../ui/format.js';
+import { investigateHistory, investigatePair } from '../core/investigation.js';
+import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 
 const MAX_JOBS = 10;
 const MAX_WARNINGS = 5;
@@ -99,6 +101,7 @@ export function renderMarkdownSummary(comparison) {
     '',
     'Job durations can overlap. Elapsed time is not the sum of parallel jobs. Timing changes do not establish a cause.',
     '',
+    ...summaryLines(investigatePair(comparison)),
     `### Jobs (up to ${MAX_JOBS}; outcome and presence changes first, then largest duration changes)`,
     '',
     '| Job | Presence | Baseline | Candidate | Duration change | Outcome |',
@@ -119,6 +122,11 @@ export function renderMarkdownSummary(comparison) {
   return output;
 }
 
+/** The same facts as the page's "What stands out" section. */
+function summaryLines(investigation) {
+  return ['### What stands out', '', ...summaryFacts(investigation).map(fact => `- **${fact.label}:** ${safeText(fact.text, 320)}`), '', SUMMARY_NOTE, ''];
+}
+
 function runAloneLines(history) {
   const jobs = history.jobs.slice(0, 10);
   return [
@@ -128,6 +136,7 @@ function runAloneLines(history) {
     `- **Elapsed time:** ${duration(history.candidateDurationMs)}.`,
     `- **No baseline:** ${safeText(history.noBaselineReason, 260)}`,
     ...failureLines(history.candidate),
+    '', ...summaryLines(investigateHistory(history)).slice(0, -1),
     ...(jobs.length ? ['', '### Jobs (up to 10)', '', '| Job | Outcome | Elapsed |', '| --- | --- | ---: |',
       ...jobs.map((job) => `| ${safeText(job.name, 120)} | ${safeText(job.ambiguous ? 'Ambiguous name' : job.candidateConclusion ?? 'Unknown', 40)} | ${duration(job.candidateDurationMs)} |`)] : []),
   ];
@@ -147,7 +156,8 @@ export function renderHistoryMarkdownSummary(history) {
     ...failureLines(history.candidate),
     '',
     'Each run is one observation. Parallel jobs can overlap. Timing differences do not establish a cause.',
-    '', '### Earlier runs', '',
+    '', ...summaryLines(investigateHistory(history)),
+    '### Earlier runs', '',
     ...history.sampleRuns.slice(0, 5).map((run) => `- ${isSyntheticDemoUrl(run.url) ? `Run #${run.runId} (synthetic example)` : `[Run #${run.runId}, attempt ${run.attempt}](${runUrl({ ...history.candidate, ...run })})`} — ${duration(run.durationMs)}`),
     '', '### Candidate jobs (up to 10)', '',
     '| Job | Candidate outcome | Earlier median | Candidate | Observed change | Coverage |',

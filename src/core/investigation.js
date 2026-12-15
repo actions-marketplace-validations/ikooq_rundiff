@@ -1,0 +1,219 @@
+import { parseTimestamp } from './time.js';
+
+/**
+ * What stands out in one comparison or history, as plain observations.
+ *
+ * Rules, so the same input always gives the same answer:
+ * - Changes are ranked by absolute change, then relative change, then name.
+ *   Only jobs and steps matched by unique name, with both durations known,
+ *   are ranked; a zero change is not a change.
+ * - Spread uses the median, range, and median absolute deviation. It says
+ *   where the candidate lies, never how likely it is.
+ * - Parallelism comes from job start and finish times. Parallel job times are
+ *   never added together. A gap with no job running is reported, not
+ *   explained: it may be waiting for a runner, an approval, or a dependency.
+ * Nothing here names a cause.
+ */
+
+export const CHANGE_LIMIT = 5;
+/** GitHub reports whole seconds, so a shorter gap is rounding, not idle time. */
+export const MIN_GAP_MS = 1000;
+/** Below this many timed earlier runs, a range says little about normal variation. */
+export const SMALL_SAMPLE = 3;
+
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/** Larger absolute change first, then larger relative change, then name. */
+function byMagnitude(a, b) {
+  const relative = item => item.deltaPercent === null ? -1 : Math.abs(item.deltaPercent);
+  return Math.abs(b.deltaMs) - Math.abs(a.deltaMs)
+    || relative(b) - relative(a)
+    || a.name.localeCompare(b.name, 'en')
+    || String(a.key ?? '').localeCompare(String(b.key ?? ''), 'en');
+}
+
+function measured(row) {
+  return row?.change === 'matched' && finite(row.baselineDurationMs) && finite(row.candidateDurationMs) &&
+    finite(row.deltaMs) && row.deltaMs !== 0;
+}
+
+function change(row) {
+  return {
+    name: String(row.name),
+    key: row.key ?? null,
+    // A job that failed or was cancelled stopped at a different point, so its time means less.
+    outcome: row.candidate?.conclusion ?? null,
+    baselineMs: row.baselineDurationMs,
+    candidateMs: row.candidateDurationMs,
+    deltaMs: row.deltaMs,
+    deltaPercent: finite(row.deltaPercent) ? row.deltaPercent : null,
+  };
+}
+
+/**
+ * Jobs whose measured duration changed most between two runs, each with the
+ * step that changed most inside it.
+ */
+export function rankChanges(comparison, { limit = CHANGE_LIMIT } = {}) {
+  const rows = Array.isArray(comparison?.jobs) ? comparison.jobs : [];
+  const matched = rows.filter(row => row?.change === 'matched');
+  const ranked = matched.filter(measured).map(row => {
+    const steps = (Array.isArray(row.steps) ? row.steps : []).filter(measured).map(change).sort(byMagnitude);
+    return { ...change(row), largestStep: steps[0] ?? null };
+  }).sort(byMagnitude);
+  return {
+    items: ranked.slice(0, limit),
+    changed: ranked.length,
+    // Matched jobs without both durations: they cannot be ranked.
+    unknown: matched.filter(row => !finite(row.baselineDurationMs) || !finite(row.candidateDurationMs)).length,
+  };
+}
+
+/** Jobs whose duration differs most from their median in earlier runs. */
+export function rankHistoryChanges(history, { limit = CHANGE_LIMIT } = {}) {
+  const jobs = Array.isArray(history?.jobs) ? history.jobs : [];
+  const sampleCount = Number.isSafeInteger(history?.sampleCount) ? history.sampleCount : 0;
+  const ranked = jobs.filter(job => !job.ambiguous && finite(job.deltaMs) && job.deltaMs !== 0 && finite(job.baselineMedianMs))
+    .map(job => ({
+      name: String(job.name),
+      key: job.name,
+      outcome: job.candidateConclusion ?? null,
+      baselineMs: job.baselineMedianMs,
+      candidateMs: job.candidateDurationMs,
+      deltaMs: job.deltaMs,
+      deltaPercent: job.baselineMedianMs > 0 ? job.deltaMs / job.baselineMedianMs * 100 : null,
+      coverage: job.coverage,
+      sampleCount,
+    })).sort(byMagnitude);
+  return { items: ranked.slice(0, limit), changed: ranked.length, unknown: jobs.length - ranked.length };
+}
+
+/** Where the candidate lies among earlier elapsed times. */
+export function describeSpread(values, candidateMs) {
+  const sample = (Array.isArray(values) ? values : []).filter(value => finite(value) && value >= 0);
+  if (!sample.length) return null;
+  const middle = median(sample);
+  const min = Math.min(...sample);
+  const max = Math.max(...sample);
+  const position = !finite(candidateMs) ? null : candidateMs > max ? 'above' : candidateMs < min ? 'below' : 'within';
+  return {
+    count: sample.length,
+    medianMs: middle,
+    minMs: min,
+    maxMs: max,
+    rangeMs: max - min,
+    // Typical distance from the median; one unusual run barely moves it.
+    madMs: median(sample.map(value => Math.abs(value - middle))),
+    position,
+    smallSample: sample.length < SMALL_SAMPLE,
+  };
+}
+
+const OUTCOMES = { success: 'success', failure: 'failure', startup_failure: 'failure', cancelled: 'cancelled', timed_out: 'timed_out', skipped: 'skipped' };
+
+/** Jobs by outcome. A job that has not completed is in progress, whatever it reports. */
+export function countOutcomes(run) {
+  const counts = { total: 0, success: 0, failure: 0, cancelled: 0, timed_out: 0, skipped: 0, in_progress: 0, other: 0 };
+  for (const job of Array.isArray(run?.jobs) ? run.jobs : []) {
+    counts.total++;
+    if (job?.status !== 'completed') counts.in_progress++;
+    else counts[OUTCOMES[job.conclusion] ?? 'other']++;
+  }
+  return counts;
+}
+
+/** Job spans relative to the run start, without jobs reused from an earlier attempt. */
+function jobSpans(run, origin) {
+  const spans = [];
+  for (const job of Array.isArray(run?.jobs) ? run.jobs : []) {
+    if (job?.status !== 'completed' || job.conclusion === 'skipped') continue;
+    const start = parseTimestamp(job.startedAt);
+    const end = parseTimestamp(job.completedAt);
+    if (start === null || end === null || end < start || end - origin <= 0) continue;
+    spans.push({ startMs: Math.max(0, start - origin), endMs: end - origin });
+  }
+  return spans;
+}
+
+/** How many jobs ran at once, and when no job was running. */
+export function describeParallelism(run) {
+  const jobs = (Array.isArray(run?.jobs) ? run.jobs : []).filter(job => job?.conclusion !== 'skipped').length;
+  const origin = parseTimestamp(run?.startedAt);
+  if (origin === null) return { available: false, reason: 'The run start time is unknown.', jobs, timedJobs: 0 };
+  const spans = jobSpans(run, origin);
+  if (!spans.length) return { available: false, reason: 'No job has a known start and finish.', jobs, timedJobs: 0 };
+
+  // A job that ends when another starts did not overlap it.
+  const events = spans.flatMap(span => [[span.startMs, 1], [span.endMs, -1]])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let running = 0;
+  let maxConcurrent = 0;
+  let maxConcurrentAtMs = 0;
+  for (const [at, step] of events) {
+    running += step;
+    if (running > maxConcurrent) {
+      maxConcurrent = running;
+      maxConcurrentAtMs = at;
+    }
+  }
+
+  const sorted = [...spans].sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+  const gaps = [];
+  let coveredUntil = sorted[0].endMs;
+  for (const span of sorted.slice(1)) {
+    if (span.startMs - coveredUntil >= MIN_GAP_MS) gaps.push({ startMs: coveredUntil, endMs: span.startMs });
+    coveredUntil = Math.max(coveredUntil, span.endMs);
+  }
+  const longestGap = gaps.reduce((longest, gap) =>
+    !longest || gap.endMs - gap.startMs > longest.endMs - longest.startMs ? gap : longest, null);
+  return {
+    available: true,
+    jobs,
+    timedJobs: spans.length,
+    maxConcurrent,
+    maxConcurrentAtMs,
+    // Before the first job started: runner pickup, approval, or a queue; RunDiff cannot tell.
+    firstStartMs: sorted[0].startMs,
+    gapCount: gaps.length,
+    gapMs: gaps.reduce((sum, gap) => sum + gap.endMs - gap.startMs, 0),
+    longestGap,
+    lastEndMs: coveredUntil,
+  };
+}
+
+/** Jobs that ran in only one of the two runs, in source order. Presence, not a workflow change. */
+export function describePresence(comparison) {
+  const rows = Array.isArray(comparison?.jobs) ? comparison.jobs : [];
+  const names = change => rows.filter(row => row?.change === change).map(row => String(row.name));
+  return { candidateOnly: names('added'), baselineOnly: names('removed') };
+}
+
+/** Everything that stands out in a two-run comparison. */
+export function investigatePair(comparison) {
+  return {
+    kind: 'pair',
+    changes: rankChanges(comparison),
+    presence: describePresence(comparison),
+    baseline: { outcomes: countOutcomes(comparison?.baseline), parallelism: describeParallelism(comparison?.baseline) },
+    candidate: { outcomes: countOutcomes(comparison?.candidate), parallelism: describeParallelism(comparison?.candidate) },
+  };
+}
+
+/** Everything that stands out in a history, or in a run shown on its own. */
+export function investigateHistory(history) {
+  const alone = Boolean(history?.noBaselineReason);
+  const values = (Array.isArray(history?.sampleRuns) ? history.sampleRuns : []).map(run => run.durationMs);
+  return {
+    kind: alone ? 'alone' : 'history',
+    changes: alone ? { items: [], changed: 0, unknown: 0 } : rankHistoryChanges(history),
+    spread: alone ? null : describeSpread(values, history?.candidateDurationMs),
+    candidate: { outcomes: countOutcomes(history?.candidate), parallelism: describeParallelism(history?.candidate) },
+  };
+}

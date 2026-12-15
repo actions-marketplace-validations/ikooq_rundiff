@@ -9,6 +9,8 @@ import { defaultDirection, directionText, sortRows } from "./sort.js";
 import { buildHistoryShareUrl, buildShareUrl, normalizePublicRunUrl, parseShareParams } from "./share.js";
 import { activityAt, buildTimeline } from "../core/timeline.js";
 import { describeFailures, stoppedEarly } from "../core/outcome.js";
+import { investigateHistory, investigatePair } from "../core/investigation.js";
+import { SUMMARY_NOTE, summaryFacts } from "./summary.js";
 import { parseRunUrl as parseGithubRunUrl } from '../github/client.js';
 
 let nextMountId = 1;
@@ -815,6 +817,21 @@ export function mountApp(root, callbacks = {}) {
     ]);
   }
 
+  /** Plain observations about the result on screen; the same list is in both exports. */
+  function renderStandsOut(investigation) {
+    const facts = summaryFacts(investigation);
+    if (!facts.length) return null;
+    const headingId = `${uid}-stands-out`;
+    return h("section", { className: "section stands-out", attrs: { "aria-labelledby": headingId } }, [
+      h("h2", { id: headingId, text: "What stands out" }),
+      h("ul", { className: "stands-out-list" }, facts.map((fact) => h("li", {}, [
+        h("span", { className: "stands-out-label", text: fact.label }),
+        h("span", { className: "stands-out-text", text: fact.text }),
+      ]))),
+      h("p", { className: "note", text: SUMMARY_NOTE }),
+    ]);
+  }
+
   function historyWarnings(warnings) {
     return warnings.length ? h("div", { className: "history-warnings" }, [
       h("h3", { text: "Read before sharing" }),
@@ -835,6 +852,7 @@ export function mountApp(root, callbacks = {}) {
         figure("Elapsed time", formatDuration(history.candidateDurationMs), "neutral", "•"),
       ]),
       renderFailures(history.candidate),
+      renderStandsOut(investigateHistory(history)),
       historyWarnings(history.warnings ?? []),
       h("h3", { text: "Jobs in this run" }),
       h("p", { className: "note", text: "Unsuccessful jobs first, then the longest. Without a baseline, a long job is not necessarily unusual. Parallel job times are not summed." }),
@@ -909,6 +927,7 @@ export function mountApp(root, callbacks = {}) {
         ]),
         renderDifferentJobs(history.differentJobs),
         renderFailures(history.candidate),
+        renderStandsOut(investigateHistory(history)),
         h("p", { className: "history-spread", text: `Earlier elapsed range: ${formatDuration(history.baselineMinMs)}–${formatDuration(history.baselineMaxMs)}. ${history.sampleCount}/${history.discoveredCount} loaded runs have known elapsed time.${history.unavailableCount ? ` ${history.unavailableCount} more could not be loaded.` : ""}` }),
         h("section", { className: "history-chart", attrs: { "aria-label": "Individual elapsed run times" } }, [
           h("h3", { text: "Every measured run" }),
@@ -999,6 +1018,7 @@ export function mountApp(root, callbacks = {}) {
       ]),
       renderDifferentJobs(state.comparison.differentJobs),
       renderFailures(state.comparison.candidate),
+      renderStandsOut(investigatePair(state.comparison)),
       renderReplay(),
       warningBlock,
       h("section", { className: "section job-section", attrs: { "aria-labelledby": `${uid}-jobs` } }, [

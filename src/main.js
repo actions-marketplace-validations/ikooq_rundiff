@@ -21,8 +21,8 @@ let activeController;
 
 /** Plain words for each loading stage. There is no percentage: the work per stage is not known in advance. */
 function describeProgress({ stage, done, total } = {}) {
-  if (stage === 'discovery') return 'Reading the run and finding earlier successful runs.';
-  if (stage === 'candidate') return 'Loading the jobs of this run.';
+  if (stage === 'candidate') return 'Reading the run and its jobs.';
+  if (stage === 'discovery') return 'Finding earlier successful runs.';
   if (stage === 'history') return done < total ? `Loading earlier runs: ${done} of ${total} done.` : 'Analyzing timing data.';
   if (stage === 'pair') return 'Loading the jobs of both runs.';
   return 'Comparing runs.';

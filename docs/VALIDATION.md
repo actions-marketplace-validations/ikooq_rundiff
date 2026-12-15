@@ -1,5 +1,15 @@
 # RunDiff validation record
 
+## Investigation summary — 2026-12-15
+
+- Problem 1 (AUDIT A4): history searched for and loaded earlier runs before it knew that no job of the pasted run had started. Measured with an authenticated read-only transport on 18 runs from 8 public repositories (`startup_failure` and `action_required`): 147 requests before, 40 after. The 17 runs without jobs now take 2 requests each, down from 3 to 14. The one run with jobs took 6 requests both times.
+- Problem 2: the page showed every number but did not say which ones stand out. The new list ranks measured changes, places the run among earlier runs, counts outcomes, and describes jobs at once and long idle stretches.
+- Real runs, read-only transport. [k6, cancelled](https://github.com/grafana/k6/actions/runs/45798996835): `test-tip (ubuntu-24.04, ubuntu-24.04) (cancelled): +5 h 44 m 57 s (+2255%) against its median, from 5 of 5 earlier runs`, `Longer than all 5 timed earlier runs`, `6 succeeded, 1 cancelled, 1 skipped`, `Up to 6`. [tokio Loom](https://github.com/tokio-rs/tokio/actions/runs/49415361566): `loom tokio::sync: +37 m 26 s (+34.9%)`. [next.js](https://github.com/vercel/next.js/actions/runs/49467183042): `Within the range of 5 timed earlier runs`. Gaps of 2 to 4 seconds before the first job were common, so waits under 30 seconds are left out of the summary.
+- Local server in the browser at 390 px: both offline examples show **What stands out** with no horizontal overflow; the replay example lists `Candidate only: typecheck. Baseline only: legacy checks.` An anonymous [next.js startup_failure run](https://github.com/vercel/next.js/actions/runs/47900988875) was shown on its own after 2 requests.
+- Performance: see [PERFORMANCE.md](PERFORMANCE.md).
+- Tests cover ranking order and ties, input-order independence, unknown and ambiguous items, spread positions and small samples, outcome categories, overlap at a shared instant, reused jobs, sub-second gaps, presence, summary wording, escaping in both exports, and the request count for a run without jobs.
+- Local verification: `npm run check` checked 58 JavaScript files, `npm test` passed 180 tests, and `npm run build` produced the static site.
+
 ## Partial history and run context — 2026-12-15
 
 - Problem 1: history loaded the five earlier runs with `Promise.all`, so one earlier run that failed (deleted, HTTP 404, 5xx, invalid JSON, network) ended the whole analysis, and the four that loaded were discarded. A quota answer mid-way did the same, while the other request of the pair was still spent.

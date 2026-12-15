@@ -1461,3 +1461,25 @@ input[type=file]::file-selector-button {
   gap:8px;
   margin-top:12px
 }
+/* What stands out: short labeled observations. */
+.stands-out-list {
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:grid;
+  gap:10px
+}
+.stands-out-list li {
+  display:grid;
+  grid-template-columns:minmax(120px,11rem) 1fr;
+  gap:4px 14px;
+  overflow-wrap:anywhere
+}
+.stands-out-label {
+  font-weight:650
+}
+@media (max-width:560px) {
+  .stands-out-list li {
+    grid-template-columns:1fr
+  }
+}

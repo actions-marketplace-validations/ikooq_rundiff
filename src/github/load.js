@@ -1,5 +1,5 @@
-import { createJobPaging, fetchRun } from './client.js';
-import { NoBaselineError, findHistoricalSuccessfulRuns, findPreviousSuccessfulRun } from './previous.js';
+import { createJobPaging, fetchRun, fetchRunMetadata, parseRunUrl } from './client.js';
+import { NoBaselineError, attemptUrl, checkCandidateRun, findHistoricalSuccessfulRuns, findPreviousSuccessfulRun } from './previous.js';
 
 const aborted = (error, signal) => signal?.aborted || error?.name === 'AbortError';
 
@@ -13,9 +13,10 @@ function unavailableReason(error) {
 }
 
 /**
- * Discover and load a candidate with its earlier successes. Run metadata from
- * discovery is reused, so each snapshot costs only its job pages. Without a
- * usable baseline, the candidate is still loaded with the reason.
+ * Load a candidate, then discover and load its earlier successes. Run metadata
+ * is reused, so each snapshot costs only its job pages. Without a usable
+ * baseline, or when no job of the candidate started, the candidate is shown
+ * alone with the reason.
  *
  * An earlier run that cannot be loaded is reported in `unavailable` instead of
  * ending the analysis. After a rate-limit answer, no further run is requested.
@@ -23,16 +24,21 @@ function unavailableReason(error) {
  */
 export async function loadHistory(candidateUrl, { fetchImpl = globalThis.fetch, signal, cache = null, onProgress = () => {} } = {}) {
   const paging = createJobPaging();
+  const alone = (candidate, noBaselineReason) => ({ candidate, baselines: [], branch: null, branchNote: null, excludedReruns: 0, noBaselineReason, unavailable: [], rateLimit: null });
+  // The pasted run comes first: if no job started, earlier runs cannot be compared with it.
+  onProgress({ stage: 'candidate' });
+  const metadata = checkCandidateRun(await fetchRunMetadata(candidateUrl, { fetchImpl, signal, cache }), candidateUrl);
+  const { repository } = parseRunUrl(candidateUrl);
+  const candidate = await fetchRun(attemptUrl(repository, metadata.id, metadata.run_attempt), { fetchImpl, signal, paging, cache, runMetadata: metadata });
+  if (!candidate.jobs.length) {
+    return alone(candidate, `No job started in this run${candidate.conclusion ? ` (${candidate.conclusion})` : ''}, so there is nothing to compare with earlier runs.`);
+  }
   onProgress({ stage: 'discovery' });
   let found;
-  try { found = await findHistoricalSuccessfulRuns(candidateUrl, { fetchImpl, signal, cache }); } catch (error) {
+  try { found = await findHistoricalSuccessfulRuns(candidateUrl, { fetchImpl, signal, cache, candidateRun: metadata }); } catch (error) {
     if (!(error instanceof NoBaselineError)) throw error;
-    onProgress({ stage: 'candidate' });
-    const candidate = await fetchRun(error.candidateUrl, { fetchImpl, signal, paging, cache, runMetadata: error.candidateRun });
-    return { candidate, baselines: [], branch: null, branchNote: null, excludedReruns: 0, noBaselineReason: error.message, unavailable: [], rateLimit: null };
+    return alone(candidate, error.message);
   }
-  onProgress({ stage: 'candidate' });
-  const candidate = await fetchRun(found.candidateUrl, { fetchImpl, signal, paging, cache, runMetadata: found.candidateRun });
   const total = found.baselineUrls.length;
   const loaded = new Array(total).fill(null);
   const unavailable = [];

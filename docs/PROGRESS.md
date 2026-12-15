@@ -2,6 +2,13 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · v0.17 investigation summary (branch `feat/investigation-summary`)
+
+- **What stands out** in the page, Markdown, and HTML, from the pure `src/core/investigation.js`.
+- AUDIT A4 fixed: a run without jobs costs 2 requests.
+- Checked on real public runs and in a browser at 390 px; performance recorded in [PERFORMANCE.md](PERFORMANCE.md).
+- Open: pull request, CI, merge, and public Pages check.
+
 ## 2026-12-15 · Market research
 
 - [MARKET-RESEARCH.md](MARKET-RESEARCH.md): real questions, 15 alternatives, positioning, posting rules, list shortlist, topics, and growth tests without tracking. Desk research only; Reddit and Stack Overflow could not be opened.

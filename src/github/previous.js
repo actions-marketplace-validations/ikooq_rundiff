@@ -19,7 +19,7 @@ function positiveInteger(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
 
-function attemptUrl(repository, id, attempt) {
+export function attemptUrl(repository, id, attempt) {
   return `https://github.com/${repository}/actions/runs/${id}/attempts/${attempt}`;
 }
 
@@ -184,24 +184,34 @@ async function findDefaultBranch({ get, repository, candidate }) {
  * there are none, as on a new pull request, use the repository's default branch
  * and describe that in branchNote.
  */
-export async function findHistoricalSuccessfulRuns(candidateUrl, {
-  fetchImpl = globalThis.fetch, signal, limit = 5, firstAttemptsOnly = true, requireCompleted = true, cache = null,
-} = {}) {
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5) {
-    throw new Error('History sample size must be between one and five runs.');
-  }
-  const { repository, runId, attempt } = parseRunUrl(candidateUrl);
-  const get = path => getGithubJson(path, { fetchImpl, signal });
-  const candidate = await fetchRunMetadata(candidateUrl, { fetchImpl, signal, cache });
+/**
+ * Check the metadata of a pasted run before anything else is requested for it.
+ * Stops on a run that is still going, before listing and job requests are spent.
+ */
+export function checkCandidateRun(candidate, candidateUrl, { requireCompleted = true } = {}) {
+  const { runId, attempt } = parseRunUrl(candidateUrl);
   if (!candidate || candidate.id !== runId || !positiveInteger(candidate.run_attempt) ||
       (attempt !== null && candidate.run_attempt !== attempt) ||
       !positiveInteger(candidate.workflow_id) || !positiveInteger(candidate.run_number)) {
     throw new Error('GitHub returned inconsistent workflow run metadata.');
   }
-  // Stop before spending listing and job requests on a run that cannot be analyzed.
   if (requireCompleted && candidate.status !== 'completed') {
     throw new Error('This run has not finished yet. Choose a completed run, or retry when it is done.');
   }
+  return candidate;
+}
+
+/** `candidateRun`, when given, is metadata already read for this URL; it is checked again. */
+export async function findHistoricalSuccessfulRuns(candidateUrl, {
+  fetchImpl = globalThis.fetch, signal, limit = 5, firstAttemptsOnly = true, requireCompleted = true, cache = null, candidateRun = null,
+} = {}) {
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5) {
+    throw new Error('History sample size must be between one and five runs.');
+  }
+  const { repository, runId } = parseRunUrl(candidateUrl);
+  const get = path => getGithubJson(path, { fetchImpl, signal });
+  const candidate = checkCandidateRun(candidateRun ?? await fetchRunMetadata(candidateUrl, { fetchImpl, signal, cache }),
+    candidateUrl, { requireCompleted });
   try {
     return await findBaselines({ get, repository, candidate, limit, firstAttemptsOnly });
   } catch (error) {

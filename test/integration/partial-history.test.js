@@ -125,11 +125,31 @@ test('progress reports stages and counts, never a percentage', async () => {
   const seen = [];
   await loadHistory(url, { ...github(), onProgress: progress => seen.push(progress) });
   assert.deepEqual(seen.map(item => item.stage === 'history' ? `history ${item.done}/${item.total}` : item.stage),
-    ['discovery', 'candidate', 'history 0/5', 'history 1/5', 'history 2/5', 'history 3/5', 'history 4/5', 'history 5/5']);
+    ['candidate', 'discovery', 'history 0/5', 'history 1/5', 'history 2/5', 'history 3/5', 'history 4/5', 'history 5/5']);
 });
 
 test('the previous-run mode says which of the two runs failed to load', async () => {
   await assert.rejects(loadPrevious(url, github(id => id === 94 ? json({}, 404) : undefined)),
     /^Error: Could not load the previous successful run #94: Run or attempt not found/);
   await assert.rejects(loadPrevious(url, github(id => id === 100 ? json({}, 404) : undefined)), /^Error: Run or attempt not found/);
+});
+
+test('a run in which no job started is shown alone without looking for earlier runs', async () => {
+  const api = github(id => id === 100 ? json({ total_count: 0, jobs: [] }) : undefined);
+  const loaded = await loadHistory(url, api);
+  assert.deepEqual(api.calls, ['/actions/runs/100', '/actions/runs/100/attempts/1/jobs']);
+  assert.deepEqual(loaded.baselines, []);
+  assert.equal(loaded.noBaselineReason, 'No job started in this run (success), so there is nothing to compare with earlier runs.');
+  assert.equal(analyze(loaded).sampleCount, 0);
+});
+
+test('a run that has not finished stops after one request', async () => {
+  const api = github();
+  const unfinished = { ...api, fetchImpl: async (target, options) => {
+    const response = await api.fetchImpl(target, options);
+    if (new URL(target).pathname.endsWith('/runs/100')) return json({ ...(await response.json()), status: 'in_progress', conclusion: null });
+    return response;
+  } };
+  await assert.rejects(loadHistory(url, unfinished), /has not finished yet/);
+  assert.equal(api.calls.length, 1);
 });

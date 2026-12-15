@@ -1,12 +1,20 @@
 import { describeFailures } from '../core/outcome.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
 import { formatDuration, formatSignedDuration } from '../ui/format.js';
+import { investigateHistory, investigatePair } from '../core/investigation.js';
+import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 // The same units as the page, so a shared report reads like what was seen.
 const duration = formatDuration;
 const delta = value => typeof value === 'number' && Number.isFinite(value) ? formatSignedDuration(value) : '—';
+/** The same facts as the page's "What stands out" section. */
+function summarySection(investigation) {
+  const facts = summaryFacts(investigation);
+  return facts.length ? `<h2>What stands out</h2><ul>${facts.map(fact => `<li><strong>${escapeHtml(fact.label)}:</strong> ${escapeHtml(fact.text)}</li>`).join('')}</ul><p><small>${escapeHtml(SUMMARY_NOTE)}</small></p>` : '';
+}
+
 function failureSection(run) {
   const { items } = describeFailures(run);
   if (!items.length) return '';
@@ -27,6 +35,7 @@ export function renderReport(result) {
 <body><h1>RunDiff comparison</h1><p><strong>Baseline:</strong> ${baseline}<br><strong>Candidate:</strong> ${candidate}</p>
 <p>Run elapsed time: ${duration(result.summary.baselineDurationMs)} → ${duration(result.summary.candidateDurationMs)} (${delta(result.summary.deltaMs)}).${result.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>
 ${failureSection(result.candidate)}
+${summarySection(investigatePair(result))}
 <p>Observed timing differences do not establish a root cause. GitHub run elapsed time ends at the latest known job completion; parallel job times are never summed.</p>
 ${result.warnings.length ? `<h2>Warnings</h2><ul>${result.warnings.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
 <div class="table"><table><thead><tr><th>Job / step</th><th>Change</th><th>Outcome (before → after)</th><th>Baseline</th><th>Candidate</th><th>Delta</th></tr></thead><tbody>
@@ -52,6 +61,7 @@ ${alone ? `<p><strong>No baseline:</strong> ${escapeHtml(history.noBaselineReaso
 <p>Elapsed time: ${duration(history.candidateDurationMs)}.</p>` : `<p><strong>Baseline branch:</strong> ${escapeHtml(history.branch ?? 'Unknown')}. ${escapeHtml(history.sampleCount)} of ${escapeHtml(history.discoveredCount)} loaded earlier successes have known elapsed time.${history.unavailableCount ? ` ${escapeHtml(history.unavailableCount)} more were found but could not be loaded.` : ''}</p>
 <p>Earlier median ${duration(history.baselineMedianMs)} (range ${duration(history.baselineMinMs)}–${duration(history.baselineMaxMs)}); candidate ${duration(history.candidateDurationMs)}; observed change ${delta(history.deltaMs)}.${history.differentJobs ? ' Different jobs ran; see Warnings.' : ''}</p>`}
 ${failureSection(candidate)}
+${summarySection(investigateHistory(history))}
 <p>Each run is one observation. Timing differences do not establish a cause. Parallel job durations are not summed.</p>
 ${alone ? '' : `<h2>Earlier runs</h2><table><thead><tr><th>Run</th><th>Attempt</th><th>Elapsed time</th></tr></thead><tbody>${rows}</tbody></table>`}
 <h2>Candidate jobs</h2><table><thead><tr><th>Job</th><th>Outcome</th>${alone ? '<th>Elapsed time</th>' : '<th>Earlier median</th><th>Candidate</th><th>Change</th><th>Coverage</th>'}</tr></thead><tbody>${jobs}</tbody></table>
