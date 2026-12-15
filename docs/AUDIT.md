@@ -82,6 +82,28 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Fixed: such a run reads **No jobs** or **Every job skipped**, and its change reads **—** with **No time to compare**, on the page, in the Markdown summary, in the HTML report, and in the image. **What stands out** says `The candidate run skipped every job, so it has no time to place among 5 timed earlier runs.` A job that no earlier run timed shows a dash for its median, next to its 0/5 coverage. A time GitHub left out still reads **Unknown**.
 - Done when: `test/core/outcome.test.js` covers both kinds of run on both sides, in the figures, the chart, the job table, and every export, and a truly untimed run stays **Unknown**; the browser shows the three live runs of checklist scenario 35.
 
+### A14 · P2 · Keyboard focus fell to the page when an analysis started — fixed in v0.22.1
+
+- Found in the accessibility check of 2026-12-16 on a live cli/cli history: pressing **Enter** in the URL field, or **Analyze history**, disables that control while loading, and the browser drops focus to the page. After the result, `document.activeElement` was the body, so **Tab** started again at **Skip to comparison**, and a screen reader said nothing about where the result began.
+- Fixed: only when the focused control has been disabled or hidden, focus moves to **Cancel** while loading, then to the heading of the new result, to **Retry** after an error, or back to the main button after a cancel. Focus the reader moved to a control that still works stays there.
+- Done when: `test/ui/accessibility.test.js` walks the four paths and the left-alone case, and the browser shows them with the real keyboard on a live history, a cancel, and a run that does not exist.
+
+### A15 · P2 · The focus ring of the replay's Speed and Zoom was faint in the light theme — fixed in v0.22.1
+
+- Found by measuring each focus ring against what is behind it: in the light theme the replay's two lists kept the violet `--focus` ring on the midnight panel, **2.60:1**, below the 3:1 of WCAG 1.4.11. The rule that gives the dark bands an amber ring named buttons, links, inputs, and summaries, but not lists.
+- Fixed: the dark-band rule names the same elements as the page-wide focus rule. The ring is amber, 11.05:1 in the light theme and 11.27:1 in the dark one.
+- Done when: `test/ui/contrast.test.js` keeps both rules on the same elements and checks amber on the replay panel.
+
+### A16 · P3 · The masthead example carried a label that screen readers ignore — fixed in v0.22.1
+
+- The example under the headline had `aria-label` on a plain `div`. Screen readers do not read a label on an element without a role, so the label promised something it did not do; the visible text, **Baseline · 4:08** and **Candidate · 8:00**, is read either way.
+- Fixed: the label is gone. `test/ui/accessibility.test.js` fails on a label on a plain `div`, `span`, or `p` in any state of the page, as it does on a reference to a missing id or a control without a name.
+
+### A17 · P3 · The image checkbox was a 16 px target — fixed in v0.22.1
+
+- **Hide names and run numbers in the image** is a 16 × 16 px box in a label 21 px tall. Its label toggles it and the next control was 33 px away, so WCAG 2.5.8 was likely met by spacing, but the target was smaller than any other on the page.
+- Fixed: the label is at least 44 px tall, like the buttons beside it. A test keeps the size and the label's link to the box.
+
 ## Code risks
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.

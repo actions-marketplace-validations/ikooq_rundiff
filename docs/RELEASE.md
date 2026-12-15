@@ -1,5 +1,12 @@
 # RunDiff release and launch materials
 
+## v0.22.1: keyboard focus stays with you
+
+- **Focus while loading:** starting an analysis from the keyboard no longer drops focus to the page. It moves to **Cancel** while loading, then to the heading of the result, to **Retry** after an error, or back to the button after a cancel.
+- **Visible focus on the replay:** **Speed** and **Zoom** have the amber focus ring in the light theme too; the violet one was 2.6:1 on the dark panel.
+- **Smaller fixes:** an `aria-label` that screen readers ignore is gone from the headline example, and the label of **Hide names and run numbers in the image** is a 44 px target.
+- Checked on every view at 320 px and at desktop width, in both themes, and with the keyboard; not yet with a screen reader. See [VALIDATION.md](VALIDATION.md).
+
 ## v0.22.0: checked on 110 public runs
 
 - **Checked on 110 public runs from 22 repositories**, each analyzed both ways a single URL allows: 210 results and 10 refusals that say why, no unexplained error. The method, the runs, and the limits are in [PUBLIC-RUNS.md](PUBLIC-RUNS.md); `npm run validate:public` repeats it.

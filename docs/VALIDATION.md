@@ -1,5 +1,15 @@
 # RunDiff validation record
 
+## Keyboard, focus, and the accessibility tree on every view — 2026-12-16
+
+- ROADMAP v1.0 criterion: keyboard and screen-reader checks on all views, no horizontal overflow from 320 px. Checked on the local server (`npm start`, with its Content-Security-Policy), Chromium in the Claude desktop app, no policy violation.
+- Measured by a script in the page, at 320 × 720 and at 1024 px, light and dark theme, transitions turned off so that colours were final: the start page, **Slower run** with every job's steps and every `<details>` open, zoom 16×, **Failed run**, **Five-run history**, a pair replayed from the history, and an error banner. Before the fixes, the only findings were AUDIT A15–A17; after them, 0 problems in every view: no text below its contrast threshold, no control without a name or under 24 px, no reference to a missing id, one `h1` and no skipped heading level, no horizontal overflow, nothing past the right edge.
+- Focus rings measured against the panel behind them: amber 11.05:1 (light) and 11.27:1 (dark) on the replay's play button, slider, **Speed**, and **Zoom**; violet 15.53:1 and 14.68:1 on the form. Input borders 3.34:1 and 3.54:1.
+- Real keyboard: 70 presses of **Tab** through **Slower run** reached every enabled control with a 3 px ring and no trap. On a live cli/cli history (49390792792) started with **Enter** in the URL field, focus went to **Cancel**, then to the heading **History baseline** (before A14: the page body). **Enter** on **Cancel** during an fzf history put focus on **Analyze history** with **Cancelled. Nothing more is requested from GitHub.**; a run that does not exist put it on **Retry** with the error in an alert. The loading message changed with each stage in a status region, and the page was `aria-busy` while loading.
+- Accessibility tree read with the browser's tree: the outcome sentence is a status, each result section is a region named by its heading, the replay slider says **Replay time** with values such as **4:08 elapsed**, the readout under it is a status that is silent during playback, and each job's steps button says how many steps it shows and which job it belongs to.
+- Tests: 259 pass (5 new). Mutations caught: 7 in focus handling, 2 in the structure check, 1 in the focus-ring rule.
+- Not checked: a real screen reader (NVDA, Narrator, VoiceOver, TalkBack), Firefox and Safari, Windows High Contrast. The tree above is what the browser exposes, not what a screen reader says.
+
 ## 110 public runs, and what did not run — 2026-12-15
 
 - ROADMAP v1.0 criterion: at least 100 public runs across 15 repositories without an unexplained error. `npm run validate:public` analyzed 110 recent runs from 22 repositories with both **Previous successful run** and **Compare with history**, through `gh`, with the page's loaders, calculations, exports, and views (built in the test DOM). Details and the full list: [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
