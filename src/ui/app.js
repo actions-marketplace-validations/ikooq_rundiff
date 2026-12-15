@@ -274,7 +274,8 @@ export function mountApp(root, callbacks = {}) {
           h("div", { className: "mast-actions" }, [heroDemoButton, heroFailureButton, heroHistoryButton]),
         ]),
       ]),
-      h("div", { className: "mast-preview", attrs: { "aria-label": "Example: baseline finishes at 4 minutes 8 seconds; candidate finishes at 8 minutes" } }, [
+      // Read as its visible text: an aria-label on a plain div is ignored by screen readers.
+      h("div", { className: "mast-preview" }, [
         h("p", { className: "mast-preview-heading", text: "The same workflow. A different finish." }),
         h("div", { className: "mast-preview-row replay-baseline" }, [h("span", { text: "Baseline · 4:08" }), h("span", { className: "mast-preview-track" }, previewBaseline)]),
         h("div", { className: "mast-preview-row replay-candidate" }, [h("span", { text: "Candidate · 8:00" }), h("span", { className: "mast-preview-track" }, previewCandidate)]),
@@ -374,6 +375,27 @@ export function mountApp(root, callbacks = {}) {
     retryButton.hidden = busy || !state.lastRequest;
   }
 
+  /**
+   * Keyboard and screen-reader users lose their place when the focused control is disabled,
+   * hidden, or replaced, as Analyze is while loading. Only then is focus moved: to Cancel
+   * while loading, else to Retry after an error, else to the heading of the new result,
+   * else back to the form's main button. Focus the reader moved elsewhere is left alone.
+   */
+  function keepFocus() {
+    if (typeof document === "undefined") return;
+    const active = document.activeElement;
+    const lost = !active || active === document.body || active === document.documentElement ||
+      active.isConnected === false || active.disabled === true || active.hidden === true || Boolean(active.closest?.("[hidden]"));
+    if (!lost) return;
+    const visible = (node) => node && !node.hidden && !node.disabled && !node.closest?.("[hidden]");
+    const target = state.loading ? cancelButton
+      : state.error ? retryButton
+        : state.history ? results.querySelector(".history-intro")?.querySelector("h2")
+          : state.comparison ? results.querySelector(".summary")?.querySelector("h2")
+            : compareButton;
+    if (visible(target)) target.focus();
+  }
+
   function showError(message) {
     const body = errorBody;
     if (typeof message === "string" && message.trim()) {
@@ -441,7 +463,7 @@ export function mountApp(root, callbacks = {}) {
         } },
       }) : null,
       h("section", { className: "section summary", attrs: { "aria-labelledby": `${uid}-summary` } }, [
-        h("h2", { id: `${uid}-summary`, text: "Wall-clock change" }),
+        h("h2", { id: `${uid}-summary`, attrs: { tabindex: "-1" }, text: "Wall-clock change" }),
         h("div", { className: "figures" }, [
           figure("Baseline", summary.baseline, "neutral", "•"),
           figure("Candidate", summary.candidate, "neutral", "•"),
@@ -731,6 +753,7 @@ export function mountApp(root, callbacks = {}) {
         clearMarkdownFallback();
       }
       syncActions();
+      keepFocus();
     },
     /** A plain description of the current loading stage; never a made-up percentage. */
     setProgress(message) {

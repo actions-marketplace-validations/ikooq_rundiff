@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.22.1 keyboard focus and accessibility check
+
+- Every view was measured at 320 px and at desktop width in both themes, and walked with the keyboard. Fixed what it found: focus no longer falls to the page while an analysis loads (AUDIT A14), the replay's lists have a visible focus ring in the light theme (A15), an ignored label is gone (A16), and the image checkbox is a larger target (A17).
+- 259 tests pass. Not checked with a real screen reader; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-15 · v0.22.0 checked on 110 public runs ([PR 26](https://github.com/ikooq/rundiff/pull/26), [PR 27](https://github.com/ikooq/rundiff/pull/27))
 
 - `npm run validate:public` runs both analyses on recent public runs through `gh` and checks rows, durations, the replay, the exports, hidden names, and token-shaped text. On 110 runs from 22 repositories: 210 results, 10 refusals that say why, no unexplained error, which meets the v1.0 criterion of 100 runs across 15 repositories. See [PUBLIC-RUNS.md](PUBLIC-RUNS.md).

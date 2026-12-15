@@ -820,7 +820,7 @@ input[type=file]::file-selector-button {
   color:var(--night-text);
   font-weight:650
 }
-:is(.mast,.replay) :is(button,a,input,summary):focus-visible {
+:is(.mast,.replay) :is(button,input,select,textarea,a,summary):focus-visible {
   outline-color:var(--amber)
 }
 .summary {
@@ -1656,7 +1656,7 @@ input[type=file]::file-selector-button {
 
 /* v0.19: image download beside the other exports. */
 .image-actions {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:10px}
-.hide-names {display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;cursor:pointer}
+.hide-names {display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--muted);font-size:13px;cursor:pointer}
 .hide-names input {width:16px;height:16px;margin:0;accent-color:var(--primary-bg)}
 @media (max-width:760px) {
   .image-actions {justify-content:flex-start}

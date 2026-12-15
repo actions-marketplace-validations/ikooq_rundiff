@@ -2,7 +2,7 @@
 
 For the next person or agent who works on RunDiff. Read this, then [AGENTS.md](../AGENTS.md), [README.md](../README.md), [CONTRACT.md](CONTRACT.md), and the newest entries of [PROGRESS.md](PROGRESS.md). You should not need any earlier conversation.
 
-Last updated 2026-12-15, after the v0.22.0 release.
+Last updated 2026-12-16, for v0.22.1.
 
 ## What RunDiff is
 
@@ -22,7 +22,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | `main` | the commit that records the v0.22.0 public check, after PR 26 (public-run check and fixes) and PR 27 (Pages permission); Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main`; v0.22.0 shipped asset version `b2f685b9f319` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 254 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 259 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -95,4 +95,4 @@ In the owner's order of priority: correctness, data safety, reliability, usefuln
 
 1. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
 2. Rerun `npm run metrics` about a week after any public introduction and record the row in METRICS.md.
-3. Toward v1.0 (ROADMAP): screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag. The public-run criterion was met by v0.22.0 ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)); repeat `npm run validate:public` on the code that gets the tag.
+3. Toward v1.0 (ROADMAP): a real screen reader on every view (keyboard, focus, contrast, and 320 px were checked for v0.22.1; checklist scenario 36), and the Action in three real repositories before a Marketplace listing or a `v1` tag. The public-run criterion was met by v0.22.0 ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)); repeat `npm run validate:public` on the code that gets the tag.

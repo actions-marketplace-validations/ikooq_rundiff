@@ -42,6 +42,7 @@ const GRAPHIC = [
   ['candidate', 'track'], ['baseline', 'track'], ['candidate', 'surface'], ['baseline', 'surface'], ['ink', 'surface'],
   ['rule-strong', 'input-bg'], ['rule-strong', 'surface'], ['focus', 'paper'], ['focus', 'surface'], ['amber', 'midnight'],
   ['failure', 'surface'], ['error-rule', 'error-bg'], ['slower', 'history-warn-bg'],
+  ['amber', 'night-panel'],
 ];
 
 test('text and graphics meet WCAG contrast in the light and the dark theme', async () => {
@@ -59,4 +60,14 @@ test('text and graphics meet WCAG contrast in the light and the dark theme', asy
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('controls on the dark bands get the amber focus ring, the same set as everywhere else', async () => {
+  // --focus is a dark violet in the light theme: on the midnight replay and masthead it fell to 2.6:1.
+  const css = (await readFile(new URL('../../styles/app.css', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+  const elements = (selector) => selector.match(/:is\(([a-z,]+)\):focus-visible/)[1].split(',').sort();
+  const global = css.match(/^:is\([a-z,]+\):focus-visible \{/m);
+  const bands = css.match(/^:is\(\.mast,\.replay\) :is\([a-z,]+\):focus-visible \{\n  outline-color:var\(--amber\)/m);
+  assert.ok(global && bands, 'both focus rules exist');
+  assert.deepEqual(elements(bands[0]), elements(global[0]));
 });

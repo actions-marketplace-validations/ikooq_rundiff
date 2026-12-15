@@ -43,6 +43,6 @@ Plans, not promises. A version is released only after its tests, a browser check
 
 - Every analysis either shows a complete result or says exactly what is missing.
 - Tested on at least 100 public runs across 15 repositories without an unexplained error. Met on 2026-12-15 by the v0.22.0 code: 110 runs from 22 repositories ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)). Repeat it on the code that gets the `v1` tag.
-- Keyboard and screen-reader checks pass on all views; no horizontal overflow from 320 px.
+- Keyboard and screen-reader checks pass on all views; no horizontal overflow from 320 px. Keyboard, focus, the browser's accessibility tree, contrast, and 320 px were checked on every view on 2026-12-16 after the v0.22.1 fixes ([VALIDATION.md](VALIDATION.md)). Not met until a real screen reader has been used on them.
 - The Action has run in at least three real repositories.
 - Documentation matches the released behavior.

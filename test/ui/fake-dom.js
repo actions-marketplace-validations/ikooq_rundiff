@@ -65,6 +65,7 @@ function all(root, predicate, output = []) {
 /** Runs `run` with this DOM as `globalThis.document`, then restores the previous one. */
 export function withDocument(run) {
   const oldDocument = globalThis.document;
-  globalThis.document = { createElement: element, createTextNode: (text) => ({ nodeType: 3, textContent: text }) };
+  focused = null;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ nodeType: 3, textContent: text }), get activeElement() { return focused; } };
   try { return run(); } finally { globalThis.document = oldDocument; }
 }
