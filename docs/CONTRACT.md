@@ -201,6 +201,17 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - Additive change to `src/ui/player.js`: `advance(elapsedMs, maxMs, wallMs, speed, spanMs = maxMs)`, `play(fromMs, maxMs, speed, spanMs = maxMs)`, and `setSpan(spanMs)`. At 1× the moment crosses `spanMs` in `PLAY_SECONDS`; a missing or out-of-range span means the whole run, as before.
 - Zoom is page state only. It is not in share links, the Markdown summary, the HTML report, or exported images.
 
+## Views after v0.21.0
+
+`mountApp` and its returned methods are unchanged. Inside, it delegates to modules that can be built and tested without it:
+
+- `src/ui/form-check.js`: `validateUrls(baseline, candidate)` and `validateCandidateUrl(candidate)` return `{ ok, message, invalid }` (with the URLs when `ok`); `matchesRun(input, snapshot)` says whether a typed URL names the run on screen.
+- `src/ui/sections.js`: `renderRun`, `figure`, `option`, `renderDifferentJobs(different, uid)`, `renderFailures(run, uid)`, `renderStandsOut(investigation, uid)`, `renderWarnings(comparison, uid)`, and `historyWarnings(warnings)`. Each returns a node, or `null` when there is nothing to show.
+- `src/ui/history-view.js`: `renderHistory(history, { uid, onReplay })` returns the history section; `onReplay(runId)`, when given, adds a **Replay** button per earlier run.
+- `src/ui/jobs-view.js`: `createJobsView(uid)` keeps the sort and the open jobs of one mount, with `section(comparison)`, `reset()`, `clear()`, `onChange(select)`, `onClick(origin)`, and `onKeydown(event, origin)`; the first two handlers return `true` when the event was theirs.
+- `src/ui/replay-view.js`: `createReplayView(uid, { reducedMotion })` owns the player, the moment, the speed, and the zoom, with `load(comparison)`, `section()`, `pause(options)`, `onChange(select)`, `onInput(input)`, and `onClick(origin)`.
+- `src/ui/format.js` also exports `clockTime(ms)`, m:ss or h:mm:ss.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

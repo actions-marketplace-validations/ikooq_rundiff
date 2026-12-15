@@ -59,7 +59,7 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 
 ## Code risks
 
-- `src/ui/app.js` is 1,444 lines with pair, history, replay, and export UI in one closure. Changes are hard to review and test in isolation. Split by view before the v0.18 redesign (P2).
+- Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.
 - The run cache is bounded by run count (30), not size. Thirty runs of 1,000 jobs could hold tens of MB in one tab. Measure in `docs/PERFORMANCE.md` before changing (P3).
 - Error classification for history uses message patterns for invalid answers. New client messages must keep the words `invalid`, `inconsistent`, `incomplete`, or `duplicate`, or they are reported as a connection failure (P3; covered by one test).
 

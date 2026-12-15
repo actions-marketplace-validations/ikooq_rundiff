@@ -19,7 +19,7 @@ Plans, not promises. A version is released only after its tests, a browser check
 - Dark and light themes with a system default and a manual switch.
 - First screen with one URL field and three offline examples (slowdown, failure, history).
 - Coverage next to the headline figure (AUDIT A5); Replay with zoom, play/pause, speed, and reduced motion.
-- Split `src/ui/app.js` by view first. Started: DOM helpers, theme, and playback are separate modules; the views are still in `app.js`.
+- Split `src/ui/app.js` by view. DOM helpers, theme, and playback were split out in v0.18; the history, jobs, and replay views followed after v0.21.0.
 - Replay zoom was not done in v0.18; it shipped in v0.21.0.
 
 ## v0.19 · Sharing (released)
