@@ -1,5 +1,9 @@
 # RunDiff release and launch materials
 
+## v0.17.0: what stands out, first
+
+Every result now starts with a short list of observations: the jobs whose time changed most, with the step that changed most inside each, whether the run took longer or shorter than all earlier runs, job outcomes, jobs only in one run, how many jobs ran at once, and long stretches with no job running. The page, the Markdown summary, and the HTML report say the same thing. Nothing in it names a cause, and parallel job times are never added. A run in which no job started is now shown on its own after two requests instead of up to fourteen. Measurements are in [VALIDATION.md](VALIDATION.md) and [PERFORMANCE.md](PERFORMANCE.md).
+
 ## v0.16.0: history survives a missing run
 
 One earlier run that GitHub could not return, because it was deleted, failed, or the connection dropped, used to end the whole history and discard the four that had loaded. RunDiff now compares with the runs that loaded and says first which were not: `Compared with 4 of 5 earlier successful runs.` After a quota answer it stops requesting and shows when the limit resets. Each run also keeps its branch, trigger, workflow, and source repository, so a shared link of two runs from different branches now warns about it. Loading names its stage and can be cancelled; an error offers Retry and the offline example. Measurements and limits are in [VALIDATION.md](VALIDATION.md); open findings are in [AUDIT.md](AUDIT.md).
