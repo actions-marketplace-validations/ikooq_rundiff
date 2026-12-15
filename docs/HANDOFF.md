@@ -2,7 +2,7 @@
 
 For the next person or agent who works on RunDiff. Read this, then [AGENTS.md](../AGENTS.md), [README.md](../README.md), [CONTRACT.md](CONTRACT.md), and the newest entries of [PROGRESS.md](PROGRESS.md). You should not need any earlier conversation.
 
-Last updated 2026-12-15, after v0.21.0.
+Last updated 2026-12-15, after the view split that followed v0.21.0.
 
 ## What RunDiff is
 
@@ -19,8 +19,8 @@ Timing differences are observations. RunDiff never claims a cause.
 | | |
 | --- | --- |
 | Version | 0.21.0 (`package.json`); tag `v0.21.0` is on the commit that records its public check |
-| `main` | the v0.21.0 release commit at the time of writing; Checks and Pages passed |
-| Pages | publishes `dist/` from every push to `main`; asset version `b30f256d2f85` since v0.21.0 |
+| `main` | the commit that records the view split (PR 25), after the v0.21.0 release; Checks and Pages passed |
+| Pages | publishes `dist/` from every push to `main`; asset version `5f791319eed0` since the view split (v0.21.0 shipped `b30f256d2f85`) |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
 | Tests | 241 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |

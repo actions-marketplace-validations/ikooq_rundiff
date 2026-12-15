@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · Views split out of app.js
+## 2026-12-15 · Views split out of app.js ([PR 25](https://github.com/ikooq/rundiff/pull/25))
 
 - `src/ui/app.js` went from 1,628 to 796 lines. The history, jobs, and replay views, the shared result sections, and the URL checks are modules of their own (AUDIT code risks). Nothing on the page was meant to change.
 - Five new tests build each view without `mountApp`; 241 tests pass. `npm test` now runs `test/**/*.test.js`. Every scenario that needs no network was rerun in the browser on the local server; see [VALIDATION.md](VALIDATION.md).
+- Merged as `afcb7ac`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49545806301) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49545806240) passed; the public demo serves the new modules at asset version `5f791319eed0`, and its offline examples and a live **Previous successful run** worked. No release: nothing on the page changed.
 
 ## 2026-12-15 · v0.21.0 replay zoom ([PR 24](https://github.com/ikooq/rundiff/pull/24))
 
