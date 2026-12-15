@@ -84,15 +84,14 @@ npm start         # http://127.0.0.1:4173 with a CSP header
 - **`workflow_run` workflows run only from the default branch**, so a changed `rundiff.yml` takes effect after merge.
 - **GitHub Markdown links issue numbers and mentions.** `safeText` breaks `@name`, `#123`, `GH-123`, issue and pull request paths, and emoji codes with a zero-width space. Test new Markdown through GitHub's renderer (`gh api -X POST markdown`).
 - **The anonymous quota runs out during browser checks.** A history cost 8–10 requests in the last check. Prefer the offline examples and snapshots.
-- **The public demo has no Content-Security-Policy**, though the local server sends one. See the notes in BROWSER-CHECKLIST.md.
+- **The page's Content-Security-Policy is a `<meta>` element**, because Pages cannot send headers (since v0.20.2; AUDIT A9). It comes from `scripts/csp.js`, and tests keep `index.html`, the build, and the local server's header equal. It also blocks a test script's `fetch` of anything but `api.github.com`, including `blob:` download URLs; BROWSER-CHECKLIST.md says how to work around it.
 
 ## What comes next
 
 In the owner's order of priority: correctness, data safety, reliability, usefulness, UX, performance, looks, reaching users, features.
 
-1. Decide whether to add a CSP `<meta>` element to `index.html` so the public demo matches the local server.
-2. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
-3. A metrics script that reads repository traffic, stars, and releases through `gh`, with no tracking in the app. Record results in METRICS.md.
-4. Replay zoom (ROADMAP v0.18, not done).
-5. Split the remaining views out of `src/ui/app.js` (AUDIT code risks).
-6. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.
+1. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
+2. A metrics script that reads repository traffic, stars, and releases through `gh`, with no tracking in the app. Record results in METRICS.md.
+3. Replay zoom (ROADMAP v0.18, not done).
+4. Split the remaining views out of `src/ui/app.js` (AUDIT code risks).
+5. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.

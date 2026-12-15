@@ -17,6 +17,7 @@ An HTTP check of the page, such as `curl`, does not count as a pass for any scen
 - **Quota:** the whole list uses about 40 anonymous requests. Check what is left first with `curl -s https://api.github.com/rate_limit`. Runs read once are cached for the rest of the page's life, so later scenarios that reuse them cost less.
 - **After a release:** the browser may serve the previous version from its cache for a few minutes. Reload until every script and style carries the new `?v=` value, then start.
 - **Runs used below:** ikooq/rundiff runs 49527622798 (a history with different jobs), 49522160226 and 49522401802 (earlier successes on `main`), 49528865797 (the first run of a branch), 49527693985 (the first run of a workflow), and 49529300163 (a recent run with five earlier successes). Any public runs with the same properties will do.
+- **The page's policy applies to test scripts too.** Since v0.20.2 a script in the page cannot `fetch` anything but `api.github.com`: not the example files, not other sites, and not the `blob:` URL of a download. Give files to the import fields with a `DataTransfer`, and read a download by wrapping `URL.createObjectURL` to keep its `Blob`. The console then shows the refused requests; they come from the test, not the app.
 - **Clipboard and downloads in automation:** a script can replace `navigator.clipboard` and intercept the download link to read what would be copied or saved. When it does, say so in the result: the real permission prompt and the saved file are then not tested.
 
 ## Scenarios
@@ -101,6 +102,6 @@ The local server (`npm start`, source files) passed scenarios 1–4 and the HTML
 
 ### Notes from this run
 
-- **The public demo sends no Content-Security-Policy.** `scripts/serve.js` sends one (`connect-src https://api.github.com`, `script-src 'self'`, …), but GitHub Pages cannot set headers and `index.html` has no CSP `<meta>` element. The app renders imported text with `textContent`, so this is defense in depth, not a known hole.
+- **The public demo sent no Content-Security-Policy** (AUDIT A9). `scripts/serve.js` sent one, but GitHub Pages cannot set headers and `index.html` had no CSP `<meta>` element. The app renders imported text with `textContent`, so this was defense in depth, not a known hole. Fixed in v0.20.2: `index.html` carries the same policy.
 - **Copy share link stays disabled while a run URL is typed and an example is shown.** This is intended: the link would not match what is on the screen. Clearing the field enables it, which copied `?demo=slowdown`. The page does not say why the button is disabled.
 - **Not covered:** Firefox and Safari, a screen reader, the browser's real clipboard permission prompt, saving files to disk, and opening the report with the network actually off.
