@@ -100,6 +100,8 @@ Run in Chromium, in the Claude desktop app's built-in browser, by script and wit
 
 The local server (`npm start`, source files) passed scenarios 1–4 and the HTML and PNG exports with no API request. Its CSP refused the test script's own `fetch` of the example files, so scenario 24 was run only on Pages.
 
+**Recheck after v0.20.2,** when the public demo gained the same policy: scenarios 1–4, 13–16, 19, 21, 23, 24 (files given with a `DataTransfer`), 29, 31, and 32 passed on Pages, with no policy violation from the app. Scenario 8 passed after the anonymous quota reset; before it, the page showed GitHub's limit message. See VALIDATION.md.
+
 ### Notes from this run
 
 - **The public demo sent no Content-Security-Policy** (AUDIT A9). `scripts/serve.js` sent one, but GitHub Pages cannot set headers and `index.html` had no CSP `<meta>` element. The app renders imported text with `textContent`, so this was defense in depth, not a known hole. Fixed in v0.20.2: `index.html` carries the same policy.

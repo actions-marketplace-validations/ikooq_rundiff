@@ -5,6 +5,8 @@
 - **Content-Security-Policy on GitHub Pages:** the public demo now carries the same policy as the local server, in a `<meta>` element because Pages cannot send headers. The page may connect only to `api.github.com`, loads only its own scripts and styles, and runs nothing inline (AUDIT A9, found in the new 33-scenario browser checklist). Pages still cannot forbid framing; the local server does.
 - **Handoff and checklist:** [HANDOFF.md](HANDOFF.md) for the next maintainer, and [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md) with 33 scenarios and their last result.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49534288817) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49534288713) passed on the merge commit, and a public browser check with a live analysis followed.
+
 ## v0.20.1: say which new jobs are named
 
 - **Clearer warning:** when different jobs ran, the warning names only the jobs still running after the other side had ended, because only those can explain the difference, and now says so: `Only in the candidate and still running after the earlier runs ended: test (24).` Before, one name read as if it were the only new job (AUDIT A8, found in the v0.20.0 check). The same sentence appears in the page, Markdown, HTML reports, and the GitHub Action's summary.
