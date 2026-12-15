@@ -248,6 +248,8 @@ npm run smoke:live -- BASELINE_RUN_URL CANDIDATE_RUN_URL
 - Ownership and integration: [docs/PLAN.md](docs/PLAN.md)
 - Agent instructions: [AGENTS.md](AGENTS.md)
 - Validation evidence: [docs/VALIDATION.md](docs/VALIDATION.md)
+- Browser checklist of 33 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
+- Handoff for the next maintainer or agent: [docs/HANDOFF.md](docs/HANDOFF.md)
 - Reproducible public examples: [docs/CASES.md](docs/CASES.md)
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)
 - Technical launch and short-post drafts: [docs/LAUNCH.md](docs/LAUNCH.md)
