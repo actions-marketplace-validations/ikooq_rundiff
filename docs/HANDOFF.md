@@ -62,6 +62,7 @@ npm run check     # syntax of every JavaScript file
 npm test          # all tests
 npm run build     # dist/ as Pages serves it
 npm start         # http://127.0.0.1:4173 with a CSP header
+npm run metrics   # repository counts through gh; see METRICS.md
 ```
 
 `node scripts/snapshot.js <run URL> <file.json>` saves a public run for import. Live scripts use the anonymous API quota (60 requests an hour for your IP address); check it with `curl -s https://api.github.com/rate_limit`.
@@ -91,7 +92,7 @@ npm start         # http://127.0.0.1:4173 with a CSP header
 In the owner's order of priority: correctness, data safety, reliability, usefulness, UX, performance, looks, reaching users, features.
 
 1. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
-2. A metrics script that reads repository traffic, stars, and releases through `gh`, with no tracking in the app. Record results in METRICS.md.
+2. Rerun `npm run metrics` about a week after any public introduction and record the row in METRICS.md.
 3. Replay zoom (ROADMAP v0.18, not done).
 4. Split the remaining views out of `src/ui/app.js` (AUDIT code risks).
 5. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.
