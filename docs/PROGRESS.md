@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.22.3 share links say what they do
+## 2026-12-16 · v0.22.3 share links say what they do ([PR 30](https://github.com/ikooq/rundiff/pull/30))
 
 - A run share link now says under the field that nothing is requested from GitHub until the reader chooses to analyze, and **Copy share link** has a hint that says why it is disabled or what its link holds (AUDIT UX). A copy that worked is no longer shown in red (AUDIT A19).
 - 266 tests pass. Checked in the browser at desktop width and 320 px in both themes; see [VALIDATION.md](VALIDATION.md).
+- Merged as `5d9078a`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49631522181) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49631522148) passed, and a share link was opened on the public demo at desktop width and 390 px.
 
 ## 2026-12-16 · v0.22.2 failures named by kind ([PR 29](https://github.com/ikooq/rundiff/pull/29))
 

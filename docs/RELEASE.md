@@ -7,6 +7,8 @@
 - **Success looks like success:** **Share link copied** and **Markdown summary copied** are in the text colour, not the red of an error.
 - The Action stays pinned to v0.20.1.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49631522181) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49631522148) passed on merge commit `5d9078a`, and a history share link was opened on the public demo: the note showed, nothing was requested until **Analyze history**, and the hint explained the disabled button at 390 px.
+
 ## v0.22.2: say why a run did not load
 
 - **Too large, said plainly:** a run with more than 20,000 jobs and steps together stops loading at the page that passes the limit, instead of after all of them, and says `This run has more than 20,000 jobs and steps together, the most RunDiff reads.` Before, it spoke of a snapshot nobody had imported, and an earlier run of that size was listed as **GitHub could not be reached**.
