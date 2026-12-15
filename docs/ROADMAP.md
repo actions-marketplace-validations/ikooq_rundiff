@@ -28,7 +28,7 @@ Plans, not promises. A version is released only after its tests, a browser check
 - PNG/SVG export without dependencies, with an option to hide names.
 - `?demo=slowdown|failure|history` links.
 
-## v0.20 · GitHub Action preview (in review)
+## v0.20 · GitHub Action preview (released)
 
 - Research with sources first: [ACTION-RESEARCH.md](ACTION-RESEARCH.md).
 - Reuse `src/` to write a job summary for `workflow_run` or an explicit run ID. Informational, `actions: read` only, no PAT, no checkout of untrusted code, no PR comments. See [ACTION.md](ACTION.md).

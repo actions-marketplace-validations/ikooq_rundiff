@@ -47,6 +47,11 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Found in the v0.18.0 public check on ikooq/rundiff run 48256689554: earlier runs took 10 to 18 s, most of them exactly 18 s, so the median absolute deviation is zero and **What stands out** says `They typically differed from their median by 0 ms.` GitHub timestamps have one-second resolution.
 - Fixed: under a second of deviation the sentence reads `At least half of them took within a second of their median.`; with all runs within a second, `They all took the same time, to within a second.`; with one earlier run there is no variation sentence, and it reads `the one timed earlier run`.
 
+### A8 · P3 · The different-jobs warning lists only some new jobs — open
+
+- Found in the v0.20.0 check on ikooq/rundiff run 49527622798. The earlier runs had one job, `test`; this run had `action`, `test (22)`, and `test (24)`. The warning reads `Only in the candidate: test (24).`, because it names only jobs still running after the earlier runs had ended: those can explain extra elapsed time. The rule is sound, but the sentence reads as if `test (24)` were the only new job.
+- Proposed: say what the list is, for example `Only in the candidate, and still running after the earlier runs ended: test (24).`, or name every unmatched job and mark the late ones.
+
 ## Code risks
 
 - `src/ui/app.js` is 1,444 lines with pair, history, replay, and export UI in one closure. Changes are hard to review and test in isolation. Split by view before the v0.18 redesign (P2).

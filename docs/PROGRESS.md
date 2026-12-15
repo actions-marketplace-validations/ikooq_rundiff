@@ -2,7 +2,7 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.20 GitHub Action preview (branch `feat/action`)
+## 2026-12-15 · v0.20.0 GitHub Action preview ([PR 19](https://github.com/ikooq/rundiff/pull/19))
 
 - Research with sources: [ACTION-RESEARCH.md](ACTION-RESEARCH.md). `node24`, `actions: read`, no build step, no checkout, escaped summary, nothing imported in the log.
 - `action.yml` and `action/` reuse the web app's loaders and Markdown. Twelve tests cover inputs, the token boundary, workflow-command escaping, summaries, outputs, errors, and hostile names that grow when escaped.
@@ -10,7 +10,8 @@ Newest first. Each entry says what is verified, not what is planned.
 - A local run against ikooq/rundiff run 49522160226 (anonymous, 8 requests) wrote the expected summary and outputs.
 - The `action` job passed on a real runner for `68f3974` and `167a7fb` (Node 22 and 24 tests too).
 - `.github/workflows/rundiff.yml` runs the documented example on this repository's own Checks runs, pinned to `167a7fb`.
-- Open: pull request, merge, and the first `workflow_run` summary on main.
+- Merged as `931c8fb`. CI, Pages publication, the first `workflow_run` summary on main, and the public check passed. Released as v0.20.0.
+- Not done: Marketplace listing and a `v1` tag (wait for real repositories), GitHub Enterprise, runners behind a proxy. Found: the different-jobs warning names only jobs that ran past the earlier runs (AUDIT A8).
 
 ## 2026-12-15 · v0.19.0 sharing ([PR 18](https://github.com/ikooq/rundiff/pull/18))
 

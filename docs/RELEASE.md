@@ -2,9 +2,11 @@
 
 ## v0.20.0: the same comparison in GitHub Actions (preview)
 
-- **GitHub Action:** after each run of a workflow, a `workflow_run` workflow with `uses: ikooq/rundiff@FULL_COMMIT_SHA` writes the RunDiff summary to its job summary: elapsed time against up to five earlier successes, what failed first, the jobs that changed most, and warnings. Outputs give the numbers for a threshold of your own.
+- **GitHub Action:** after each run of a workflow, a `workflow_run` workflow with `uses: ikooq/rundiff@167a7fbcc89fc3c01613749f597073eaacaf83ea` writes the RunDiff summary to its job summary: elapsed time against up to five earlier successes, what failed first, the jobs that changed most, and warnings. Outputs give the numbers for a threshold of your own.
 - **Safe by default:** `actions: read` and the job's own token only; it checks out and runs nothing from the analyzed run, does not comment on pull requests, and keeps imported names out of the log. Private repositories work; their summaries have no link to the web app.
 - **Preview:** not in the Marketplace and no `v1` tag. Pin the commit SHA above. Research and sources: [ACTION-RESEARCH.md](ACTION-RESEARCH.md); usage: [ACTION.md](ACTION.md).
+
+On the merge commit, [Checks](https://github.com/ikooq/rundiff/actions/runs/49527622798) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49527622920) passed, and the first [RunDiff workflow_run](https://github.com/ikooq/rundiff/actions/runs/49527693985) summarized that Checks run. Details are in [VALIDATION.md](VALIDATION.md).
 
 ## v0.19.0: share what changed
 
