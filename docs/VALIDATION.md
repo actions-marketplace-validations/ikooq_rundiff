@@ -1,5 +1,15 @@
 # RunDiff validation record
 
+## Partial history and run context — 2026-12-15
+
+- Problem 1: history loaded the five earlier runs with `Promise.all`, so one earlier run that failed (deleted, HTTP 404, 5xx, invalid JSON, network) ended the whole analysis, and the four that loaded were discarded. A quota answer mid-way did the same, while the other request of the pair was still spent.
+- Problem 2: a snapshot kept no branch, trigger, or workflow ID. The branch warning existed only when RunDiff itself had chosen the baseline, so opening a shared link of two runs from different branches showed no warning.
+- After the change, with an authenticated read-only transport, on a [cli/cli Code Scanning run](https://github.com/cli/cli/actions/runs/49358614114): the full history loaded 5 of 5 in 9 requests. With the job list of the third earlier run answering 404, the result kept the other four and its first warning read `Compared with 4 of 5 earlier successful runs. Not loaded: #49044799377 (not found).` The Markdown summary reads `4 timed of 4 loaded (1 more found but not loaded)`.
+- That run compared with a [pull request run of the same workflow](https://github.com/cli/cli/actions/runs/49382661652) now warns `Different branches` and `Different triggers`, from the runs themselves.
+- Local server in the browser at 390 px, anonymous, with one GitHub answer replaced in the page: the same 404 case showed the 4-of-5 notice under **Read before sharing** and `1 more could not be loaded` under the range. Cancel during loading left no result, made no further request, and offered Retry. A replaced quota answer showed `resets at 07:19 UTC, in about 45 minutes` with **Retry** and **Try the offline example**. The shared two-run link showed both context warnings. No console errors and no horizontal overflow.
+- Tests cover 5 of 5, 4 of 5, 1 of 5, none loaded, a quota answer mid-way and at the start, a failed candidate, network and invalid answers, cancellation, a retry, progress counts, both previous-mode failures, context capture, older and malformed snapshots, context warnings, a shared link, and escaping of hostile branch names.
+- Local verification: `npm run check` checked 54 JavaScript files, `npm test` passed 164 tests, and `npm run build` produced the static site.
+
 ## Export durations — 2026-12-15
 
 - Problem: 52 runs from 10 public repositories were analyzed, choosing cancelled, timed-out, unstarted, approval-waiting, scheduled, manual, and successful pull request runs. Every Markdown summary wrote durations as seconds with two decimals, such as `8677.00 s` for a run the page showed as `2 h 24 m 37 s`, and the HTML report did the same. GitHub reports whole seconds, so the decimals were false precision.

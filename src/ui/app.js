@@ -233,12 +233,18 @@ export function mountApp(root, callbacks = {}) {
   const onImport = typeof callbacks.onImport === "function" ? callbacks.onImport : null;
   const onExport = typeof callbacks.onExport === "function" ? callbacks.onExport : null;
   const onCopyMarkdown = typeof callbacks.onCopyMarkdown === "function" ? callbacks.onCopyMarkdown : null;
+  const onCancel = typeof callbacks.onCancel === "function" ? callbacks.onCancel : null;
   const controller = new AbortController();
   const listen = (node, type, fn) => node.addEventListener(type, fn, { signal: controller.signal });
 
   const state = {
     destroyed: false,
     loading: false,
+    // What loading is doing now, and a note to keep once it stops (such as a cancellation).
+    progress: "",
+    notice: "",
+    // The last live request, so an error can offer to run it again.
+    lastRequest: null,
     error: null,
     comparison: null,
     history: null,
@@ -395,12 +401,18 @@ export function mountApp(root, callbacks = {}) {
   ]);
 
   const loadStatus = h("p", { className: "loading", attrs: { role: "status" } });
+  const cancelButton = h("button", { className: "secondary cancel-action", type: "button", text: "Cancel", hidden: true });
+  const loadRow = h("div", { className: "loading-row" }, [loadStatus, cancelButton]);
+  const retryButton = h("button", { className: "secondary", type: "button", text: "Retry", hidden: true });
+  const offlineButton = h("button", { className: "secondary", type: "button", text: "Try the offline example" });
+  const errorBody = h("p", { className: "banner-body" });
   const errorBanner = h("div", { className: "banner-error", hidden: true }, [
     h("p", { className: "banner-title" }, [
       h("span", { className: "mark", attrs: { "aria-hidden": "true" }, text: "✕" }),
       h("span", { text: " Could not compare" }),
     ]),
-    h("p", { className: "banner-body" }),
+    errorBody,
+    h("div", { className: "banner-actions" }, [retryButton, offlineButton]),
   ]);
   const outcome = h("p", { className: "outcome", attrs: { role: "status" } });
   const results = h("div", { className: "results" });
@@ -420,13 +432,20 @@ export function mountApp(root, callbacks = {}) {
       ]),
     ]),
     form,
-    loadStatus,
+    loadRow,
     errorBanner,
     outcome,
     results,
   );
 
-  function setFormStatus(message, invalid = []) {
+  /** An example or an import is not a request to repeat, and replaces any earlier notice. */
+  function forgetRequest() {
+    state.lastRequest = null;
+    state.notice = "";
+    syncActions();
+  }
+
+    function setFormStatus(message, invalid = []) {
     formStatus.textContent = message ?? "";
     for (const input of [baselineUrl, candidateUrl]) input.removeAttribute("aria-invalid");
     if (invalid.includes("baseline")) baselineUrl.setAttribute("aria-invalid", "true");
@@ -486,11 +505,15 @@ export function mountApp(root, callbacks = {}) {
       : "Export is available after a comparison is shown.";
     root.setAttribute("aria-busy", busy ? "true" : "false");
     results.classList.toggle("is-loading", busy);
-    loadStatus.textContent = busy ? "Comparing runs. Runs with many jobs can take a minute or more." : "";
+    loadStatus.textContent = busy
+      ? `${state.progress || "Comparing runs."} Runs with many jobs can take a minute or more.`
+      : state.notice;
+    cancelButton.hidden = !busy || !onCancel || !state.lastRequest;
+    retryButton.hidden = busy || !state.lastRequest;
   }
 
   function showError(message) {
-    const body = errorBanner.querySelector(".banner-body");
+    const body = errorBody;
     if (typeof message === "string" && message.trim()) {
       state.error = message;
       body.textContent = message;
@@ -886,7 +909,7 @@ export function mountApp(root, callbacks = {}) {
         ]),
         renderDifferentJobs(history.differentJobs),
         renderFailures(history.candidate),
-        h("p", { className: "history-spread", text: `Earlier elapsed range: ${formatDuration(history.baselineMinMs)}–${formatDuration(history.baselineMaxMs)}. ${history.sampleCount}/${history.discoveredCount} discovered runs have known elapsed time.` }),
+        h("p", { className: "history-spread", text: `Earlier elapsed range: ${formatDuration(history.baselineMinMs)}–${formatDuration(history.baselineMaxMs)}. ${history.sampleCount}/${history.discoveredCount} loaded runs have known elapsed time.${history.unavailableCount ? ` ${history.unavailableCount} more could not be loaded.` : ""}` }),
         h("section", { className: "history-chart", attrs: { "aria-label": "Individual elapsed run times" } }, [
           h("h3", { text: "Every measured run" }),
           h("p", { className: "note", text: "Each row is one run; dots share the same elapsed-time scale. Unknown times have no dot." }),
@@ -1073,8 +1096,11 @@ export function mountApp(root, callbacks = {}) {
         return;
       }
       setFormStatus("");
-      if (state.mode === "history") onCompareHistory?.({ candidateUrl: check.candidateUrl });
-      else onComparePrevious?.({ candidateUrl: check.candidateUrl });
+      const request = state.mode === "history"
+        ? () => onCompareHistory?.({ candidateUrl: check.candidateUrl })
+        : () => onComparePrevious?.({ candidateUrl: check.candidateUrl });
+      state.lastRequest = request;
+      request();
       return;
     }
     const check = validateUrls(baselineUrl.value, candidateUrl.value);
@@ -1089,7 +1115,25 @@ export function mountApp(root, callbacks = {}) {
       return;
     }
     setFormStatus("");
-    onCompare?.({ baselineUrl: check.baselineUrl, candidateUrl: check.candidateUrl });
+    state.lastRequest = () => onCompare?.({ baselineUrl: check.baselineUrl, candidateUrl: check.candidateUrl });
+    state.lastRequest();
+  });
+
+  listen(cancelButton, "click", () => {
+    if (state.destroyed || !state.loading) return;
+    onCancel?.();
+  });
+
+  listen(retryButton, "click", () => {
+    if (state.destroyed || state.loading || !state.lastRequest) return;
+    state.lastRequest();
+  });
+
+  listen(offlineButton, "click", () => {
+    if (state.destroyed || state.loading) return;
+    forgetRequest();
+    if (state.mode === "history") onHistoryDemo?.();
+    else onDemo?.();
   });
 
   listen(pairModeButton, "click", () => {
@@ -1130,6 +1174,7 @@ export function mountApp(root, callbacks = {}) {
 
   listen(demoButton, "click", () => {
     if (state.destroyed || state.loading) return;
+    forgetRequest();
     setFormStatus("");
     if (state.mode === "history") onHistoryDemo?.();
     else onDemo?.();
@@ -1137,6 +1182,7 @@ export function mountApp(root, callbacks = {}) {
 
   listen(heroDemoButton, "click", () => {
     if (state.destroyed || state.loading) return;
+    forgetRequest();
     state.mode = "pair";
     syncActions();
     onDemo?.();
@@ -1147,6 +1193,7 @@ export function mountApp(root, callbacks = {}) {
 
   listen(heroHistoryButton, "click", () => {
     if (state.destroyed || state.loading) return;
+    forgetRequest();
     state.mode = "history";
     syncActions();
     onHistoryDemo?.();
@@ -1157,6 +1204,7 @@ export function mountApp(root, callbacks = {}) {
 
   listen(importButton, "click", () => {
     if (state.destroyed || state.loading) return;
+    forgetRequest();
     refreshFileNames();
     const baseline = selectedFile(baselineFile);
     const candidate = selectedFile(candidateFile);
@@ -1333,7 +1381,23 @@ export function mountApp(root, callbacks = {}) {
     setLoading(isLoading) {
       if (state.destroyed) return;
       state.loading = isLoading === true;
-      if (state.loading) clearMarkdownFallback();
+      state.progress = "";
+      if (state.loading) {
+        state.notice = "";
+        clearMarkdownFallback();
+      }
+      syncActions();
+    },
+    /** A plain description of the current loading stage; never a made-up percentage. */
+    setProgress(message) {
+      if (state.destroyed || !state.loading) return;
+      state.progress = typeof message === "string" ? message : "";
+      syncActions();
+    },
+    /** A short note shown after loading stops, such as a cancellation. */
+    setNotice(message) {
+      if (state.destroyed) return;
+      state.notice = typeof message === "string" ? message : "";
       syncActions();
     },
     setError(message) {

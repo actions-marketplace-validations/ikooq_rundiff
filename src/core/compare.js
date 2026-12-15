@@ -290,6 +290,49 @@ function alignItems(baselineItems, candidateItems, keyPrefix, onAmbiguous) {
  * @param {Record<string, unknown>} candidate
  * @returns {Record<string, unknown>}
  */
+/** Branch names can be long; keep both ends so similar names stay distinct. */
+function shortName(value, limit = 48) {
+  const text = String(value);
+  return text.length <= limit ? text : `${text.slice(0, limit - 17)}…${text.slice(-16)}`;
+}
+
+export const DIFFERENT_BRANCHES = 'Different branches:';
+
+/**
+ * Warnings about where two runs came from. They are computed from the runs
+ * themselves, so a shared link or an older caller cannot drop them. Unknown
+ * context (older snapshots) produces no warning rather than a guess.
+ */
+export function contextWarnings(baseline, candidate) {
+  const before = baseline.context;
+  const after = candidate.context;
+  if (!before || !after) return [];
+  const known = key => before[key] !== null && after[key] !== null;
+  const warnings = [];
+  if (known('workflowId') && before.workflowId !== after.workflowId && baseline.workflowName === candidate.workflowName) {
+    warnings.push(`Different workflow files: both runs are named "${shortName(candidate.workflowName)}", but GitHub reports different workflows (${before.workflowId} and ${after.workflowId}).`);
+  }
+  if (known('headRepository') && before.headRepository !== after.headRepository) {
+    warnings.push(`Different source repositories: the baseline ran code from ${before.headRepository}, the candidate from ${after.headRepository}.`);
+  }
+  if (known('branch') && before.branch !== after.branch) {
+    warnings.push(`${DIFFERENT_BRANCHES} the baseline ran on "${shortName(before.branch)}", the candidate on "${shortName(after.branch)}". Their code and triggers may run different jobs.`);
+  }
+  if (known('event') && before.event !== after.event) {
+    warnings.push(`Different triggers: the baseline was started by ${before.event}, the candidate by ${after.event}. Triggers can select different jobs.`);
+  }
+  return warnings;
+}
+
+/**
+ * Put a search note (why the baseline comes from another branch) first. It
+ * explains the branch difference, so the generic branch warning is dropped.
+ */
+export function withSearchNote(comparison, note) {
+  if (!note) return comparison;
+  return { ...comparison, warnings: [note, ...comparison.warnings.filter(warning => !warning.startsWith(DIFFERENT_BRANCHES))] };
+}
+
 export function compareRuns(baseline, candidate) {
   validateSnapshot(baseline, 'baseline');
   validateSnapshot(candidate, 'candidate');
@@ -318,6 +361,7 @@ export function compareRuns(baseline, candidate) {
       `Workflow names differ: baseline "${String(baseline.workflowName ?? '')}" vs candidate "${String(candidate.workflowName ?? '')}".`
     );
   }
+  for (const warning of contextWarnings(baseline, candidate)) addWarning(warning);
   if (baseline.status !== 'completed') {
     addWarning(`Baseline run status is "${String(baseline.status ?? 'unknown')}" (not completed).`);
   }

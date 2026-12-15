@@ -1,0 +1,41 @@
+# RunDiff roadmap
+
+Plans, not promises. A version is released only after its tests, a browser check, and a public Pages check. Findings behind each item are in [AUDIT.md](AUDIT.md).
+
+## v0.16 · Reliable loading (in review)
+
+- Keep the earlier runs that loaded when others fail, and say which are missing and why.
+- Stop requesting after a quota answer; show when the limit resets.
+- Keep each run's workflow, branch, trigger, and source repository, so every comparison warns when they differ.
+- Name the loading stage; Cancel, Retry, and the offline example.
+
+## v0.17 · Investigation summary
+
+- A pure `src/core/investigation.js`: ranked changes (absolute and relative, deterministic ties), historical spread (median, range, coverage, small-sample caveats), failure overview, and parallelism (concurrency, idle gaps) without critical-path or queueing claims.
+- Skip baseline loading for runs in which no job started (AUDIT A4).
+
+## v0.18 · Redesign
+
+- Dark and light themes with a system default and a manual switch.
+- First screen with one URL field and three offline examples (slowdown, failure, history).
+- Coverage next to the headline figure (AUDIT A5); Replay with zoom, play/pause, speed, and reduced motion.
+- Split `src/ui/app.js` by view first.
+
+## v0.19 · Sharing
+
+- Better Markdown with a metric table and the largest changes; less escaping (AUDIT A6).
+- PNG/SVG export without dependencies, with an option to hide names.
+- `?demo=slowdown|failure|history` links.
+
+## v0.20 · GitHub Action (research first)
+
+- Reuse `src/core` to write a Job Summary for `workflow_run` or an explicit run ID. Informational by default, minimal permissions, no PAT, no checkout of untrusted code, no PR comments by default.
+- Not published to the Marketplace, and no `@v1` advertised, before it works in a real repository.
+
+## v1.0 criteria
+
+- Every analysis either shows a complete result or says exactly what is missing.
+- Tested on at least 100 public runs across 15 repositories without an unexplained error.
+- Keyboard and screen-reader checks pass on all views; no horizontal overflow from 320 px.
+- The Action has run in at least three real repositories.
+- Documentation matches the released behavior.

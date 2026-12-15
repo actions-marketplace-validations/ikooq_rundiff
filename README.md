@@ -83,7 +83,13 @@ For example, [this pallets/flask pull request run](https://ikooq.github.io/rundi
 
 ### Runs without a baseline
 
-Some runs have nothing to compare with: the workflow never succeeded on either branch, only reruns succeeded, the fork was deleted, the search reached its limit, or GitHub does not list earlier runs because the organization requires the workflow. **Compare with history** then shows the run on its own: elapsed time, what failed first, its jobs, and the reason there is no baseline. Markdown and HTML exports work too. Without a baseline, RunDiff does not say whether the run was unusual. Network and quota problems are still reported as errors.
+Some runs have nothing to compare with: the workflow never succeeded on either branch, only reruns succeeded, the fork was deleted, the search reached its limit, or GitHub does not list earlier runs because the organization requires the workflow. **Compare with history** then shows the run on its own: elapsed time, what failed first, its jobs, and the reason there is no baseline. Markdown and HTML exports work too. Without a baseline, RunDiff does not say whether the run was unusual. Network and quota problems with the pasted run itself are still reported as errors.
+
+### Earlier runs that cannot be loaded
+
+If some earlier successes are found but cannot be loaded (deleted, an error from GitHub, an invalid answer, or no connection), RunDiff compares with the ones that did load and says so first: `Compared with 4 of 5 earlier successful runs. Not loaded: #49044799377 (not found).` The same line is in the Markdown summary and the HTML report. After a quota answer, RunDiff requests nothing more and shows when GitHub says the limit resets. If none of them loads, the run is shown on its own with the reasons.
+
+While it loads, the page names the current stage, such as `Loading earlier runs: 2 of 5 done.`, without a made-up percentage. **Cancel** stops the requests. After an error or a cancellation, **Retry** repeats the same analysis, and **Try the offline example** needs no request.
 
 For example, [this failed cargo pull request run](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Frust-lang%2Fcargo%2Factions%2Fruns%2F49227196389) had no earlier success when checked on 2026-12-14.
 
@@ -151,6 +157,7 @@ If clipboard access is unavailable, RunDiff displays a text field for manual cop
 - Run elapsed time is measured from `run_started_at` to the latest known non-skipped job completion. It never sums parallel job times or uses mutable `updated_at` as completion time.
 - Added/removed means presence in the selected attempts. A partial rerun can omit jobs whose earlier outputs were reused; it does not establish a workflow definition change. Reruns show a warning.
 - Previous-success search uses the candidate's workflow ID, source repository, and branch. It chooses the greatest earlier successful run number it can verify within 24 listing requests, relying on GitHub numbering a workflow's runs in creation order once the observed runs confirm it; if the bound is reached, it reports the limit instead of guessing.
+- Each loaded run keeps its workflow ID, branch, trigger, and source repository, also in exported snapshots. Any comparison of two runs, including one opened from a shared link, warns when they differ. Older snapshots without this context still load; RunDiff then makes no guess.
 - History mode applies the same workflow and branch search, selects up to five earlier successes by run number, and excludes rerun attempts from its baseline. Only completed successful runs with known elapsed timing contribute to the median. Job coverage shows how many timed baselines had an unambiguous matching job.
 
 ## Privacy and limits

@@ -151,6 +151,15 @@ A network failure, a timeout, HTTP 502, 503, or 504, and an unreadable JSON body
 
 Markdown summaries and HTML reports format durations with `formatDuration` and `formatSignedDuration` from `src/ui/format.js`, like the page. A missing, non-finite, or negative duration is `Unknown`; zero is `0 ms`. An unknown change in the HTML report is `—`.
 
+## v0.16 reliable history and run context
+
+- A snapshot may carry `context: { workflowId, branch, event, headRepository }`, each `null` when unknown. `normalizeRun` fills it from GitHub's `workflow_id`, `head_branch`, `event`, and `head_repository.full_name`, dropping values that do not fit. `validateSnapshot` accepts snapshots without it (`context: null`) and rejects a malformed one. `schemaVersion` stays 1.
+- `contextWarnings(baseline, candidate)` in `src/core/compare.js` returns warnings for a different workflow file, source repository, branch, or trigger, and nothing when either side lacks context. `compareRuns` adds them. `withSearchNote(comparison, note)` puts a search note first and drops the generic branch warning it explains.
+- `loadHistory` and `loadPrevious` accept `onProgress({ stage, done?, total? })`; stages are `discovery`, `candidate`, `history` (with counts), and `pair`. `loadHistory` resolves with `unavailable: [{ runId, reason }]` and `rateLimit` (a message or `null`) instead of rejecting when an earlier run fails. After a rate-limit answer it requests no further earlier run. Cancellation, discovery errors, and candidate errors still reject. With no earlier run loaded, it resolves with `baselines: []` and a `noBaselineReason`.
+- `analyzeHistory` accepts `unavailable` and `rateLimit` options. Its first warning names the runs that were not loaded, and its result has `unavailableCount`.
+- Client errors carry `kind: 'rate-limit'` for a quota answer, and `status` for other HTTP errors.
+- `mountApp` accepts `onCancel`. Its handle adds `setProgress(message)` (ignored when not loading) and `setNotice(message)` (shown after loading stops).
+
 ## HTML shell
 
 index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

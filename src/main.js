@@ -1,4 +1,4 @@
-import { compareRuns } from './core/compare.js';
+import { compareRuns, withSearchNote } from './core/compare.js';
 import { analyzeHistory } from './core/history.js';
 import { mountApp } from './ui/app.js';
 import { createJobPaging, createRunCache, fetchRun } from './github/client.js';
@@ -19,9 +19,22 @@ let historySession = null;
 let requestNumber = 0;
 let activeController;
 
+/** Plain words for each loading stage. There is no percentage: the work per stage is not known in advance. */
+function describeProgress({ stage, done, total } = {}) {
+  if (stage === 'discovery') return 'Reading the run and finding earlier successful runs.';
+  if (stage === 'candidate') return 'Loading the jobs of this run.';
+  if (stage === 'history') return done < total ? `Loading earlier runs: ${done} of ${total} done.` : 'Analyzing timing data.';
+  if (stage === 'pair') return 'Loading the jobs of both runs.';
+  return 'Comparing runs.';
+}
+
+/** Report progress only while this request is still the current one. */
+function progressFor(currentRequest) {
+  return progress => { if (currentRequest === requestNumber) ui.setProgress(describeProgress(progress)); };
+}
+
 function comparePair(baseline, candidate, branchNote) {
-  const comparison = compareRuns(baseline, candidate);
-  return branchNote ? { ...comparison, warnings: [branchNote, ...comparison.warnings] } : comparison;
+  return withSearchNote(compareRuns(baseline, candidate), branchNote);
 }
 
 async function compare(load) {
@@ -37,7 +50,7 @@ async function compare(load) {
   historySession = null;
   ui.setResult(null);
   try {
-    const [baseline, candidate, resolvedUrls, branchNote] = await load(controller.signal);
+    const [baseline, candidate, resolvedUrls, branchNote] = await load(controller.signal, progressFor(currentRequest));
     if (currentRequest !== requestNumber) return;
     if (resolvedUrls) ui.setResolvedUrls(resolvedUrls);
     result = comparePair(baseline, candidate, branchNote);
@@ -64,9 +77,9 @@ async function compareHistory(load) {
   ui.setHistoryResult(null);
   ui.setLoading(true);
   try {
-    const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason } = await load(controller.signal);
+    const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit } = await load(controller.signal, progressFor(currentRequest));
     if (currentRequest !== requestNumber) return;
-    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason });
+    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit });
     historySession = { history: historyResult, candidate, baselines };
     ui.setHistoryResult(historyResult);
   } catch (error) {
@@ -80,15 +93,25 @@ async function compareHistory(load) {
 }
 
 const ui = mountApp(document.querySelector('#app'), {
-  onCompare: ({ baselineUrl, candidateUrl }) => compare(signal => {
+  onCompare: ({ baselineUrl, candidateUrl }) => compare((signal, onProgress) => {
     const paging = createJobPaging();
+    onProgress({ stage: 'pair' });
     return Promise.all([fetchRun(baselineUrl, { signal, paging, cache: runCache }), fetchRun(candidateUrl, { signal, paging, cache: runCache })]);
   }),
-  onComparePrevious: ({ candidateUrl }) => compare(async signal => {
-    const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal, cache: runCache });
+  onComparePrevious: ({ candidateUrl }) => compare(async (signal, onProgress) => {
+    const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal, cache: runCache, onProgress });
     return [baseline, candidate, resolvedUrls, branchNote];
   }),
-  onCompareHistory: ({ candidateUrl }) => compareHistory(signal => loadHistory(candidateUrl, { signal, cache: runCache })),
+  onCompareHistory: ({ candidateUrl }) => compareHistory((signal, onProgress) => loadHistory(candidateUrl, { signal, cache: runCache, onProgress })),
+  onCancel: () => {
+    if (!activeController) return;
+    // A newer request number makes any late answer of the cancelled one ignored.
+    requestNumber++;
+    activeController.abort();
+    activeController = null;
+    ui.setLoading(false);
+    ui.setNotice('Cancelled. Nothing more is requested from GitHub.');
+  },
   onReplayBaseline: ({ runId }) => {
     const baseline = historySession?.baselines.find(run => run.runId === runId);
     if (!baseline) return;

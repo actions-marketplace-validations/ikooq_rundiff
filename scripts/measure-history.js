@@ -14,10 +14,13 @@ if (!candidateUrl) {
   };
   const started = performance.now();
   try {
-    const { candidate, baselines, branch, branchNote, excludedReruns } = await loadHistory(candidateUrl, { fetchImpl });
-    const result = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns });
+    const loaded = await loadHistory(candidateUrl, { fetchImpl });
+    const { candidate, branch, branchNote } = loaded;
+    // Pass every option, so a run without a baseline or with missing earlier runs is measured too.
+    const result = analyzeHistory(candidate, loaded.baselines, loaded);
     console.log(JSON.stringify({ requests, elapsedMs: Math.round(performance.now() - started),
-      baselineCount: result.discoveredCount, timedCount: result.sampleCount,
+      baselineCount: result.discoveredCount, timedCount: result.sampleCount, unavailableCount: result.unavailableCount,
+      noBaselineReason: result.noBaselineReason,
       branch, branchNote, candidateConclusion: candidate.conclusion, deltaMs: result.deltaMs }));
   } catch (error) {
     console.error(JSON.stringify({ requests, elapsedMs: Math.round(performance.now() - started),
