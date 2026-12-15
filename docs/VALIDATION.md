@@ -1,5 +1,15 @@
 # RunDiff validation record
 
+## Export durations — 2026-12-15
+
+- Problem: 52 runs from 10 public repositories were analyzed, choosing cancelled, timed-out, unstarted, approval-waiting, scheduled, manual, and successful pull request runs. Every Markdown summary wrote durations as seconds with two decimals, such as `8677.00 s` for a run the page showed as `2 h 24 m 37 s`, and the HTML report did the same. GitHub reports whole seconds, so the decimals were false precision.
+- The HTML report checked only for `null`: an undefined duration became `NaN s`, and a negative one was printed as a time.
+- After the change, with an authenticated read-only transport: the [tokio Loom run](https://github.com/tokio-rs/tokio/actions/runs/49415361566) reads `median 1 h 47 m 10 s` and `2 h 24 m 37 s; observed change +37 m 27 s (+34.9%)` in both exports. In a [cancelled k6 run](https://github.com/grafana/k6/actions/runs/45798996835), formerly `21617.00 s`, the summary now shows `6 h 17 s`, with one job cancelled after `6 h 15 s`.
+- Built site in the browser at 390 px with both offline examples: the page, the copied Markdown, and the exported HTML each showed `4 m 8 s → 8 m` or `median 4 m 20 s`, with no request and no console error.
+- Tests cover hours, sub-second, zero, and unknown values in all four exports. Restoring the old format in either file makes tests fail.
+- Not changed: runs in which no job started, such as `startup_failure` or `action_required` (13 of the 52), still use 3 to 11 requests to load earlier runs that cannot be compared with them.
+- Local verification: `npm run check` checked 51 JavaScript files, `npm test` passed 144 tests, and `npm run build` produced the static site.
+
 ## Repeated analyses — 2026-12-15
 
 - Problem: each analysis downloaded every run again. The browser's own cache helps only for 60 seconds. On the public demo, the same k6 analysis repeated within a minute did not change the anonymous quota; repeated after more than a minute, it cost 11 requests again.

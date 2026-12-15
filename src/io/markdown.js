@@ -1,6 +1,7 @@
 import { parseRunUrl } from '../github/client.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
 import { describeFailures } from '../core/outcome.js';
+import { formatDuration, formatSignedDuration } from '../ui/format.js';
 
 const MAX_JOBS = 10;
 const MAX_WARNINGS = 5;
@@ -38,17 +39,9 @@ function runReference(snapshot) {
   return isSyntheticDemoUrl(snapshot.url) ? `${label} (synthetic example)` : `[${label}](${runUrl(snapshot)})`;
 }
 
-function duration(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return 'Unknown';
-  if (value === 0) return '0 ms';
-  return `${(value / 1000).toFixed(2)} s`;
-}
-
-function signedDuration(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 'Unknown';
-  if (value === 0) return '0 ms';
-  return `${value > 0 ? '+' : '−'}${duration(Math.abs(value))}`;
-}
+// The same units as the page: "1 h 47 m 10 s" reads better than "6430.00 s".
+const duration = formatDuration;
+const signedDuration = formatSignedDuration;
 
 function percentage(value) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 'percentage unavailable';

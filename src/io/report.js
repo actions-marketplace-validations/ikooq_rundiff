@@ -1,10 +1,12 @@
 import { describeFailures } from '../core/outcome.js';
 import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { formatDuration, formatSignedDuration } from '../ui/format.js';
 
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-const duration = value => value === null ? 'Unknown' : `${(value / 1000).toFixed(2)} s`;
-const delta = value => value === null ? '—' : `${value > 0 ? '+' : ''}${(value / 1000).toFixed(2)} s`;
+// The same units as the page, so a shared report reads like what was seen.
+const duration = formatDuration;
+const delta = value => typeof value === 'number' && Number.isFinite(value) ? formatSignedDuration(value) : '—';
 function failureSection(run) {
   const { items } = describeFailures(run);
   if (!items.length) return '';
