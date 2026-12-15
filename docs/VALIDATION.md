@@ -9,6 +9,7 @@
 - Tests cover hours, sub-second, zero, and unknown values in all four exports. Restoring the old format in either file makes tests fail.
 - Not changed: runs in which no job started, such as `startup_failure` or `action_required` (13 of the 52), still use 3 to 11 requests to load earlier runs that cannot be compared with them.
 - Local verification: `npm run check` checked 51 JavaScript files, `npm test` passed 144 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `662f28f`, at 390 px, anonymous: all 20 scripts and styles carried one version. The replay example's Markdown and HTML exports read `4 m 8 s → 8 m` with no request. The tokio Loom run, loaded in 11 requests, showed `median 1 h 47 m 10 s` and `2 h 24 m 37 s` on the page, in the copied Markdown, and in the exported HTML. No new console errors appeared. [Checks](https://github.com/ikooq/rundiff/actions/runs/49476342584) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49476342631) passed.
 
 ## Repeated analyses — 2026-12-15
 

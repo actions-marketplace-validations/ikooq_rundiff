@@ -4,6 +4,8 @@
 
 The page showed `1 h 47 m 10 s`, but the Markdown summary and the HTML report wrote `6430.00 s`. Those exports are what people paste into a pull request, so they now use the units of the page. The HTML report also no longer prints `NaN s` or a negative time for a missing or broken duration. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49476342584) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49476342631) passed on the merge commit, followed by a public browser check. No community announcement is part of this release.
+
 ## v0.15.0: a second analysis costs less
 
 RunDiff used to download every run again for each analysis, even runs it had just read. Within one visit it now keeps completed runs in memory, so analyzing a second failed check of the same run, switching modes, or moving to the next run of the workflow asks only for what can still change. In the measured sequences that saved about one request in four. Measurements and limits are in [VALIDATION.md](VALIDATION.md).
