@@ -2,7 +2,7 @@
 
 For the next person or agent who works on RunDiff. Read this, then [AGENTS.md](../AGENTS.md), [README.md](../README.md), [CONTRACT.md](CONTRACT.md), and the newest entries of [PROGRESS.md](PROGRESS.md). You should not need any earlier conversation.
 
-Last updated 2026-12-15, after the view split that followed v0.21.0.
+Last updated 2026-12-15, after the v0.22.0 release.
 
 ## What RunDiff is
 
@@ -18,11 +18,11 @@ Timing differences are observations. RunDiff never claims a cause.
 
 | | |
 | --- | --- |
-| Version | 0.21.0 (`package.json`); tag `v0.21.0` is on the commit that records its public check |
-| `main` | the commit that records the view split (PR 25), after the v0.21.0 release; Checks and Pages passed |
-| Pages | publishes `dist/` from every push to `main`; asset version `5f791319eed0` since the view split (v0.21.0 shipped `b30f256d2f85`) |
+| Version | 0.22.0 (`package.json`); tag `v0.22.0` is on the commit that records its public check |
+| `main` | the commit that records the v0.22.0 public check, after PR 26 (public-run check and fixes) and PR 27 (Pages permission); Checks and Pages passed |
+| Pages | publishes `dist/` from every push to `main`; v0.22.0 shipped asset version `b2f685b9f319` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 253 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 254 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -82,6 +82,7 @@ npm run validate:public -- owner/repo ...   # both analyses on recent public run
 
 - **Windows checkouts use CRLF.** Tests that read repository files normalize line endings; do the same in new ones.
 - **The browser caches the old version** for a few minutes after Pages publishes.
+- **The Pages build job needs `pages: read`.** On 2026-12-15 `actions/configure-pages` began failing with `Resource not accessible by integration` under `contents: read` alone, with nothing changed on our side (PR 27). A branch run of `pages.yml` builds but cannot deploy: the github-pages environment allows only `main`.
 - **Job summaries are hidden from visitors who are not signed in to GitHub**, and the REST API does not return them. Check the Action through its log, its outputs, or a local run of `action/run.js`.
 - **`workflow_run` workflows run only from the default branch**, so a changed `rundiff.yml` takes effect after merge.
 - **GitHub Markdown links issue numbers and mentions.** `safeText` breaks `@name`, `#123`, `GH-123`, issue and pull request paths, and emoji codes with a zero-width space. Test new Markdown through GitHub's renderer (`gh api -X POST markdown`).

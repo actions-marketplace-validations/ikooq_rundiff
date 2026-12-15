@@ -2,11 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.22.0 checked on 110 public runs
+## 2026-12-15 · v0.22.0 checked on 110 public runs ([PR 26](https://github.com/ikooq/rundiff/pull/26), [PR 27](https://github.com/ikooq/rundiff/pull/27))
 
 - `npm run validate:public` runs both analyses on recent public runs through `gh` and checks rows, durations, the replay, the exports, hidden names, and token-shaped text. On 110 runs from 22 repositories: 210 results, 10 refusals that say why, no unexplained error, which meets the v1.0 criterion of 100 runs across 15 repositories. See [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
 - Fixed from what it found: skipped jobs and steps are not warned about as unknown (up to 2,314 warnings on one page before), runs without jobs say why under **Why no job ran**, and what did not run shows a dash, **No jobs**, or **Every job skipped** instead of **Unknown** (AUDIT A10–A13).
 - 254 tests pass. Checked in the browser on four of the runs, at desktop width and 390 px; see [VALIDATION.md](VALIDATION.md).
+- Merged as `f7f00e9` ([PR 26](https://github.com/ikooq/rundiff/pull/26)); its [Checks](https://github.com/ikooq/rundiff/actions/runs/49618660509) passed, but **Publish demo** failed at `actions/configure-pages` with `Resource not accessible by integration` three times. The build job now also has `pages: read` ([PR 27](https://github.com/ikooq/rundiff/pull/27), merge commit `78877c3`), and [Checks](https://github.com/ikooq/rundiff/actions/runs/49619889869) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49619889927) passed. The public demo shows the change.
 
 ## 2026-12-15 · Views split out of app.js ([PR 25](https://github.com/ikooq/rundiff/pull/25))
 

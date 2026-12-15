@@ -7,6 +7,9 @@
 - **Why no job ran:** a run that GitHub lists without jobs says why, from its conclusion: waiting for approval, as GitHub asks for some pull requests from forks, or a workflow that failed to start. The page, the Markdown summary, and the HTML report show it, and the warnings say the run has no jobs instead of calling its time unknown.
 - **A dash for what did not run:** a skipped job or step shows a dash, and the row says **No time to compare**. A run in which no job ran reads **No jobs** or **Every job skipped** in its figures, chart, and exports, instead of **Unknown**. A time that should exist and does not still reads **Unknown**.
 - The Action stays pinned to v0.20.1; its job summary gets these changes when the pin moves.
+- **Pages publication:** the build job of `pages.yml` also has `pages: read`, after GitHub refused `actions/configure-pages` with `contents: read` alone.
+
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49619889869) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49619889927) passed on merge commit `78877c3`, and the new wording was checked on the public demo with live runs at desktop width and 390 px. Details are in [VALIDATION.md](VALIDATION.md) and [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
 
 ## v0.21.0: zoom into the replay
 
