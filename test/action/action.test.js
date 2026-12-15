@@ -13,7 +13,7 @@ const makeRun = (index, rest = {}) => ({ id: 1000 + index, name: 'CI', workflow_
 const HOSTILE = '@team #1 ::error::injected';
 
 /** A GitHub double that records every request with its Authorization header. */
-function github({ history = Array.from({ length: 8 }, (_, i) => makeRun(1999 - i)), candidate = makeRun(2000, { id: 9000, conclusion: 'failure' }), status = 200 } = {}) {
+function github({ history = Array.from({ length: 8 }, (_, i) => makeRun(1999 - i)), candidate = makeRun(2000, { id: 9000, conclusion: 'failure' }), status = 200, makeJobs = null } = {}) {
   const calls = [];
   const runs = [candidate, ...history];
   const fetchImpl = async (target, init) => {
@@ -28,6 +28,7 @@ function github({ history = Array.from({ length: 8 }, (_, i) => makeRun(1999 - i
     }
     const run = runs.find(item => item.id === Number(pathname.match(/runs\/(\d+)/)[1]));
     if (!pathname.endsWith('/jobs')) return json(run);
+    if (makeJobs) { const jobs = makeJobs(run, run.id === candidate.id); return json({ total_count: jobs.length, jobs }); }
     const seconds = run.id === candidate.id ? 75 : 60;
     return json({ total_count: 1, jobs: [{ id: run.id * 10, name: HOSTILE, status: 'completed', conclusion: run.conclusion,
       started_at: run.run_started_at, completed_at: new Date(Date.parse(run.run_started_at) + seconds * 1000).toISOString(), steps: [] }] });
@@ -61,6 +62,13 @@ test('reads the inputs under the names the runner gives them', () => {
   assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '', 'INPUT_COMPARE-WITH': ' previous ' })),
     { repository: 'owner/repo', runId: 9000, attempt: null, mode: 'previous', token: TOKEN });
   assert.equal(readInputs(runnerEnv({ 'INPUT_COMPARE-WITH': '' })).mode, 'history');
+  // Without run-id, the run and attempt come from the workflow_run event; with one, never its attempt.
+  const event = { workflow_run: { id: 777, run_attempt: 2 } };
+  assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ID': '', 'INPUT_RUN-ATTEMPT': '' }), event),
+    { repository: 'owner/repo', runId: 777, attempt: 2, mode: 'history', token: TOKEN });
+  assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '' }), event),
+    { repository: 'owner/repo', runId: 9000, attempt: null, mode: 'history', token: TOKEN });
+  assert.throws(() => readInputs(runnerEnv({ 'INPUT_RUN-ID': '' }), { workflow_run: { id: 'x' } }), /run-id must/);
 });
 
 test('refuses inputs that cannot name a finished run of this repository', () => {
@@ -73,13 +81,18 @@ test('refuses inputs that cannot name a finished run of this repository', () => 
     [{ 'INPUT_RUN-ATTEMPT': '-1' }, /run-attempt must/],
     [{ 'INPUT_COMPARE-WITH': 'median' }, /history or previous/],
     [{ INPUT_TOKEN: '' }, /No token/],
+    [{ INPUT_TOKEN: 'ghs_a b' }, /not a valid token/],
+    [{ INPUT_TOKEN: 'ghs_a\nb' }, /not a valid token/],
+    [{ INPUT_TOKEN: 'ghs_\u00e4' }, /not a valid token/],
     [{ GITHUB_API_URL: 'https://ghe.example.com/api/v3' }, /github\.com only/],
     [{ GITHUB_SERVER_URL: 'https://octo.ghe.com' }, /github\.com only/],
     [{ GITHUB_REPOSITORY: 'owner/..' }, /GITHUB_REPOSITORY/],
     [{ GITHUB_REPOSITORY: 'owner/repo/extra' }, /GITHUB_REPOSITORY/],
     [{ GITHUB_REPOSITORY: undefined }, /GITHUB_REPOSITORY/],
   ];
-  for (const [extra, message] of cases) assert.throws(() => readInputs(runnerEnv(extra)), message, JSON.stringify(extra));
+  for (const [extra, message] of cases) {
+    assert.throws(() => readInputs(runnerEnv(extra)), error => message.test(error.message) && !error.message.includes('ghs_'), JSON.stringify(extra));
+  }
 });
 
 test('sends the token to api.github.com only', async () => {
@@ -98,7 +111,7 @@ test('writes a history summary and outputs, and keeps imported names out of the 
   assert.equal(result.code, 0);
   assert.match(result.summary, /^## RunDiff history\n/);
   assert.match(result.summary, /\| Elapsed time \| 1 m \| 1 m 15 s \| \+15 s \(\+25\.0%\) \|/);
-  assert.match(result.summary, /@​team #​1 ::error::injected/);
+  assert.match(result.summary, /@​team #​1 ::​error::injected/);
   assert.doesNotMatch(result.summary, /Open this run in RunDiff/);
   assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000' });
   // Only the mask and one line of numbers reach the log.
@@ -144,8 +157,40 @@ test('a run without earlier successes is summarized alone, with unknown outputs 
   assert.deepEqual(result.outputs, { result: 'alone', 'candidate-ms': '75000', 'baseline-ms': '', 'change-ms': '' });
 
   const previous = await run({ env: runnerEnv({ 'INPUT_COMPARE-WITH': 'previous' }), api: github({ history: [] }) });
-  assert.equal(previous.code, 1);
-  assert.match(previous.lines.at(-1), /use compare-with: history\.$/);
+  assert.equal(previous.code, 0);
+  assert.match(previous.summary, /^## RunDiff run summary\n/);
+  assert.deepEqual(previous.outputs, result.outputs);
+});
+
+test('refuses a run that has not finished in either mode', async () => {
+  for (const mode of ['history', 'previous']) {
+    const result = await run({ env: runnerEnv({ 'INPUT_COMPARE-WITH': mode }),
+      api: github({ candidate: makeRun(2000, { id: 9000, status: 'in_progress', conclusion: null }) }) });
+    assert.equal(result.code, 1, mode);
+    assert.equal(result.summary, '');
+    assert.match(result.lines.at(-1), /^::error title=RunDiff::This run has not finished yet\./);
+  }
+});
+
+test('hostile names that grow when escaped keep the summary within its limit', async () => {
+  // "<" becomes "&lt;": names, steps, and failures made of it once pushed the summary past 16,000 characters.
+  const lt = count => '<'.repeat(count);
+  const job = (run, id, name, seconds, conclusion) => ({ id, name, status: 'completed', conclusion, started_at: run.run_started_at,
+    completed_at: new Date(Date.parse(run.run_started_at) + seconds * 1000).toISOString(),
+    steps: [{ number: 1, name: lt(300), status: 'completed', conclusion, started_at: run.run_started_at,
+      completed_at: new Date(Date.parse(run.run_started_at) + seconds * 1000).toISOString() }] });
+  const makeJobs = (run, candidate) => [
+    ...Array.from({ length: 12 }, (_, k) => job(run, run.id * 100 + k, lt(300) + k, candidate ? 1000 + k * 50 : 100, candidate ? 'failure' : 'success')),
+    ...Array.from({ length: 5 }, (_, k) => job(run, run.id * 100 + 50 + k, lt(300) + (candidate ? 'c' : 'b') + k, 50, candidate ? 'failure' : 'success')),
+  ];
+  const history = Array.from({ length: 8 }, (_, i) => makeRun(1999 - i, { name: lt(200) }));
+  const candidate = makeRun(2000, { id: 9000, name: lt(200), conclusion: 'failure', head_branch: lt(200), head_repository: { id: 77, full_name: 'evil/repo' } });
+  for (const mode of ['history', 'previous']) {
+    const result = await run({ env: runnerEnv({ 'INPUT_COMPARE-WITH': mode }), api: github({ history, candidate, makeJobs }) });
+    assert.equal(result.code, 0, `${mode}: ${result.lines.at(-1)}`);
+    assert.ok(result.summary.length <= 16001, `${mode}: ${result.summary.length}`);
+    assert.match(result.summary, /&lt;&lt;/);
+  }
 });
 
 test('fails with one annotation that says what to change, and writes nothing else', async () => {

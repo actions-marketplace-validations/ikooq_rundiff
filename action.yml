@@ -6,13 +6,13 @@ branding:
   color: blue
 inputs:
   run-id:
-    description: ID of a completed workflow run in this repository. Defaults to the run that triggered workflow_run.
+    description: ID of a completed workflow run in this repository. Empty means the run that triggered workflow_run.
     required: false
-    default: ${{ github.event.workflow_run.id }}
+    default: ''
   run-attempt:
-    description: Attempt of that run. Defaults to the attempt that triggered workflow_run; empty means the latest attempt.
+    description: Attempt of that run. Empty means the attempt that triggered workflow_run, or the latest attempt of an explicit run-id.
     required: false
-    default: ${{ github.event.workflow_run.run_attempt }}
+    default: ''
   compare-with:
     description: "history: the median of up to five earlier first-attempt successes. previous: the nearest earlier success."
     required: false

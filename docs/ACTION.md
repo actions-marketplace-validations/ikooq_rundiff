@@ -26,14 +26,14 @@ jobs:
 
 After each run of `CI`, the `RunDiff` run shows a summary like the one the web app copies: elapsed time against the median of up to five earlier first-attempt successes, what failed first, the jobs that changed most, and warnings such as different jobs or a different baseline branch.
 
-The workflow file must be on the default branch: GitHub starts `workflow_run` workflows only from there.
+The workflow file must be on the default branch: GitHub starts `workflow_run` workflows only from there. Readers must be signed in to GitHub to see job summaries.
 
 ## Inputs
 
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `run-id` | the run that triggered `workflow_run` | ID of a completed run in this repository. Set it to analyze a run from `workflow_dispatch` or `schedule`. |
-| `run-attempt` | the attempt that triggered `workflow_run` | Attempt of that run. Empty means the latest attempt. |
+| `run-attempt` | the attempt that triggered `workflow_run` | Attempt of that run. With an explicit `run-id`, empty means its latest attempt. |
 | `compare-with` | `history` | `history`: the median of up to five earlier first-attempt successes. `previous`: the nearest earlier success, like the web app's pair comparison. |
 | `token` | `github.token` | Token for the REST API. Keep the default; the job needs `actions: read`. |
 
@@ -62,7 +62,9 @@ An unknown time is an empty output, never zero. The action does not fail a workf
 - github.com only. GitHub Enterprise Server and GHE.com are not supported yet.
 - It cannot analyze the run it is part of, because that run has not finished. Use `workflow_run`, or pass the ID of an earlier run.
 - A run from a fork's pull request is compared with earlier successes on that branch, or on the default branch with a warning, as in the web app.
-- The summary is limited to 16,000 characters, ten jobs, and five warnings.
+- The summary shows at most ten jobs and five warnings, and stays under 16,000 characters: escaped names are shortened so that names made of `<` or `[` cannot make it fail.
+- Not tested on self-hosted runners behind a proxy: Node's built-in `fetch` does not read `HTTPS_PROXY` by default.
+- When no earlier success exists, both modes summarize the run alone with `result` set to `alone`.
 
 ## Verification
 

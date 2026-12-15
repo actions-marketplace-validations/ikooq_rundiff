@@ -121,6 +121,11 @@ test('closes the bypasses an independent review found', () => {
   assert.equal(safeText('a_www.example.com and _www.x.y'), 'a_www\\.example.com and \\_www\\.x.y');
   // A checkbox follows any list marker, with or without a space, escaped or not.
   for (const line of ['1. [ ] deploy', '-[ ] x', '*[ ] x', '+[x] x', '10.[X] x']) assert.match(safeText(line), /\\\[\u200b/, line);
+  // Emoji codes draw an image.
+  assert.equal(safeText(':shipit: and :+1: at 12:30'), ':\u200bshipit: and :\u200b+1: at 12:30');
+  // Escaping must not make a field much longer than its limit.
+  assert.ok(safeText('<'.repeat(300), 120).length <= 240);
+  assert.equal(safeText('<'.repeat(300), 120), `${'&lt;'.repeat(59)}…`);
   // Issue, pull request and discussion paths link from the rendered text, even without a host.
   assert.equal(safeText('https://github.com/o/r/issues/1 www.github.com/o/r/pull/2 o/r/discussions/3'),
     'https:\\/\\/github.com/o/r/issues/\u200b1 www\\.github.com/o/r/pull/\u200b2 o/r/discussions/\u200b3');

@@ -183,7 +183,9 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 ## v0.20 GitHub Action (preview)
 
 - `action.yml` at the repository root runs `action/main.js` with the runner's `node24`. No build step and no dependencies: `action/run.js` imports `src/github/load.js`, `src/core`, `src/io/markdown.js`, and `src/ui/share.js` directly.
-- `readInputs(env)` reads `run-id`, `run-attempt`, `compare-with` (`history` or `previous`), and `token` from `INPUT_*`, and refuses another host than github.com, an invalid `GITHUB_REPOSITORY`, the action's own run, or an empty token. Runs are always in `GITHUB_REPOSITORY`.
+- `readInputs(env, event)` reads `run-id`, `run-attempt`, `compare-with` (`history` or `previous`), and `token` from `INPUT_*`. An empty `run-id` takes the run and attempt from `event.workflow_run`; an explicit one never takes the event's attempt. It refuses another host than github.com, an invalid `GITHUB_REPOSITORY`, the action's own run, and an empty token or one that a header cannot hold. Runs are always in `GITHUB_REPOSITORY`.
+- Both modes need a completed run. `previous` without an earlier success falls back to the history summary of the run alone.
+- `safeText` shortens a field until its escaped form fits in twice its limit, and breaks `:name:` emoji codes with a zero-width space.
 - `authorizedFetch(token)` adds the token only to requests for `https://api.github.com` and refuses every other origin.
 - `runAction` appends the Markdown summary to `GITHUB_STEP_SUMMARY` and `result`, `candidate-ms`, `baseline-ms`, `change-ms` to `GITHUB_OUTPUT`. Unknown numbers are empty. The log gets only the token mask, one line of numbers, or one `::error` line escaped like `@actions/core`; imported text never reaches it.
 - A link to the web app is added only when the event says the repository is public (`private: false` and visibility `public`).

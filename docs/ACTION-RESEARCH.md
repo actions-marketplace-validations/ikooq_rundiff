@@ -27,7 +27,7 @@ Facts the action's design relies on, read from GitHub's documentation, changelog
 ## Job summary
 
 - GitHub Flavored Markdown, at most 1 MiB per step, and at most 20 step summaries shown per job; secrets are masked (same page). RunDiff's summary is at most 16,000 characters.
-- Anyone who can read the repository can read its runs ([view run history](https://docs.github.com/en/actions/how-tos/monitor-workflows/view-workflow-run-history)). Whether an `@mention` in a summary notifies anyone is not documented; RunDiff breaks mentions and issue references anyway.
+- Anyone who can read the repository can read its runs ([view run history](https://docs.github.com/en/actions/how-tos/monitor-workflows/view-workflow-run-history)). Observed on 2026-12-15: a signed-out browser showed this public repository's run page without job summaries, next to "Sign in to view logs", and the REST check-run output for the job was empty. So readers need a GitHub account to see the summary. Whether an `@mention` in a summary notifies anyone is not documented; RunDiff breaks mentions and issue references anyway.
 
 ## Versions and the Marketplace
 

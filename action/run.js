@@ -24,8 +24,12 @@ function wholeNumber(text, name) {
   return Number(text);
 }
 
-/** Read and check the inputs and the runner's environment. */
-export function readInputs(env) {
+/**
+ * Read and check the inputs and the runner's environment. Without a run-id, the
+ * run and attempt come from the workflow_run event; an explicit run-id never takes
+ * the triggering run's attempt.
+ */
+export function readInputs(env, event = null) {
   // The runner passes the input "run-id" as INPUT_RUN-ID.
   const input = name => String(env[`INPUT_${name.toUpperCase()}`] ?? '').trim();
   if ((env.GITHUB_SERVER_URL || 'https://github.com') !== 'https://github.com' || (env.GITHUB_API_URL || API_ORIGIN) !== API_ORIGIN) {
@@ -35,18 +39,22 @@ export function readInputs(env) {
   if (!REPOSITORY.test(repository) || repository.split('/')[1].replace(/\./g, '') === '') {
     throw new InputError('GITHUB_REPOSITORY is missing or invalid. Run this action in a GitHub Actions job.');
   }
-  const runText = input('run-id');
+  const triggering = event?.workflow_run ?? null;
+  const explicit = input('run-id');
+  const runText = explicit || String(triggering?.id ?? '');
   if (!runText) throw new InputError('No run to analyze. Trigger the workflow with workflow_run, or set the run-id input.');
   const runId = wholeNumber(runText, 'run-id');
   if (String(runId) === String(env.GITHUB_RUN_ID ?? '')) {
     throw new InputError('run-id is the run this action is part of, which has not finished. Analyze another run, for example from a workflow_run trigger.');
   }
-  const attemptText = input('run-attempt');
+  const attemptText = input('run-attempt') || (explicit ? '' : String(triggering?.run_attempt ?? ''));
   const attempt = attemptText ? wholeNumber(attemptText, 'run-attempt') : null;
   const mode = input('compare-with') || 'history';
   if (!MODES.includes(mode)) throw new InputError('compare-with must be history or previous.');
   const token = input('token');
   if (!token) throw new InputError('No token. Leave the token input at its default and give the job permissions: actions: read.');
+  // A header cannot hold spaces, line breaks, or other characters, and saying so must not show the value.
+  if (!/^[\x21-\x7e]{1,1000}$/.test(token)) throw new InputError('The token input is not a valid token. Leave it at its default.');
   return { repository, runId, attempt, mode, token };
 }
 
@@ -104,7 +112,16 @@ export async function analyze({ repository, runId, attempt, mode, token }, { fet
   const runUrl = attempt ? attemptUrl(repository, runId, attempt) : `https://github.com/${repository}/actions/runs/${runId}`;
   const options = { fetchImpl: authorizedFetch(token, fetchImpl) };
   if (mode === 'previous') {
-    const loaded = await loadPrevious(runUrl, options);
+    let loaded;
+    try { loaded = await loadPrevious(runUrl, options); } catch (error) {
+      // Like history, a run without an earlier success is summarized on its own.
+      if (!error?.noBaseline) throw error;
+      return summarizeHistory(runUrl, options, isPublic);
+    }
+    // The pair search also accepts a run in progress; a summary needs a finished one.
+    if (loaded.candidate.status !== 'completed') {
+      throw new InputError('This run has not finished yet. Analyze a completed run, for example from workflow_run with types: [completed].');
+    }
     const comparison = withSearchNote(compareRuns(loaded.baseline, loaded.candidate), forAction(loaded.branchNote));
     const link = isPublic ? buildShareUrl(APP_URL, loaded.baselineUrl, loaded.candidateUrl) : null;
     return {
@@ -113,6 +130,10 @@ export async function analyze({ repository, runId, attempt, mode, token }, { fet
         'baseline-ms': number(comparison.summary.baselineDurationMs), 'change-ms': number(comparison.summary.deltaMs) },
     };
   }
+  return summarizeHistory(runUrl, options, isPublic);
+}
+
+async function summarizeHistory(runUrl, options, isPublic) {
   const loaded = await loadHistory(runUrl, options);
   const history = analyzeHistory(loaded.candidate, loaded.baselines, {
     branch: loaded.branch, branchNote: forAction(loaded.branchNote), excludedReruns: loaded.excludedReruns,
@@ -138,12 +159,12 @@ export function repositoryIsPublic(event) {
  */
 export async function runAction({ env, fetchImpl, readText, appendText, log }) {
   try {
-    const inputs = readInputs(env);
+    let event = null;
+    try { event = env.GITHUB_EVENT_PATH ? JSON.parse(await readText(env.GITHUB_EVENT_PATH)) : null; } catch { event = null; }
+    const inputs = readInputs(env, event);
     // A token passed in from a secret is masked already; github.token is too.
     // Masking again covers a value typed into the workflow by mistake.
     log(`::add-mask::${escapeData(inputs.token)}`);
-    let event = null;
-    try { event = env.GITHUB_EVENT_PATH ? JSON.parse(await readText(env.GITHUB_EVENT_PATH)) : null; } catch { event = null; }
     const { markdown, link, outputs } = await analyze(inputs, { fetchImpl, isPublic: repositoryIsPublic(event) });
     const summary = link ? `${markdown}\n\n[Open this run in RunDiff](${link}) to replay the jobs. The link holds only the public run URL.\n` : `${markdown}\n`;
     if (env.GITHUB_STEP_SUMMARY) await appendText(env.GITHUB_STEP_SUMMARY, summary);

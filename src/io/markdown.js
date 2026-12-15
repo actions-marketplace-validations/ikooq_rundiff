@@ -29,18 +29,32 @@ const WORD = /[\p{L}\p{N}]/u;
 
 // GitHub links "#12", "GH-12", "@name" and paths such as "/issues/12" from the
 // rendered text, so backslashes do not stop them, and it notifies the issue or person.
-// A zero-width space keeps the text and drops the link.
+// It also draws ":name:" as an emoji image. A zero-width space keeps the text and
+// drops the link or image.
 function noReferences(text) {
   return text.replace(/@/g, '@\u200b').replace(/#(?=\d)/g, '#\u200b').replace(/\b(GH)-(?=\d)/gi, '$1-\u200b')
-    .replace(/(\/(?:issues|pull|pulls|discussions)\/)(?=\d)/gi, '$1\u200b');
+    .replace(/(\/(?:issues|pull|pulls|discussions)\/)(?=\d)/gi, '$1\u200b')
+    .replace(/:(?=[\\A-Za-z0-9_+-]+:)/g, ':\u200b');
 }
 
 /**
  * Untrusted text for one line of GitHub-flavored Markdown. Only what would start
  * Markdown or HTML is escaped, so "test (ubuntu-latest, 3.11)" stays as written.
+ * Escaping can make text four times longer ("<" becomes "&lt;"), so the plain text
+ * is shortened until the result fits in twice the limit: a summary of hostile names
+ * stays within its size limit.
  */
 export function safeText(value, limit = 160) {
-  return noReferences(plainText(value, limit)
+  const budget = limit * 2;
+  for (let size = limit; ;) {
+    const escaped = escapeMarkdown(plainText(value, size));
+    if (escaped.length <= budget || size === 1) return escaped;
+    size = Math.max(1, Math.min(size - 1, Math.floor(size * budget / escaped.length)));
+  }
+}
+
+function escapeMarkdown(plain) {
+  return noReferences(plain
     // An entity such as "&copy;" would turn into another character; "build & test" stays.
     .replace(/&(?=#?[A-Za-z0-9]+;)/g, '&amp;')
     .replace(/</g, '&lt;').replace(/>/g, '&gt;')

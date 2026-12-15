@@ -5,7 +5,8 @@ Newest first. Each entry says what is verified, not what is planned.
 ## 2026-12-15 · v0.20 GitHub Action preview (branch `feat/action`)
 
 - Research with sources: [ACTION-RESEARCH.md](ACTION-RESEARCH.md). `node24`, `actions: read`, no build step, no checkout, escaped summary, nothing imported in the log.
-- `action.yml` and `action/` reuse the web app's loaders and Markdown. Ten tests cover inputs, the token boundary, workflow-command escaping, summaries, outputs, and errors.
+- `action.yml` and `action/` reuse the web app's loaders and Markdown. Twelve tests cover inputs, the token boundary, workflow-command escaping, summaries, outputs, errors, and hostile names that grow when escaped.
+- An independent review found no token leak and no way into the log; its eight smaller findings are fixed (see VALIDATION).
 - A local run against ikooq/rundiff run 49522160226 (anonymous, 8 requests) wrote the expected summary and outputs.
 - Open: the `action` job on a real runner, pull request, merge, and the first `workflow_run` summary on main.
 
