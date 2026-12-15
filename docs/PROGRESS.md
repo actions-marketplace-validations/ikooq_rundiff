@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.22.3 share links say what they do
+
+- A run share link now says under the field that nothing is requested from GitHub until the reader chooses to analyze, and **Copy share link** has a hint that says why it is disabled or what its link holds (AUDIT UX). A copy that worked is no longer shown in red (AUDIT A19).
+- 266 tests pass. Checked in the browser at desktop width and 320 px in both themes; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-16 · v0.22.2 failures named by kind ([PR 29](https://github.com/ikooq/rundiff/pull/29))
 
 - The reason an earlier run did not load comes from the error's kind, not its wording (AUDIT code risk). Doing so found AUDIT A18: a run with more than 20,000 jobs and steps read every job page, then was refused in words about a snapshot, or listed as unreachable in a history. It now stops at the page that passes the limit and says so.

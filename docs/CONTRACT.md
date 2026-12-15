@@ -232,6 +232,12 @@ Additive, except for the wording of the messages below.
 - `fetchRun` stops at the jobs page that brings jobs and steps together past 20,000 (`MAX_ITEMS`, exported by `src/github/snapshot.js`) with a `'too-large'` error, and wraps a snapshot check that fails on GitHub's data in an `'invalid'` error that starts `GitHub returned run data that RunDiff cannot read:`. The 10,000-job message no longer suggests importing a snapshot, which would pass the same limit.
 - `src/github/load.js` exports `unavailableReason(error)`: `API rate limit reached`, `GitHub could not be reached`, `invalid response from GitHub`, `its jobs changed while loading`, `too many jobs and steps to read`, `not found`, `HTTP <status>`, or `could not be loaded` for any other error.
 
+## Share hints (v0.22.3)
+
+- The form has `p.shared-note` (`<uid>-shared-note`) under the URL fields, part of their `aria-describedby`. It is shown, with `Filled in from a shared link. Nothing is requested from GitHub until you choose <button>.`, while the fields and the mode are those a run share link filled in and nothing has been analyzed; once loading starts it stays hidden. A `?demo=` link does not show it.
+- `p.share-hint` (`<uid>-share-hint`) follows the action buttons and describes **Copy share link**: why it is disabled, or what the link holds. It is not changed while loading.
+- `p.form-status` carries `data-tone`: `ok` for a copy that worked, `error` for everything else. It stays `role="alert"`.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
