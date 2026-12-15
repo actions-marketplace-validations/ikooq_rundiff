@@ -1,0 +1,98 @@
+# Handoff
+
+For the next person or agent who works on RunDiff. Read this, then [AGENTS.md](../AGENTS.md), [README.md](../README.md), [CONTRACT.md](CONTRACT.md), and the newest entries of [PROGRESS.md](PROGRESS.md). You should not need any earlier conversation.
+
+Last updated 2026-12-15, after v0.20.1.
+
+## What RunDiff is
+
+A static web page that compares GitHub Actions runs of public repositories: one run with up to five earlier successes, one run with the previous success, or two runs. It shows wall-clock change, job and step changes, failures, and a replay of both runs on one clock. It also runs as a GitHub Action (preview) that writes the same comparison to a job summary.
+
+Timing differences are observations. RunDiff never claims a cause.
+
+- Repository: https://github.com/ikooq/rundiff
+- Demo: https://ikooq.github.io/rundiff/
+- Releases: https://github.com/ikooq/rundiff/releases
+
+## Current state
+
+| | |
+| --- | --- |
+| Version | 0.20.1 (`package.json`), tag `v0.20.1` on `602a9c1` |
+| `main` | `602a9c1` at the time of writing; Checks and Pages passed |
+| Pages | publishes `dist/` from every push to `main`; asset version `910247056814` for v0.20.1 |
+| Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
+| Tests | 217 with `npm test`, on Node 22 and 24 in CI |
+| Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
+
+## Rules that are easy to break
+
+From AGENTS.md and the project owner. They take priority over speed.
+
+- **No dependencies, no backend, no framework.** Browser ES modules, HTML, CSS, and Node 22+ built-ins only. Ask the owner before adding any of these.
+- **No tokens kept anywhere.** The web app is anonymous. The Action sends its token only to `https://api.github.com` and masks it.
+- **Untrusted text is data.** Render it with `textContent`. Markdown goes through `safeText`, HTML reports through `escapeHtml`, SVG through `escapeXml`. Never run workflow content.
+- **Unknown is `null`, never zero.** A duration difference never establishes a cause.
+- **Git:** work on a branch, open a pull request, and merge only after the owner says yes. No force push, no moving or deleting tags, no rewriting history. Check that `gh api user -q .login` prints the owner's account before any push.
+- **Leave untracked files you did not create alone:** do not run, commit, or delete them.
+- **Nothing public without the owner's explicit permission** for that site and that text: posts, comments, Marketplace listing, issues on other repositories. No tracking, analytics, or paid services.
+- **Docs say what is verified, not what is planned.** "Released" only after the public check.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/core/` | Pure calculations: comparison, history, coverage, investigation summary, timeline. No DOM, no network. |
+| `src/github/` | URL parsing, the REST client with pagination and limits, loaders for pair, previous, and history. |
+| `src/io/` | Markdown, HTML report, PNG and SVG image. |
+| `src/ui/` | The page. `app.js` (about 1,550 lines) still holds the views; `dom.js`, `theme.js`, `player.js`, `share.js`, and others are split out. |
+| `src/main.js` | Wires the UI to loaders and exports. |
+| `action/`, `action.yml` | The GitHub Action: `run.js` (logic, testable), `main.js` (entry). Imports `src/` directly; no build step. |
+| `scripts/` | `serve.js` (local server with CSP), `build.js` and `version-assets.js` (Pages build with `?v=` hashes), `check.js` (syntax), `snapshot.js`, `smoke-live.js`, `measure-history.js`. |
+| `test/` | `core/`, `integration/`, `ui/`, `action/`, run by `node --test`. |
+| `.github/workflows/` | `ci.yml` (check, tests on Node 22 and 24, and an `action` job on a real runner), `pages.yml` (publish), `rundiff.yml` (this repository's own use of the Action after each Checks run). |
+| `docs/` | See the list below. |
+
+Docs worth knowing: [PROGRESS.md](PROGRESS.md) (what was done and verified, newest first), [ROADMAP.md](ROADMAP.md) (versions and v1.0 criteria), [AUDIT.md](AUDIT.md) (defects with status), [VALIDATION.md](VALIDATION.md) (evidence for each change), [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md) (the 33 browser scenarios and the last result), [RELEASE.md](RELEASE.md) (release notes), [ACTION.md](ACTION.md) and [ACTION-RESEARCH.md](ACTION-RESEARCH.md), [CASES.md](CASES.md) (public runs used as examples), [LAUNCH.md](LAUNCH.md) and [METRICS.md](METRICS.md) (unposted drafts and traffic notes).
+
+## Commands
+
+```
+npm run check     # syntax of every JavaScript file
+npm test          # all tests
+npm run build     # dist/ as Pages serves it
+npm start         # http://127.0.0.1:4173 with a CSP header
+```
+
+`node scripts/snapshot.js <run URL> <file.json>` saves a public run for import. Live scripts use the anonymous API quota (60 requests an hour for your IP address); check it with `curl -s https://api.github.com/rate_limit`.
+
+## How a change gets released
+
+1. Branch from `main`, commit, push the branch, open a pull request. Wait for both Checks runs (push and pull request).
+2. Ask the owner to merge. Then `gh pr merge <N> --merge --match-head-commit <sha>`, `git switch main`, `git pull --ff-only`.
+3. Wait for **Checks** and **Publish demo** on the merge commit: `gh run list --branch main --commit <sha>`.
+4. Check the public demo in a browser with [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md): at least scenarios 1, 31, 32, and the ones the change touches. Reload until every asset has the new `?v=` value.
+5. If the Action changed: move the pin in README, ACTION.md, and `.github/workflows/rundiff.yml` to a commit whose `action` CI job passed, and check the next `RunDiff` workflow run.
+6. Commit the evidence on `main`: VALIDATION, RELEASE, PROGRESS, ROADMAP. Wait for its checks.
+7. Tag that commit with an annotated tag, push the tag, then `gh release create vX.Y.Z --title "…" --notes-file <file> --verify-tag`.
+
+## Things that surprised earlier work
+
+- **Windows checkouts use CRLF.** Tests that read repository files normalize line endings; do the same in new ones.
+- **The browser caches the old version** for a few minutes after Pages publishes.
+- **Job summaries are hidden from visitors who are not signed in to GitHub**, and the REST API does not return them. Check the Action through its log, its outputs, or a local run of `action/run.js`.
+- **`workflow_run` workflows run only from the default branch**, so a changed `rundiff.yml` takes effect after merge.
+- **GitHub Markdown links issue numbers and mentions.** `safeText` breaks `@name`, `#123`, `GH-123`, issue and pull request paths, and emoji codes with a zero-width space. Test new Markdown through GitHub's renderer (`gh api -X POST markdown`).
+- **The anonymous quota runs out during browser checks.** A history cost 8–10 requests in the last check. Prefer the offline examples and snapshots.
+- **The public demo has no Content-Security-Policy**, though the local server sends one. See the notes in BROWSER-CHECKLIST.md.
+
+## What comes next
+
+In the owner's order of priority: correctness, data safety, reliability, usefulness, UX, performance, looks, reaching users, features.
+
+1. Decide whether to add a CSP `<meta>` element to `index.html` so the public demo matches the local server.
+2. Launch material: [LAUNCH.md](LAUNCH.md) holds drafts that were never posted. Posting anywhere needs the owner's permission for that site and text.
+3. A metrics script that reads repository traffic, stars, and releases through `gh`, with no tracking in the app. Record results in METRICS.md.
+4. Replay zoom (ROADMAP v0.18, not done).
+5. Split the remaining views out of `src/ui/app.js` (AUDIT code risks).
+6. Toward v1.0 (ROADMAP): 100 public runs across 15 repositories, screen-reader checks, and the Action in three real repositories before a Marketplace listing or a `v1` tag.
