@@ -2,12 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · Handoff and browser checklist (branch `docs/handoff-checklist`)
+## 2026-12-15 · Handoff and browser checklist ([PR 21](https://github.com/ikooq/rundiff/pull/21))
 
 - [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md): 33 scenarios with steps, expected results, and whether each is real, offline, or mocked. All 33 passed on the public v0.20.1 demo; the local server passed the offline subset.
 - Found: the public demo sends no Content-Security-Policy, while the local server does. Not a known hole (imported text is rendered with `textContent`); recorded for a decision.
 - [HANDOFF.md](HANDOFF.md): current state, rules, layout, commands, the release routine, and what comes next.
-- Open: pull request and merge.
+- Merged as `28dbfc3`; [Checks](https://github.com/ikooq/rundiff/actions/runs/49531962498) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49531962274) passed. Documentation only: the demo still serves asset version `910247056814`, so there is no release.
 
 ## 2026-12-15 · v0.20.1 different-jobs wording ([PR 20](https://github.com/ikooq/rundiff/pull/20))
 
