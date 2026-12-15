@@ -103,7 +103,7 @@ The local server (`npm start`, source files) passed scenarios 1–4 and the HTML
 
 **Recheck after v0.20.2,** when the public demo gained the same policy: scenarios 1–4, 13–16, 19, 21, 23, 24 (files given with a `DataTransfer`), 29, 31, and 32 passed on Pages, with no policy violation from the app. Scenario 8 passed after the anonymous quota reset; before it, the page showed GitHub's limit message. See VALIDATION.md.
 
-**Scenario 34** was added with v0.21.0 and passed on the local server; see [VALIDATION.md](VALIDATION.md).
+**Scenario 34** was added with v0.21.0 and passed on the local server and on the public demo; see [VALIDATION.md](VALIDATION.md).
 
 ### Notes from this run
 

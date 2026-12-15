@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.21.0 replay zoom
+## 2026-12-15 · v0.21.0 replay zoom ([PR 24](https://github.com/ikooq/rundiff/pull/24))
 
 - **Zoom** in the replay shows 2× to 16× of the shared ruler around the selected moment, never less than ten seconds. The visible part moves only when the line leaves it; cut bars fade at the edge, and jobs outside say when they ended or start. Playback crosses the visible part in 20 seconds at 1×.
 - `src/ui/zoom.js` holds the window arithmetic; seven tests cover it, playback speed, and the page. 236 tests pass. Checked in the browser at desktop width and 390 px on the local server; see [VALIDATION.md](VALIDATION.md).
+- Merged as `b290023`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49541502142) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49541502066) passed, and the zoom worked on the public demo (asset version `b30f256d2f85`) at desktop width and 390 px. Released as v0.21.0.
 
 ## 2026-12-15 · Repository metrics script ([PR 23](https://github.com/ikooq/rundiff/pull/23))
 

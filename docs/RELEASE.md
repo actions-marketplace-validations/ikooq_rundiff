@@ -6,6 +6,8 @@
 - **Playback follows the zoom:** at 1× the line crosses the visible part in 20 seconds, so a zoomed replay plays slower in run time and turns to the next part when the line leaves it.
 - Zoom is not saved in share links or exports. A new comparison opens with the whole run.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49541502142) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49541502066) passed on merge commit `b290023`, and the zoom was checked on the public demo at desktop width and 390 px. Details are in [VALIDATION.md](VALIDATION.md).
+
 ## v0.20.2: the public demo enforces the page policy
 
 - **Content-Security-Policy on GitHub Pages:** the public demo now carries the same policy as the local server, in a `<meta>` element because Pages cannot send headers. The page may connect only to `api.github.com`, loads only its own scripts and styles, and runs nothing inline (AUDIT A9, found in the new 33-scenario browser checklist). Pages still cannot forbid framing; the local server does.
