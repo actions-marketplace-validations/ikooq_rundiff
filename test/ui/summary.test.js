@@ -72,3 +72,17 @@ test('summaries in exports escape job and step names', () => {
   assert.match(renderHistoryMarkdownSummary(history), /- \*\*Compared with earlier runs:\*\* /);
   assert.ok(!renderHistoryReport(history).includes('<img'));
 });
+
+test('a spread under a second is described in words, never as milliseconds (AUDIT A7)', () => {
+  const candidate = run(10, [job('build', 0, 14)]);
+  const earlier = (seconds) => seconds.map((value, index) => run(index + 1, [job('build', 0, value)]));
+  const first = (baselines) => text(summaryFacts(investigateHistory(analyzeHistory(candidate, baselines))))[0];
+  // The public case: 10 to 18 s, most of them exactly 18 s.
+  assert.equal(first(earlier([10, 18, 18, 18, 18])),
+    'Compared with earlier runs: Within the range of 5 timed earlier runs. At least half of them took within a second of their median.');
+  assert.equal(first(earlier([18, 18, 18])),
+    'Compared with earlier runs: Shorter than all 3 timed earlier runs. They all took the same time, to within a second.');
+  assert.equal(first(earlier([20])),
+    'Compared with earlier runs: Shorter than the one timed earlier run. With so few runs, the range says little about normal variation.');
+  for (const fact of [first(earlier([10, 18, 18, 18, 18])), first(earlier([18, 18, 18]))]) assert.doesNotMatch(fact, /\bms\b/);
+});

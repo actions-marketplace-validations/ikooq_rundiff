@@ -71,6 +71,17 @@ function shapeFacts(candidate, baseline) {
   return facts;
 }
 
+/**
+ * How much the earlier runs varied. GitHub times have one-second resolution, so
+ * a spread under a second is described in words, never as milliseconds.
+ */
+function describeVariation(spread) {
+  if (spread.count < 2 || spread.madMs == null) return "";
+  if (spread.rangeMs < 1000) return " They all took the same time, to within a second.";
+  if (spread.madMs < 1000) return " At least half of them took within a second of their median.";
+  return ` They typically differed from their median by ${formatDuration(spread.madMs)}.`;
+}
+
 /** A short list of `{ label, text }` facts for one investigation. */
 export function summaryFacts(investigation) {
   if (!investigation) return [];
@@ -78,10 +89,11 @@ export function summaryFacts(investigation) {
   if (investigation.kind === "history" && investigation.spread) {
     const { spread } = investigation;
     const runs = plural(spread.count, "timed earlier run");
-    const position = spread.position === "above" ? `Longer than all ${runs}.`
-      : spread.position === "below" ? `Shorter than all ${runs}.`
+    const all = spread.count === 1 ? "the one timed earlier run" : `all ${runs}`;
+    const position = spread.position === "above" ? `Longer than ${all}.`
+      : spread.position === "below" ? `Shorter than ${all}.`
         : spread.position === "within" ? `Within the range of ${runs}.` : `Candidate time unknown; ${runs}.`;
-    facts.push({ label: "Compared with earlier runs", text: `${position} They typically differed from their median by ${formatDuration(spread.madMs)}.${spread.smallSample ? " With so few runs, the range says little about normal variation." : ""}` });
+    facts.push({ label: "Compared with earlier runs", text: `${position}${describeVariation(spread)}${spread.smallSample ? " With so few runs, the range says little about normal variation." : ""}` });
   }
   if (investigation.kind !== "alone") {
     const { items, changed, unknown } = investigation.changes;

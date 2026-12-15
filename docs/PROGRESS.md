@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · v0.18.1 spread wording (branch `fix/zero-spread`)
+
+- AUDIT A7 fixed and checked on the real run that showed it.
+- Open: pull request, CI, merge, and public Pages check.
+
 ## 2026-12-15 · v0.18.0 redesign ([PR 16](https://github.com/ikooq/rundiff/pull/16))
 
 - New first screen and three offline examples, dark and light themes, coverage beside the median (AUDIT A5), replay playback, skipped jobs labeled.
