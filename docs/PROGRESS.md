@@ -2,11 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-15 · v0.20.1 different-jobs wording (branch `fix/different-jobs`)
+## 2026-12-15 · v0.20.1 different-jobs wording ([PR 20](https://github.com/ikooq/rundiff/pull/20))
 
 - The warning says it names only new jobs still running after the other side ended (AUDIT A8); the page section says that others are not listed. Checked with live run 49527622798 on the local server.
 - The action pin in README, ACTION.md, and this repository's RunDiff workflow moved to `dd1ce9f`, whose `action` CI job passed.
-- Open: pull request, merge, and public check.
+- Merged as `5d22045`. CI, Pages publication, the `workflow_run` with the new pin, and the public check passed. Released as v0.20.1.
 
 ## 2026-12-15 · v0.20.0 GitHub Action preview ([PR 19](https://github.com/ikooq/rundiff/pull/19))
 

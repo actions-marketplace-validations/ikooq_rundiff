@@ -5,6 +5,8 @@
 - **Clearer warning:** when different jobs ran, the warning names only the jobs still running after the other side had ended, because only those can explain the difference, and now says so: `Only in the candidate and still running after the earlier runs ended: test (24).` Before, one name read as if it were the only new job (AUDIT A8, found in the v0.20.0 check). The same sentence appears in the page, Markdown, HTML reports, and the GitHub Action's summary.
 - **Action pin:** `uses: ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29 # v0.20.1`, the commit whose action passed the `action` CI job with this change.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49529300163) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49529299996) passed on the merge commit, the [RunDiff workflow_run](https://github.com/ikooq/rundiff/actions/runs/49529344932) used the new pin, and a public browser check followed.
+
 ## v0.20.0: the same comparison in GitHub Actions (preview)
 
 - **GitHub Action:** after each run of a workflow, a `workflow_run` workflow with `uses: ikooq/rundiff@167a7fbcc89fc3c01613749f597073eaacaf83ea` writes the RunDiff summary to its job summary: elapsed time against up to five earlier successes, what failed first, the jobs that changed most, and warnings. Outputs give the numbers for a threshold of your own.

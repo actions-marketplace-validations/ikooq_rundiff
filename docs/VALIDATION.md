@@ -4,6 +4,8 @@
 
 - AUDIT A8, found on ikooq/rundiff run 49527622798 in the v0.20.0 check: three jobs were new, and only `test (24)` was still running when the earlier runs had ended. The warning now reads `Only in the candidate and still running after the earlier runs ended: test (24).`, checked on the local server with that live run (anonymous). The **Different jobs ran** section says that other jobs that differ but finished earlier are not listed; at 390 px there is no horizontal overflow.
 - A new test rebuilds that case, and checks that the longest sentence on either side, with five long matrix names, stays within 260 characters and appears whole in the Markdown summary.
+- After merge commit `5d22045`, [Checks](https://github.com/ikooq/rundiff/actions/runs/49529300163) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49529299996) passed. The [RunDiff workflow_run](https://github.com/ikooq/rundiff/actions/runs/49529344932) downloaded the action at the new pin `dd1ce9f` and summarized that Checks run: candidate 13000 ms, baseline 17000 ms.
+- Public Pages check at 390 px, anonymous: the same live run (8 requests) showed the new warning in the page and in the copied Markdown, and the section note. All 27 scripts and styles carried version `910247056814`. No console errors and no horizontal overflow. The browser pane first showed the previous version from its cache, as a visitor's browser may for a few minutes after a release; reloading the page brought the new one.
 
 ## GitHub Action — 2026-12-15
 
