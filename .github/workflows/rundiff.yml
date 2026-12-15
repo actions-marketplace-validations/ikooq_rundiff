@@ -13,4 +13,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@167a7fbcc89fc3c01613749f597073eaacaf83ea # v0.20.0 preview
+      - uses: ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29 # v0.20.1 preview

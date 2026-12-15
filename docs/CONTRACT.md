@@ -191,6 +191,10 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - A link to the web app is added only when the event says the repository is public (`private: false` and visibility `public`).
 - Exit code 1 only for setup or API errors. A slower or failed analyzed run is not an error.
 
+## v0.20.1 different-jobs wording
+
+- `differentJobsWarning` names only jobs still running when the other side had ended, and says so: `Only in the candidate and still running after the baseline|the earlier runs ended: …` or `Only in the baseline|earlier runs and still running after the candidate ended: …`. At most 260 characters; Markdown summaries keep warnings up to 260 characters.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

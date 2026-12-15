@@ -825,7 +825,7 @@ export function mountApp(root, callbacks = {}) {
         compared > 1 ? h("span", { text: ` · ${onlyIn === "baseline" ? "in" : "missing from"} ${count} of ${compared} earlier runs` }) : null,
       ]))),
       jobs.length > shown.length ? h("p", { className: "note", text: `${jobs.length - shown.length} more not shown here.` }) : null,
-      h("p", { className: "note", text: "Jobs are matched by exact name, so a renamed job also appears here. Jobs can be skipped by path filters, conditions, or a changed workflow." }),
+      h("p", { className: "note", text: "Other jobs that differ but finished earlier are not listed: they cannot account for the difference by themselves. Jobs are matched by exact name, so a renamed job also appears here. Jobs can be skipped by path filters, conditions, or a changed workflow." }),
     ]);
   }
 

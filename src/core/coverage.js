@@ -1,7 +1,7 @@
 import { parseTimestamp } from './time.js';
 
 const MAX_NAMES = 3;
-// Keeps the whole warning within the 220 characters of a Markdown summary.
+// Keeps the whole warning within the 260 characters of a Markdown summary.
 const NAME_LENGTH = 36;
 
 /** Cut the middle: matrix jobs often differ only at the end of the name. */
@@ -58,10 +58,13 @@ export function findDifferentJobs(deltaMs, candidate, candidateMs, timedBaseline
 /** One bounded sentence for warnings and exports, or null. */
 export function differentJobsWarning(different) {
   if (!different) return null;
-  const { onlyIn, jobs } = different;
+  const { onlyIn, jobs, compared } = different;
   const names = jobs.slice(0, MAX_NAMES).map(({ name }) => shortName(name)).join(', ');
   const more = jobs.length > MAX_NAMES ? ` and ${jobs.length - MAX_NAMES} more` : '';
+  // Only jobs still running when the other side had ended are named, because only
+  // they can account for the difference. Saying so keeps one name from reading as
+  // the only job that differs (AUDIT A8).
   return onlyIn === 'baseline'
-    ? `Different jobs ran, so this is not a speedup of the same work. Only in the baseline: ${names}${more}.`
-    : `Different jobs ran, so this is not a slowdown of the same work. Only in the candidate: ${names}${more}.`;
+    ? `Different jobs ran, so this is not a speedup of the same work. Only in ${compared === 1 ? 'the baseline' : 'earlier runs'} and still running after the candidate ended: ${names}${more}.`
+    : `Different jobs ran, so this is not a slowdown of the same work. Only in the candidate and still running after ${compared === 1 ? 'the baseline' : 'the earlier runs'} ended: ${names}${more}.`;
 }

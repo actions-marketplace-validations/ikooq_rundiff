@@ -1,5 +1,10 @@
 # RunDiff validation record
 
+## Different-jobs wording — 2026-12-15
+
+- AUDIT A8, found on ikooq/rundiff run 49527622798 in the v0.20.0 check: three jobs were new, and only `test (24)` was still running when the earlier runs had ended. The warning now reads `Only in the candidate and still running after the earlier runs ended: test (24).`, checked on the local server with that live run (anonymous). The **Different jobs ran** section says that other jobs that differ but finished earlier are not listed; at 390 px there is no horizontal overflow.
+- A new test rebuilds that case, and checks that the longest sentence on either side, with five long matrix names, stays within 260 characters and appears whole in the Markdown summary.
+
 ## GitHub Action — 2026-12-15
 
 - Research first, from GitHub's documentation, changelog, and runner source, with links: [ACTION-RESEARCH.md](ACTION-RESEARCH.md).
