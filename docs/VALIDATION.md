@@ -8,6 +8,7 @@
 - Built site in the browser at 390 px, with GitHub responses replaced by fixtures: the first history analysis used 8 requests, repeating it used 2 and showed the same figures, and switching to the previous successful run used 2. There were no console errors and no horizontal overflow.
 - Tests cover reuse across modes and links, a run still in progress, copies, failures, and eviction. Disabling the reuse, returning cached snapshots without copying them, or caching a run's latest attempt each makes a test fail.
 - Local verification: `npm run check` checked 50 JavaScript files, `npm test` passed 141 tests, and `npm run build` produced the static site.
+- Public Pages check on merge commit `673b4ee`, at 390 px, anonymous with a fresh quota of 60: all 20 scripts and styles carried one version. The k6 job link used 11 requests (60 → 49). The same analysis 70 seconds later, after the browser's own cache had expired, used 3 (49 → 46) and showed the same figures. No new console errors appeared. [Checks](https://github.com/ikooq/rundiff/actions/runs/49464505059) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49464505011) passed.
 
 ## Large runs — 2026-12-15
 
