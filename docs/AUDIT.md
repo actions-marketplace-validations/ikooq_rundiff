@@ -32,10 +32,10 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Fix: load the candidate's jobs first; with no jobs, show it on its own without loading earlier runs.
 - Done when: a test counts requests for a zero-job candidate. Measured on 18 public runs: 147 requests before, 40 after.
 
-### A5 · P2 · A partial sample is labeled below the chart — open
+### A5 · P2 · A partial sample is labeled below the chart — fixed in v0.18
 
 - The 4-of-5 notice is the first item under **Read before sharing**, below the dot chart. The intro says `Candidate versus 4 timed earlier successes`, which is true but easy to read as complete.
-- Fix in the v0.18 result layout: show coverage next to the headline figure.
+- Fixed: the earlier median says `From 4 of 5 earlier successes` beside it, in the warning color when runs are missing, and adds `few runs` below three.
 
 ### A6 · P3 · Markdown escapes plain punctuation — open
 
@@ -50,9 +50,9 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 
 ## UX
 
-- The first screen asks "Is this run unusual?" and offers three modes before any input. Most visitors have one failing or slow run; one URL field with history as the default is already the behavior, but the mode switch still competes for attention (v0.18).
+- Fixed in v0.18: the first screen asks "Why did your GitHub Actions run change?", offers three offline examples, and keeps the URL field on the first screen of a 390 × 844 phone. The mode switch remains above the field.
 - Share links fill the form and wait for **Compare**, to protect the shared anonymous quota. This is intentional but not stated on the page (P3).
-- There is no light/dark choice and no dark theme (v0.18).
+- Fixed in v0.18: dark and light themes, following the system unless chosen.
 
 ## Positioning and adoption
 

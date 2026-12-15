@@ -14,12 +14,13 @@ Plans, not promises. A version is released only after its tests, a browser check
 - A pure `src/core/investigation.js`: ranked changes (absolute and relative, deterministic ties), historical spread (median, range, coverage, small-sample caveats), failure overview, and parallelism (concurrency, idle gaps) without critical-path or queueing claims.
 - Skip baseline loading for runs in which no job started (AUDIT A4).
 
-## v0.18 · Redesign
+## v0.18 · Redesign (in review)
 
 - Dark and light themes with a system default and a manual switch.
 - First screen with one URL field and three offline examples (slowdown, failure, history).
 - Coverage next to the headline figure (AUDIT A5); Replay with zoom, play/pause, speed, and reduced motion.
-- Split `src/ui/app.js` by view first.
+- Split `src/ui/app.js` by view first. Started: DOM helpers, theme, and playback are separate modules; the views are still in `app.js`.
+- Not done in v0.18: replay zoom.
 
 ## v0.19 · Sharing
 

@@ -1,14 +1,16 @@
 # RunDiff
 
-Find out whether a GitHub Actions run was unusual. Paste one public run link to compare it with up to five previous successful runs on the same branch, or replay two runs on one clock.
+Why did your GitHub Actions run change? Paste one public run link to compare it with up to five previous successful runs on the same branch, read what stands out, or replay two runs on one clock.
 
 Browser-native JavaScript. No backend, API keys, or installation to try the demo.
 
 **[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** · **[Follow the two-minute walkthrough](docs/DEMO.md)** · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
 
-For an immediate offline demonstration, choose **Try five-run history**. The synthetic candidate takes 8:00 against a five-run median of 4:20. Six measurements are shown individually, and no API request is needed. Synthetic run IDs are labels, not GitHub links.
+For an immediate offline demonstration, choose **Five-run history**. The synthetic candidate takes 8:00 against a five-run median of 4:20 from 5 of 5 earlier successes. Six measurements are shown individually, and no API request is needed. **Slower run** opens the two-run replay, and **Failed run** shows a run that failed in its tests beside its last success. Synthetic run IDs are labels, not GitHub links.
 
-![RunDiff's verified five-run history view with individual elapsed times](docs/images/history.png)
+![RunDiff's five-run history in the dark theme: the earlier median with its coverage, what stands out, and each earlier run](docs/images/history.png)
+
+The page follows the system's light or dark setting. **Theme** in the top bar switches to dark or light; only that word is stored in the browser. [See the first screen](docs/images/home.png) and [the first screen on a phone](docs/images/home-mobile.png).
 
 ## What it does
 
@@ -18,7 +20,7 @@ For an immediate offline demonstration, choose **Try five-run history**. The syn
 - Check the first run of a new pull request against the default branch, clearly labeled as a different branch.
 - Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
 - Copy a link that fills two run URLs or opens one-URL history mode; the visitor starts the comparison explicitly.
-- Read a short **What stands out** list first: the largest measured job changes with the step that changed most, where the run lies among earlier runs, job outcomes, how many jobs ran at once, and long stretches with no job running.
+- Read a short **What stands out** list first, with the number of earlier runs behind the median shown next to it: the largest measured job changes with the step that changed most, where the run lies among earlier runs, job outcomes, how many jobs ran at once, and long stretches with no job running.
 - See job and step durations, status changes, and added or removed items.
 - See which job and step failed first in an unsuccessful run, with a link to its log on GitHub.
 - Replay both runs against one shared elapsed-time ruler to see which jobs and steps were active at a selected moment.
@@ -40,11 +42,13 @@ Every result starts with a few plain observations, the same in the page, the Mar
 
 Parallel job times are never added together, and nothing in the list names a cause. The rules are in `src/core/investigation.js`.
 
+![RunDiff's Failed run example in the light theme: what failed first and what stands out](docs/images/failure.png)
+
 ## Run replay
 
-Open **Open replay example** to see the shared timeline without any API calls. Move the **Replay time** slider or choose **Jump to baseline finish**. At **4:08**, the baseline is finished while the candidate is still in **Run tests**. The candidate finishes at **8:00**. This view makes parallel work and the order of steps visible; it does not infer dependencies or diagnose a cause.
+Choose **Slower run** to see the shared timeline without any API calls. Move the **Replay time** slider, choose **Jump to baseline finish**, or press **Play**. Play moves the line across the whole ruler in 20 seconds at 1×, or faster at 2× and 4×; that is not the real length of the runs. With reduced motion turned on in the system, the line moves in one-second steps. Moving the slider or jumping pauses it, and the status line stays quiet for screen readers until playback stops. At **4:08**, the baseline is finished while the candidate is still in **Run tests**. The candidate finishes at **8:00**. This view makes parallel work and the order of steps visible; it does not infer dependencies or diagnose a cause.
 
-The timeline aligns each run to its own start and displays the first 12 jobs. The full job and step comparison remains below it. Missing or invalid timestamps are marked as unknown. Jobs already finished before a selected rerun began are labeled instead of drawn at 0:00. Reruns can contain only selected jobs, so a timeline of one attempt may describe only a partial rerun.
+The timeline aligns each run to its own start and displays the first 12 jobs. A skipped job is labeled **Skipped**. The full job and step comparison remains below it. Missing or invalid timestamps are marked as unknown. Jobs already finished before a selected rerun began are labeled instead of drawn at 0:00. Reruns can contain only selected jobs, so a timeline of one attempt may describe only a partial rerun.
 
 ![RunDiff replay at the baseline finish, showing the candidate still running tests](docs/images/replay.png)
 

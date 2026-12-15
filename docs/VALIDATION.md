@@ -1,5 +1,17 @@
 # RunDiff validation record
 
+## Redesign — 2026-12-15
+
+- Problem 1: the first screen asked whether a run was unusual, while most visitors arrive with one run that changed; on a 390 × 844 phone the URL field was below the first screen. Now the heading asks why the run changed, three offline examples sit under it, the URL help is folded, and the field and **Analyze history** button are on the first screen at 390 × 844 (field bottom at 742 px of 800 at 1280 × 800). At 320 × 568 the field is still below the first screen.
+- Problem 2 (AUDIT A5): coverage of the median was only below the chart. The median now says `From 5 of 5 earlier successes`, `From 4 of 5` in the warning color with a missing run, and adds `few runs` below three.
+- Problem 3: no dark theme. Dark and light themes follow the system until chosen; the choice survived a reload, and **System** removed the stored value.
+- `test/ui/contrast.test.js` checks 41 text pairs at 4.5:1 and 13 graphic pairs at 3:1 in both themes. It first failed on input borders (1.63:1 in light); the border token was darkened to pass.
+- Local server in the browser: all three examples in both themes at 320 × 568, 390 × 844, 768 × 1024, 1280 × 800, and 1920 × 1080 had document width equal to the viewport. No console messages. Keyboard focus showed a 3 px ring on the theme select and buttons in the dark theme.
+- Playback: at 4× the line went from 4:08 to the 8:00 end in about three seconds, stopped, and the button returned to **Play** with the status line restored. In the hidden browser pane the page received no animation frames and playback waited; with frames supplied it ran. Reduced motion uses one-second timer steps, covered by `test/ui/player.test.js`.
+- Screenshots in `docs/images/` were taken with headless Chrome from the local server and inspected: `home`, `home-mobile`, `history`, `history-mobile`, `failure`, `replay`, `replay-mobile`, and two live anonymous results, `previous` (ikooq/rundiff run 48073941369) and `pull-request` (pallets/flask run 41077327268). `social-preview.png` was rebuilt with `scripts/social-preview.ps1` and inspected. `comparison.png`, `mobile.png`, and `previous-mobile.png` still show the older design and are not linked from the README.
+- Not checked: forced-colors mode and a real phone.
+- Local verification: `npm run check` checked 65 JavaScript files, `npm test` passed 188 tests, and `npm run build` produced the static site.
+
 ## Investigation summary — 2026-12-15
 
 - Problem 1 (AUDIT A4): history searched for and loaded earlier runs before it knew that no job of the pasted run had started. Measured with an authenticated read-only transport on 18 runs from 8 public repositories (`startup_failure` and `action_required`): 147 requests before, 40 after. The 17 runs without jobs now take 2 requests each, down from 3 to 14. The one run with jobs took 6 requests both times.

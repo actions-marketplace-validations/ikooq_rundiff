@@ -141,7 +141,7 @@ test('loading shows its stage, can be cancelled, and the last request can be ret
     ui.setLoading(true);
     ui.setLoading(false);
     ui.setNotice('Cancelled. Nothing more is requested from GitHub.');
-    byText('Try five-run history').click();
+    byText('Five-run history').click();
     assert.equal(retry.hidden, true);
     assert.equal(status.textContent, '');
   } finally {

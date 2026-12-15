@@ -89,7 +89,7 @@ test('history mode validates one URL, routes callbacks, shows sample, and clears
     ui.setHistoryResult(analyzeHistory(demo.candidate, demo.baselines, { branch: demo.branch }));
     button('Compare two runs').click();
     assert.equal(find(root, (node) => node.textContent === 'History baseline').length, 0);
-    button('Try five-run history').click();
+    button('Five-run history').click();
     assert.deepEqual(calls.at(-1), ['demo']);
     assert.equal(button('Compare with history').getAttribute('aria-pressed'), 'true');
     ui.destroy();
@@ -359,6 +359,27 @@ test('the form accepts a job link and explains a pull request link', () => {
     submit();
     assert.deepEqual(calls, [{ candidateUrl: 'https://github.com/owner/repo/actions/runs/123/job/7' }]);
     ui.destroy();
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});
+
+test('the earlier median names how many earlier runs it comes from, beside the figure', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const texts = () => find(root, (node) => typeof node.textContent === 'string' && node.textContent).map((node) => node.textContent);
+    const { candidate, baselines } = createHistoryDemo();
+    ui.setHistoryResult(analyzeHistory(candidate, baselines));
+    assert.ok(texts().includes('From 5 of 5 earlier successes'));
+    ui.setHistoryResult(analyzeHistory(candidate, baselines.slice(0, 4), { unavailable: [{ runId: 9, reason: 'not found' }] }));
+    assert.ok(texts().includes('From 4 of 5 earlier successes'));
+    const partial = find(root, (node) => node.className?.includes?.('tone-partial'));
+    assert.equal(partial.length, 1);
+    ui.setHistoryResult(analyzeHistory(candidate, baselines.slice(0, 2)));
+    assert.ok(texts().includes('From 2 of 2 earlier successes · few runs'));
   } finally {
     globalThis.document = oldDocument;
   }

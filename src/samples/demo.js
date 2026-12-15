@@ -51,3 +51,22 @@ export function createHistoryDemo() {
   });
   return { candidate, baselines, branch: 'main', excludedReruns: 0 };
 }
+
+// A run that failed in its tests and skipped the job after them, against the
+// last success. Entirely synthetic, like the other examples.
+export function createFailureDemo() {
+  const baseline = run(121, 292, [
+    job(21, 'test (ubuntu, Node 22)', 0, 248, [step(1, 'Checkout', 0, 8), step(2, 'Install dependencies', 8, 50), step(3, 'Run tests', 50, 180), step(4, 'Build', 180, 245)]),
+    job(22, 'lint', 0, 34, [step(1, 'Checkout', 0, 8), step(2, 'Lint', 8, 34)]),
+    job(23, 'package', 252, 292, [step(1, 'Checkout', 252, 258), step(2, 'Pack', 258, 290)]),
+  ]);
+  const candidate = run(122, 197, [
+    job(31, 'test (ubuntu, Node 22)', 0, 196, [step(1, 'Checkout', 0, 8), step(2, 'Install dependencies', 8, 49),
+      step(3, 'Run tests', 49, 195, 'failure'),
+      { number: 4, name: 'Build', status: 'completed', conclusion: 'skipped', startedAt: null, completedAt: null }], 'failure'),
+    job(32, 'lint', 0, 33, [step(1, 'Checkout', 0, 8), step(2, 'Lint', 8, 33)]),
+    { id: 33, name: 'package', status: 'completed', conclusion: 'skipped', startedAt: timestamp(197), completedAt: timestamp(197), steps: [] },
+  ]);
+  candidate.conclusion = 'failure';
+  return { baseline, candidate };
+}

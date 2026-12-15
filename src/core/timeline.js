@@ -60,6 +60,8 @@ export function buildTimeline(comparison) {
       candidatePresent: row.candidate != null,
       baselineBeforeStart: baselineTiming.beforeStart,
       candidateBeforeStart: candidateTiming.beforeStart,
+      baselineSkipped: row.baseline?.conclusion === 'skipped',
+      candidateSkipped: row.candidate?.conclusion === 'skipped',
       baseline: baselineTiming.span,
       candidate: candidateTiming.span,
     };

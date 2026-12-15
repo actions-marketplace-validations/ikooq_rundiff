@@ -167,6 +167,13 @@ Markdown summaries and HTML reports format durations with `formatDuration` and `
 - `investigatePair(comparison)` and `investigateHistory(history)` combine them. `src/ui/summary.js` turns either into `{ label, text }` facts for the page, the Markdown summary, and the HTML report.
 - `loadHistory` loads the candidate's jobs before it searches for earlier runs; with no jobs it resolves at once with `baselines: []` and a `noBaselineReason`. `findHistoricalSuccessfulRuns` accepts `candidateRun`, metadata already read, and `checkCandidateRun` is exported. Progress stages run `candidate`, `discovery`, `history`.
 
+## v0.18 redesign
+
+- `src/theme-init.js` is a plain script loaded in `<head>`. It reads `localStorage['rundiff-theme']`, accepts only `dark` or `light`, and sets `<html data-theme>` before the page is drawn, following `prefers-color-scheme` otherwise. `src/ui/theme.js` exports `normalizeTheme`, `resolveTheme`, and `mountThemeSwitch(container, { storage, media, root, meta })`; `main.js` mounts it in `.nav-tools`. Nothing else is stored.
+- `src/ui/dom.js` exports `h` and `chip`, used by the views. `src/ui/player.js` exports `PLAY_SECONDS` (20), `SPEEDS` ([1, 2, 4]), `REDUCED_STEP_MS`, `advance(elapsedMs, maxMs, wallMs, speed)`, and `createPlayer({ onTick, onStop, reducedMotion, clock, frame, cancelFrame, timer, cancelTimer })`.
+- `mountApp` accepts `onFailureDemo`; `src/samples/demo.js` exports `createFailureDemo()`. Timeline rows carry `baselineSkipped` and `candidateSkipped`.
+- Colors are CSS custom properties defined for `:root` and `:root[data-theme=dark]`; `test/ui/contrast.test.js` reads both blocks.
+
 ## HTML shell
 
-index.html links `./styles/app.css`, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
+index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

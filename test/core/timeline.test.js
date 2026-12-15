@@ -114,3 +114,13 @@ test('an entirely untimed pair is unavailable, while valid zero timing remains e
   assert.equal(timeline.staticFrame, true);
   assert.equal(timeline.baselineFinishMs, 0);
 });
+
+test('a skipped job is marked as skipped on the ruler, not as unknown time', async () => {
+  const { createFailureDemo } = await import('../../src/samples/demo.js');
+  const { compareRuns } = await import('../../src/core/compare.js');
+  const { baseline, candidate } = createFailureDemo();
+  const row = buildTimeline(compareRuns(baseline, candidate)).rows.find((item) => item.name === 'package');
+  assert.equal(row.candidate, null);
+  assert.equal(row.candidateSkipped, true);
+  assert.equal(row.baselineSkipped, false);
+});

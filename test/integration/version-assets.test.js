@@ -39,9 +39,12 @@ test('every module and stylesheet in the built site shares one version', async t
   const { html, seen } = await moduleGraph(dist);
   assert.ok(html.includes(`./styles/app.css?v=${version}"`));
   assert.ok([...seen].every(href => new URL(href).search === `?v=${version}`));
+  // The theme script runs before the page is drawn, as a plain script outside the module graph.
+  const plain = [...html.matchAll(/<script src="(\.\/src\/[^"]+)"><\/script>/g)].map(match => match[1]);
+  assert.deepEqual(plain, [`./src/theme-init.js?v=${version}`]);
   // One URL per module: two queries for one file would run it twice.
   const modules = (await readdir(path.join(dist, 'src'), { recursive: true })).filter(name => name.endsWith('.js'));
-  assert.equal(seen.size, modules.length);
+  assert.equal(seen.size + plain.length, modules.length);
 });
 
 test('the version is stable for the same files and changes with any module', async t => {

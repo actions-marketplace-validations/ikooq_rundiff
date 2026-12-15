@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-15 · v0.18 redesign (branch `feat/redesign`)
+
+- New first screen and three offline examples, dark and light themes, coverage beside the median (AUDIT A5), replay playback, skipped jobs labeled.
+- Contrast test for both themes; checked from 320 to 1920 px; new screenshots.
+- Open: pull request, CI, merge, and public Pages check. Replay zoom and the rest of the `app.js` split are not done.
+
 ## 2026-12-15 · v0.17.0 investigation summary ([PR 15](https://github.com/ikooq/rundiff/pull/15))
 
 - **What stands out** in the page, Markdown, and HTML, from the pure `src/core/investigation.js`.
