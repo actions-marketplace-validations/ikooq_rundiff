@@ -3,13 +3,23 @@ import { NoBaselineError, attemptUrl, checkCandidateRun, findHistoricalSuccessfu
 
 const aborted = (error, signal) => signal?.aborted || error?.name === 'AbortError';
 
-/** A short reason for one earlier run that could not be loaded. */
-function unavailableReason(error) {
-  if (error?.kind === 'rate-limit') return 'API rate limit reached';
+const REASONS = {
+  'rate-limit': 'API rate limit reached',
+  network: 'GitHub could not be reached',
+  invalid: 'invalid response from GitHub',
+  changed: 'its jobs changed while loading',
+  'too-large': 'too many jobs and steps to read',
+};
+
+/**
+ * A short reason for one earlier run that could not be loaded, from the kind
+ * the client gave the error. An error of no known kind is not guessed at.
+ */
+export function unavailableReason(error) {
+  if (Object.hasOwn(REASONS, error?.kind ?? '')) return REASONS[error.kind];
   if (error?.status === 404) return 'not found';
   if (error?.status) return `HTTP ${error.status}`;
-  if (/invalid|inconsistent|incomplete|duplicate|changed/i.test(error?.message ?? '')) return 'invalid response from GitHub';
-  return 'GitHub could not be reached';
+  return 'could not be loaded';
 }
 
 /**

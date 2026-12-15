@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRunCache } from '../../src/github/client.js';
-import { loadHistory, loadPrevious } from '../../src/github/load.js';
+import { loadHistory, loadPrevious, unavailableReason } from '../../src/github/load.js';
 import { analyzeHistory } from '../../src/core/history.js';
 import { renderHistoryMarkdownSummary } from '../../src/io/markdown.js';
 
@@ -10,7 +10,7 @@ const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(b
 const url = 'https://github.com/owner/repo/actions/runs/100';
 
 /**
- * Candidate 100 and earlier successes 90..94 of one workflow. `fail(id)` may
+ * Candidate 100 and earlier successes 90..94 of one workflow. `fail(id, query)` may
  * return a Response (or throw) to break the jobs of one run.
  */
 function github(fail = () => undefined) {
@@ -27,7 +27,7 @@ function github(fail = () => undefined) {
     if (path.includes('/workflows/')) return json({ total_count: 5, workflow_runs: [94, 93, 92, 91, 90].map(run) });
     const id = Number(path.match(/runs\/(\d+)/)[1]);
     if (!path.endsWith('/jobs')) return json(run(id));
-    const failure = fail(id);
+    const failure = fail(id, new URL(target).searchParams);
     if (failure) return failure;
     return json({ total_count: 1, jobs: [{ id, name: 'build', status: 'completed', conclusion: 'success',
       started_at: time, completed_at: `2026-12-01T00:0${id % 5 + 1}:00Z`, steps: [] }] });
@@ -152,4 +152,42 @@ test('a run that has not finished stops after one request', async () => {
   } };
   await assert.rejects(loadHistory(url, unfinished), /has not finished yet/);
   assert.equal(api.calls.length, 1);
+});
+
+test('each earlier run that did not load says why, from the kind of failure and not its wording', async () => {
+  const step = number => ({ number, name: `s${number}`, status: 'completed', conclusion: 'success', started_at: time, completed_at: time });
+  const buildJob = (id, steps) => ({ id, name: `j${id}`, status: 'completed', conclusion: 'success', started_at: time,
+    completed_at: '2026-12-01T00:01:00Z', steps: Array.from({ length: steps }, (_, i) => step(i + 1)) });
+  const longName = buildJob(1, 1);
+  longName.steps[0].name = 'x'.repeat(20001);
+  let pagesOf90 = 0;
+  // Pages follow the size asked for: a failed run makes the whole analysis ask for smaller ones.
+  const page = (query, total, steps, offset = 0) => {
+    const size = Number(query.get('per_page'));
+    const first = (Number(query.get('page')) - 1) * size;
+    return Array.from({ length: Math.min(size, total - first) }, (_, i) => buildJob(offset + first + i + 1, steps));
+  };
+  const loaded = await loadHistory(url, github((id, query) => {
+    if (id === 94) throw new TypeError('Failed to fetch');
+    if (id === 93) return new Response('{"total_count": 1');
+    if (id === 92) return json({ total_count: 1, jobs: [longName] });
+    // 100 jobs of 200 steps: 20,100 items in all.
+    if (id === 91) return json({ total_count: 100, jobs: page(query, 100, 200) });
+    if (id === 90) {
+      pagesOf90++;
+      return json({ total_count: 150 + pagesOf90, jobs: page(query, 150, 0) });
+    }
+  }));
+  assert.deepEqual([...loaded.unavailable].sort((a, b) => b.runId - a.runId), [
+    { runId: 94, reason: 'GitHub could not be reached' },
+    { runId: 93, reason: 'invalid response from GitHub' },
+    { runId: 92, reason: 'invalid response from GitHub' },
+    { runId: 91, reason: 'too many jobs and steps to read' },
+    { runId: 90, reason: 'its jobs changed while loading' },
+  ]);
+  assert.equal(pagesOf90, 2);
+  // Wording no longer decides: an error of no known kind is not called a lost connection.
+  assert.equal(unavailableReason(new Error('GitHub returned something invalid.')), 'could not be loaded');
+  assert.equal(unavailableReason(new TypeError('x is undefined')), 'could not be loaded');
+  assert.equal(unavailableReason(Object.assign(new Error('Anything at all.'), { kind: 'invalid' })), 'invalid response from GitHub');
 });

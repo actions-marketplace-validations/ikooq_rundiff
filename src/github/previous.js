@@ -1,4 +1,4 @@
-import { fetchRunMetadata, getGithubJson, parseRunUrl } from './client.js';
+import { fetchRunMetadata, getGithubJson, githubError, parseRunUrl } from './client.js';
 
 const PAGE_SIZE = 100;
 const GITHUB_SEARCH_LIMIT = 1000;
@@ -84,16 +84,16 @@ async function searchBranch({ get, repository, candidate, branch, headRepository
       if (!listing || !Number.isSafeInteger(listing.total_count) || listing.total_count < 0 ||
           !Array.isArray(listing.workflow_runs) || listing.workflow_runs.length > PAGE_SIZE ||
           (expectedTotal !== null && listing.total_count !== expectedTotal)) {
-        throw new Error('GitHub returned an invalid workflow runs listing.');
+        throw githubError('invalid', 'GitHub returned an invalid workflow runs listing.');
       }
       expectedTotal = listing.total_count;
       for (const run of listing.workflow_runs) {
         if (!run || !positiveInteger(run.id) || !positiveInteger(run.workflow_id) ||
             !positiveInteger(run.run_number) || !positiveInteger(run.run_attempt) ||
             (run.head_branch !== null && typeof run.head_branch !== 'string')) {
-          throw new Error('GitHub returned an invalid workflow run in the listing.');
+          throw githubError('invalid', 'GitHub returned an invalid workflow run in the listing.');
         }
-        if (seen.has(run.id)) throw new Error('GitHub returned duplicate workflow runs across pages.');
+        if (seen.has(run.id)) throw githubError('invalid', 'GitHub returned duplicate workflow runs across pages.');
         seen.add(run.id);
         if (run.workflow_id === candidate.workflow_id) observed.set(run.id, run);
         if (run.id !== candidate.id && run.workflow_id === candidate.workflow_id &&
@@ -105,15 +105,15 @@ async function searchBranch({ get, repository, candidate, branch, headRepository
           } else {
             const previous = eligible.get(run.run_number);
             if (previous && (previous.id !== run.id || previous.run_attempt !== run.run_attempt)) {
-              throw new Error('GitHub returned conflicting workflow runs. Retry this comparison.');
+              throw githubError('invalid', 'GitHub returned conflicting workflow runs. Retry this comparison.');
             }
             eligible.set(run.run_number, run);
           }
         }
       }
-      if (seen.size > expectedTotal) throw new Error('GitHub returned inconsistent workflow run counts.');
+      if (seen.size > expectedTotal) throw githubError('invalid', 'GitHub returned inconsistent workflow run counts.');
       if (listing.workflow_runs.length < PAGE_SIZE && seen.size < expectedTotal) {
-        throw new Error('GitHub returned an incomplete workflow runs listing.');
+        throw githubError('invalid', 'GitHub returned an incomplete workflow runs listing.');
       }
       if (closestNumbers.every(number => eligible.has(number))) {
         ranges.length = 0;
@@ -173,7 +173,7 @@ async function findDefaultBranch({ get, repository, candidate }) {
   if (!positiveInteger(repositoryId)) return null;
   const details = await get(`/repos/${repository}`);
   if (!details || details.id !== repositoryId || typeof details.default_branch !== 'string' || !details.default_branch.trim()) {
-    throw new Error('GitHub returned invalid repository metadata.');
+    throw githubError('invalid', 'GitHub returned invalid repository metadata.');
   }
   return details.default_branch === candidate.head_branch && repositoryId === candidate.head_repository.id
     ? null : { branch: details.default_branch, headRepositoryId: repositoryId };
@@ -193,7 +193,7 @@ export function checkCandidateRun(candidate, candidateUrl, { requireCompleted = 
   if (!candidate || candidate.id !== runId || !positiveInteger(candidate.run_attempt) ||
       (attempt !== null && candidate.run_attempt !== attempt) ||
       !positiveInteger(candidate.workflow_id) || !positiveInteger(candidate.run_number)) {
-    throw new Error('GitHub returned inconsistent workflow run metadata.');
+    throw githubError('invalid', 'GitHub returned inconsistent workflow run metadata.');
   }
   if (requireCompleted && candidate.status !== 'completed') {
     throw new Error('This run has not finished yet. Choose a completed run, or retry when it is done.');
