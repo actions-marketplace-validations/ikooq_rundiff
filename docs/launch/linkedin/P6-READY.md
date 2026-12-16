@@ -17,7 +17,7 @@ Final texts for the four posts in [PACKAGE.md](../../growth/PACKAGE.md) P6, upda
 
 | Day | Post | Why first |
 | --- | --- | --- |
-| 1 | 1: elapsed vs sum | Published on LinkedIn 2026-12-16 |
+| 1 | 1: elapsed vs sum | Published on LinkedIn, X and Bluesky 2026-12-16 |
 | 3 | 2: partial reruns | Same style; a second useful fact |
 | 5 | 4: the 15-s video | First post that shows the product |
 | 8 | 10: asking for runs where it did not help | Needs some readers first |
