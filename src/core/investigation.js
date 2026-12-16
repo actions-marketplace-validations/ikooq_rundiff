@@ -10,6 +10,9 @@ import { parseTimestamp } from './time.js';
  *   are ranked; a zero change is not a change.
  * - Spread uses the median, range, and median absolute deviation. It says
  *   where the candidate lies, never how likely it is.
+ * - A cache step is noted when it took almost no time on one side and a
+ *   while on the other. That often means it restored nothing, which only its
+ *   log can confirm, so it is said as a possibility.
  * - Parallelism comes from job start and finish times. Parallel job times are
  *   never added together. A gap with no job running is reported, not
  *   explained: it may be waiting for a runner, an approval, or a dependency.
@@ -21,6 +24,14 @@ export const CHANGE_LIMIT = 5;
 export const MIN_GAP_MS = 1000;
 /** Below this many timed earlier runs, a range says little about normal variation. */
 export const SMALL_SAMPLE = 3;
+
+/** GitHub times steps to the second, so a cache step this short restored little or nothing. */
+export const CACHE_EMPTY_MS = 2000;
+/** The same step on the other side must have taken at least this long to be worth noting. */
+export const CACHE_FULL_MS = 10000;
+const CACHE_NAME = /cache/i;
+// Steps that build, save, clean, or report on a cache, or run after the job, are short or long for other reasons.
+const NOT_RESTORE = /^(post|build|generate|warm|populate|update|create|pre)\b|\b(save|saving|upload|clean|cleanup|prune|clear|purge|delete|remove|stats?|status|key)\b/i;
 
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 
@@ -105,6 +116,59 @@ export function rankHistoryChanges(history, { limit = CHANGE_LIMIT } = {}) {
       return { ...historyChange(job), sampleCount, largestStep: steps[0] ?? null };
     }).sort(byMagnitude);
   return { items: ranked.slice(0, limit), changed: ranked.length, unknown: jobs.length - ranked.length };
+}
+
+/** Whether a step's name says it restores a cache. Names are all RunDiff has; it never reads the workflow. */
+export function isCacheStep(name) {
+  return CACHE_NAME.test(name) && !NOT_RESTORE.test(name);
+}
+
+/** Which side's cache step took almost no time while the other took a while, if either. */
+function emptyCacheSide(baselineMs, candidateMs) {
+  if (!finite(baselineMs) || !finite(candidateMs)) return null;
+  if (candidateMs <= CACHE_EMPTY_MS && baselineMs >= CACHE_FULL_MS) return 'candidate';
+  if (baselineMs <= CACHE_EMPTY_MS && candidateMs >= CACHE_FULL_MS) return 'baseline';
+  return null;
+}
+
+/** Larger difference first, then job and step name. */
+function byCacheDifference(a, b) {
+  return Math.abs(b.candidateMs - b.baselineMs) - Math.abs(a.candidateMs - a.baselineMs)
+    || a.job.localeCompare(b.job, 'en') || a.name.localeCompare(b.name, 'en');
+}
+
+/**
+ * Cache steps that succeeded in both runs and took almost no time in one of
+ * them, against a while in the other.
+ */
+export function describeCacheSteps(comparison) {
+  const items = [];
+  for (const row of Array.isArray(comparison?.jobs) ? comparison.jobs : []) {
+    if (row?.change !== 'matched') continue;
+    for (const step of Array.isArray(row.steps) ? row.steps : []) {
+      if (step?.change !== 'matched' || !isCacheStep(String(step.name))) continue;
+      if (step.baseline?.conclusion !== 'success' || step.candidate?.conclusion !== 'success') continue;
+      const empty = emptyCacheSide(step.baselineDurationMs, step.candidateDurationMs);
+      if (empty) items.push({ job: String(row.name), name: String(step.name), baselineMs: step.baselineDurationMs, candidateMs: step.candidateDurationMs, empty });
+    }
+  }
+  return items.sort(byCacheDifference);
+}
+
+/** The same for a history, against each step's median in earlier runs. */
+export function describeHistoryCacheSteps(history) {
+  const sampleCount = Number.isSafeInteger(history?.sampleCount) ? history.sampleCount : 0;
+  const items = [];
+  for (const job of Array.isArray(history?.jobs) ? history.jobs : []) {
+    if (job?.ambiguous) continue;
+    for (const step of Array.isArray(job.steps) ? job.steps : []) {
+      if (step?.candidateConclusion !== 'success' || !isCacheStep(String(step.name))) continue;
+      const empty = emptyCacheSide(step.baselineMedianMs, step.candidateDurationMs);
+      if (empty) items.push({ job: String(job.name), name: String(step.name), baselineMs: step.baselineMedianMs, candidateMs: step.candidateDurationMs,
+        empty, coverage: step.coverage, sampleCount });
+    }
+  }
+  return items.sort(byCacheDifference);
 }
 
 /** Where the candidate lies among earlier elapsed times. */
@@ -212,6 +276,7 @@ export function investigatePair(comparison) {
   return {
     kind: 'pair',
     changes: rankChanges(comparison),
+    cache: describeCacheSteps(comparison),
     presence: describePresence(comparison),
     baseline: { outcomes: countOutcomes(comparison?.baseline), parallelism: describeParallelism(comparison?.baseline) },
     candidate: { outcomes: countOutcomes(comparison?.candidate), parallelism: describeParallelism(comparison?.candidate) },
@@ -226,6 +291,7 @@ export function investigateHistory(history) {
   return {
     kind: alone ? 'alone' : 'history',
     changes: alone ? { items: [], changed: 0, unknown: 0 } : rankHistoryChanges(history),
+    cache: alone ? [] : describeHistoryCacheSteps(history),
     // A candidate in which no job ran has no time to place, which is not the same as an unknown one.
     spread: spread && { ...spread, noTimeReason: spread.position === null ? noTimeReason(history?.candidate) : null },
     candidate: { outcomes: countOutcomes(history?.candidate), parallelism: describeParallelism(history?.candidate) },

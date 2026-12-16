@@ -7,6 +7,7 @@ import { formatDuration, formatPercent, formatSignedDuration } from "./format.js
  */
 
 const SHOWN_CHANGES = 3;
+const SHOWN_CACHE_STEPS = 2;
 const OUTCOME_WORDS = [
   ["success", "succeeded"], ["failure", "failed"], ["cancelled", "cancelled"], ["timed_out", "timed out"],
   ["skipped", "skipped"], ["in_progress", "not finished"], ["other", "other or unknown"],
@@ -71,6 +72,30 @@ function shapeFacts(candidate, baseline) {
   return facts;
 }
 
+/** Step times are whole seconds, so a shorter one is said in words. */
+function stepTime(ms) {
+  return ms < 1000 ? "under a second" : formatDuration(ms);
+}
+
+/**
+ * A cache step that took almost no time on one side. It may have restored
+ * nothing; only its log can say, so the text points there and claims no cause.
+ */
+function cacheFacts(items, kind) {
+  const shown = items.slice(0, SHOWN_CACHE_STEPS);
+  return shown.map((item, index) => {
+    const against = kind === "history"
+      ? `against its median of ${stepTime(item.baselineMs)} from ${item.coverage} of ${item.sampleCount} earlier runs`
+      : `against ${stepTime(item.baselineMs)} in the baseline`;
+    const reading = item.empty === "candidate" ? "It may have found nothing to restore; its log says whether it did."
+      : kind === "history" ? "In at least half of those runs it may have found nothing to restore."
+        : "In the baseline it may have found nothing to restore; that log says whether it did.";
+    const more = index === shown.length - 1 && items.length > shown.length
+      ? ` ${plural(items.length - shown.length, "more cache step")} like this.` : "";
+    return { label: "Cache step", text: `${item.job}: "${item.name}" took ${stepTime(item.candidateMs)}, ${against}. ${reading}${more}` };
+  });
+}
+
 /**
  * How much the earlier runs varied. GitHub times have one-second resolution, so
  * a spread under a second is described in words, never as milliseconds.
@@ -117,6 +142,7 @@ export function summaryFacts(investigation) {
       facts.push({ label: "Not shown", text: [more ? `${plural(more, "more changed job")} in the job list` : "",
         unknown ? `${plural(unknown, "job")} unchanged, skipped, or without timing` : ""].filter(Boolean).join("; ") + "." });
     }
+    facts.push(...cacheFacts(investigation.cache ?? [], investigation.kind));
   }
   const presence = investigation.presence;
   if (presence && (presence.candidateOnly.length || presence.baselineOnly.length)) {

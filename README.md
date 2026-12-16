@@ -20,7 +20,7 @@ The page follows the system's light or dark setting. **Theme** in the top bar sw
 - Check the first run of a new pull request against the default branch, clearly labeled as a different branch.
 - Open any of those earlier runs beside the candidate in the replay, then return to the history, without loading the runs again.
 - Copy a link that fills two run URLs, opens one-URL history mode, or opens an offline example; the visitor starts any live comparison explicitly.
-- Read a short **What stands out** list first, with the number of earlier runs behind the median shown next to it: the largest measured job changes with the step that changed most, where the run lies among earlier runs, job outcomes, how many jobs ran at once, and long stretches with no job running.
+- Read a short **What stands out** list first, with the number of earlier runs behind the median shown next to it: the largest measured job changes with the step that changed most, cache steps that took almost no time, where the run lies among earlier runs, job outcomes, how many jobs ran at once, and long stretches with no job running.
 - See job and step durations, status changes, and added or removed items.
 - See which job and step failed first in an unsuccessful run, with a link to its log on GitHub.
 - Replay both runs against one shared elapsed-time ruler to see which jobs and steps were active at a selected moment.
@@ -31,13 +31,14 @@ The page follows the system's light or dark setting. **Theme** in the top bar sw
 - Preview: run the same comparison as a GitHub Action after each run of a workflow, and read it in the job summary.
 - Process imported files in the browser; no backend or paid API.
 
-Timing differences are observations, not proof of a root cause. RunDiff does not claim that a slower step proves a cache failure or a code regression.
+Timing differences are observations, not proof of a root cause. RunDiff does not claim that a slower step proves a cache failure or a code regression; it can point at a cache step to check in its log.
 
 ## What stands out
 
 Every result starts with a few plain observations, the same in the page, the Markdown summary, and the HTML report:
 
 - **Changed:** the jobs whose measured duration changed most, ranked by absolute change, then relative change, then name. Each names the step that changed most inside it. In a history, a job and its step are each measured against their own median in earlier runs, and the line says how many earlier runs the median comes from (also for the step, when it ran in fewer). A job that failed or was cancelled is marked, since it stopped at a different point.
+- **Cache step:** a step whose name says it restores a cache, such as `Cache Rust`, `Restore target cache`, or `Run Swatinem/rust-cache@v2`, that succeeded and took 2 seconds or less on one side against 10 seconds or more on the other (in a history, its median). It says the step may have found nothing to restore, and that its log says whether it did. RunDiff reads only step names and times, never the workflow or the log, so steps that save, build, clean, or report on a cache are left out, and a cache restored inside another step, such as `actions/setup-go`, is not seen.
 - **Compared with earlier runs:** whether the candidate took longer than all, shorter than all, or within the range of the earlier runs, and how much they typically differed from their median (median absolute deviation). With fewer than three runs, it says the range means little.
 - **Ran in one run only**, **Job outcomes**, and **Jobs at once**: the most jobs running at the same time, from their start and finish times.
 - **No job running** and **Before the first job:** shown only when they add up to 30 seconds or more. RunDiff cannot tell whether that was waiting for a runner, an approval, or a job dependency, and it does not call it queueing.
