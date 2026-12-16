@@ -4,7 +4,7 @@ Why did your GitHub Actions run change? Paste one public run link to compare it 
 
 Browser-native JavaScript. No backend, API keys, or installation to try the demo.
 
-**[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** · **[Follow the two-minute walkthrough](docs/DEMO.md)** · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
+**[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** and [six more with screenshots](docs/growth/CASES.md) · **[Follow the two-minute walkthrough](docs/DEMO.md)** · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
 
 For an immediate offline demonstration, choose **Five-run history**. The synthetic candidate takes 8:00 against a five-run median of 4:20 from 5 of 5 earlier successes. Six measurements are shown individually, and no API request is needed. **Slower run** opens the two-run replay, and **Failed run** shows a run that failed in its tests beside its last success. Synthetic run IDs are labels, not GitHub links.
 
@@ -263,7 +263,7 @@ npm run validate:public -- owner/repo other/repo
 - Validation evidence: [docs/VALIDATION.md](docs/VALIDATION.md)
 - Browser checklist of 35 scenarios, with the last result: [docs/BROWSER-CHECKLIST.md](docs/BROWSER-CHECKLIST.md)
 - Handoff for the next maintainer or agent: [docs/HANDOFF.md](docs/HANDOFF.md)
-- Reproducible public examples: [docs/CASES.md](docs/CASES.md)
+- Reproducible public examples: [docs/CASES.md](docs/CASES.md); six more cases on public runs with screenshots, measured with v0.23.0: [docs/growth/CASES.md](docs/growth/CASES.md)
 - Checks on public runs from many repositories: [docs/PUBLIC-RUNS.md](docs/PUBLIC-RUNS.md)
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)
 - Technical launch and short-post drafts: [docs/LAUNCH.md](docs/LAUNCH.md)

@@ -19,7 +19,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | | |
 | --- | --- |
 | Version | 0.24.1 (`package.json`); tag `v0.24.1` is on the commit that records its public check |
-| `main` | the commit that records the v0.24.1 public check, after PR 35 (link preview and rate-limit error); Checks and Pages passed |
+| `main` | after the v0.24.1 public check: PR 34 (growth research, cases and launch drafts in `docs/growth/` and `docs/launch/`, docs only) and the README link to its cases; Checks and Pages passed. No release for these |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.24.1 shipped asset version `99383b6e750c` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
 | Tests | 279 with `npm test`, on Node 22 and 24 in CI |

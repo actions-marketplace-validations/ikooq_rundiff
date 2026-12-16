@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · growth research and launch drafts ([PR 34](https://github.com/ikooq/rundiff/pull/34)), docs only
+
+- `docs/growth/` holds the audience research, positioning, six cases on public runs with screenshots, metrics, and the publication package the owner approves item by item; `docs/launch/` holds the drafts and platform rules. README links the six cases beside the four verified ones. No code changed, so no release.
+
 ## 2026-12-16 · v0.24.1 link preview and a clearer rate-limit error ([PR 35](https://github.com/ikooq/rundiff/pull/35))
 
 - From the growth review: a shared link shows a card, the page says what it is without JavaScript, and an **Investigation feedback** issue template asks what people still opened GitHub for.
