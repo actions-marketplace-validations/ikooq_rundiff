@@ -4,7 +4,7 @@
 
 ## Before any store
 
-1. Merge the extension branch into `main`, so that the privacy policy and homepage links in the listing resolve.
+1. The extension is in `main` (PR #41, `a2638d2`), so the privacy policy and homepage links in the listing resolve.
 2. Check: `node extension/scripts/check.js`, `npm test`, `node extension/scripts/browser-qa.js` (and `--browser edge`).
 3. Build and package: `node extension/scripts/build.js && node extension/scripts/package.js`. Record `extension/dist/SHA256SUMS.txt`.
 4. Regenerate the store screenshots if the UI changed: `node extension/scripts/store-screenshots.js` (see [STORE-LISTING.md](STORE-LISTING.md)).

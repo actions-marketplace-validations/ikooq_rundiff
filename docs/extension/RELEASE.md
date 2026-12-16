@@ -21,6 +21,8 @@ a393a77d0f622d1cb0338b37c3b3e12af16d9721b22058db16f81fb3424bcae1  rundiff-extens
 
 Later commits on the branch change only docs and test scripts. Those files are not packaged, so the sums stay the same; `package.js` prints them again to confirm.
 
+**Merged into `main`** as `a2638d2` (PR #41, 2026-12-16). Rebuilt from `a2638d2`, twice, with the same bytes: the sums above, unchanged. `main` had not changed the shared `src/` modules since `28e8481`, so the tag `extension-v0.7.0` can go on `a2638d2` with these files.
+
 What changed since 0.4.0:
 - **0.5.0** — toggles on Actions run lists and workflow pages: select one run (Analyze, Previous success, Saved baseline, Set as baseline) or two (Compare, Swap). Opt-in matrix check (Settings), reading workflow files from raw.githubusercontent.com as data.
 - **0.6.0** — the same toggles on a pull request's Checks tab, on GitHub Actions runs only.
@@ -30,7 +32,7 @@ What changed since 0.4.0:
 
 ### GitHub Release (draft, for the owner)
 
-The tag goes on the commit that is merged into `main`, not on this branch. If the merge changes `src/`, the packaged bytes change too. Then rebuild, record the new sums here, and raise the version if 0.7.0 was already handed out.
+The tag goes on the merge commit in `main`, `a2638d2`, not on the branch. The packages built from it are byte-identical to the candidate (checked).
 
 - Tag: `extension-v0.7.0` (separate from the app's `vX.Y.Z` tags; existing tags are never moved).
 - Title: `RunDiff extension 0.7.0`

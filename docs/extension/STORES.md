@@ -12,13 +12,13 @@
 | Icon | 128×128 ready | 128×128 ready (300×300 recommended, 128×128 minimum) | 16, 32, 48, 128 px in the package (AMO recommends 32 and 64; it reads the package's icons) |
 | Screenshots | 5 at 1280×800 ready (they show the run-page panel; none shows the run-list toggles yet; `store-screenshots.js` can add one) | same 5 (up to 6 allowed) | same 5 |
 | Promo images | 440×280 and 1400×560 ready (both optional) | same (both optional) | not used |
-| Privacy policy URL | `extension/PRIVACY.md`; resolves only after the branch is merged into `main` | same | same; AMO requires one only when data leaves the device |
+| Privacy policy URL | `extension/PRIVACY.md`, in `main` since PR #41 | same | same; AMO requires one only when data leaves the device |
 | Privacy tab: single purpose, permission justifications, remote code "No", data use | text ready | text ready | `data_collection_permissions: {required: ["none"]}` is in the manifest |
 | Reviewer notes | ready | ready | ready |
 | Source code for review | not needed | not needed | **needed**: the content script is one file built from several, which AMO counts as generated code. Upload a ZIP of the repository at the release commit with the build steps (Node.js 20+, `node extension/scripts/build.js`, no dependencies, so no lockfile) |
 | Add-on ID | — | — | `rundiff-extension@ikooq.github.io`, fixed for every version |
 | Developer account | owner: not created | owner: not created | owner: not created |
-| Store-specific blockers | merge for the policy URL | merge for the policy URL; rerun the Edge check | merge for the policy URL |
+| Store-specific blockers | none left in the repository; account and fee (owner) | rerun the Edge check; account (owner) | source upload; account (owner) |
 
 ## Chrome Web Store
 
@@ -50,4 +50,4 @@
 - Which stores, and in which order. A sensible order: Edge (free, ready), then Chrome (one fee), then AMO (free; source upload).
 - Individual or company account; trader status in the Chrome Web Store.
 - Public or unlisted listing at first.
-- Merging `feat/extension-next` into `main` first, so the privacy policy and homepage links resolve.
+- Done: merged into `main` (PR #41, `a2638d2`).
