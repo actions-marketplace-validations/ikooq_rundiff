@@ -71,8 +71,11 @@ function onConnect(port) {
     port.disconnect();
     return;
   }
-  // One active request per port: a new one replaces the previous.
+  // One active request per port: a new one replaces the previous. `latest` numbers the start messages,
+  // so a start that waited for the saved baseline gives way to any message that arrived meanwhile.
   let active = null;
+  let latest = 0;
+  let waiting = null;
   let connected = true;
   const post = message => { if (connected) { try { port.postMessage(message); } catch { connected = false; } } };
   const stop = () => {
@@ -91,12 +94,19 @@ function onConnect(port) {
     const message = checked.value;
     if (message.type === 'cancel') {
       if (active?.requestId === message.requestId) stop();
+      if (waiting === message.requestId) { waiting = null; latest++; }
       return;
     }
+    const sequence = ++latest;
     stop();
     const { requestId, url, mode, swap } = message;
     let baseline = null;
-    if (mode === 'baseline') baseline = await readBaseline(api.storage.session);
+    if (mode === 'baseline') {
+      waiting = requestId;
+      baseline = await readBaseline(api.storage.session);
+      if (waiting === requestId) waiting = null;
+      if (sequence !== latest) return;
+    }
     const key = `${mode}|${url}|${baseline?.url ?? ''}|${swap}`;
     const listener = text => post({ type: 'progress', requestId, text });
     const job = startJob(key, options => runAnalysis({ mode, url, baseline, swap }, { ...options, cache }));

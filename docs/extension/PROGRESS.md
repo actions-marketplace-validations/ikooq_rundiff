@@ -6,7 +6,7 @@
 - Research: GitHub run-page markup and navigation, API limits, Chrome/Edge/Firefox MV3 differences, store rules ([RESEARCH.md](RESEARCH.md)).
 - Built stages 0.1–0.4 ([PLAN.md](PLAN.md)): content script with header button and panel, popup, settings, service worker with anonymous analysis, baseline, context menu, command.
 - Build, check, and package scripts with no dependencies; reproducible ZIP files with SHA-256.
-- Tests: 61 extension unit tests (`test/extension/`); the full suite passes (334).
+- Tests: 64 extension unit tests (`test/extension/`); the full suite passes (337).
 - Browser checks: `extension/scripts/browser-qa.js`, 35 scenarios, in temporary Chrome 159 and Edge 159 profiles: 33 pass, 0 fail, 2 not checked in each; results in [VALIDATION.md](VALIDATION.md).
 - Firefox check: `extension/scripts/firefox-qa.js` (WebDriver BiDi and Marionette, temporary profile), Firefox 162.0.1: 17 of 17 scenarios pass (clipboard, context menu, shortcut, in-page navigation, and widths included); no extension change was needed ([VALIDATION.md](VALIDATION.md#firefox)).
 - Fixes found by the browser checks: see VALIDATION.md, "Fixed because of these checks".

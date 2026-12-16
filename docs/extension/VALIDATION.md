@@ -4,7 +4,7 @@ What was checked, how, and what was not. Date: 2026-12-16. Extension 0.4.0 built
 
 ## How
 
-- **Unit tests**: `node --test "test/extension/*.test.js"` — 61 tests (URL rules, message schemas, view model, panel, worker, navigation and GitHub markup helpers, build and package). Whole suite with the app: `npm test`, 334 pass.
+- **Unit tests**: `node --test "test/extension/*.test.js"` — 64 tests (URL rules, message schemas, view model, panel, worker and its analysis port, navigation and GitHub markup helpers, build and package). Whole suite with the app: `npm test`, 337 pass.
 - **Static checks**: `node extension/scripts/check.js` — both manifests, permissions, packaged files, forbidden patterns, icons, privacy policy coverage.
 - **Firefox**: `node extension/scripts/firefox-qa.js --firefox <path>` (see [Firefox](#firefox) below).
 - **Real browsers**: `node extension/scripts/browser-qa.js` (Chrome) and `--browser edge`. Each run starts the browser with a new temporary profile (the person's own profile is never opened), loads `extension/dist/chromium` unpacked, and drives real github.com pages, signed out, with real mouse and keyboard events.
