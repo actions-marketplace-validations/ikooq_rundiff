@@ -19,7 +19,9 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P7** console.dev and Changelog News — approved 2026-12-16 ([P7-READY.md](../launch/newsletters/P7-READY.md)). console.dev: the owner sends the email from their own mailbox. Changelog News: submitted by the agent from the owner's changelog.com account on 2026-12-16 ("We received your submission!"); URL https://github.com/ikooq/rundiff, text as in P7-READY. Changelog notifies by email if it is published.
 
-Still open: P3, P5, P8, P9, P13, P14 (P4 withdrawn).
+- **P8** Product Hunt + DevHunt — approved 2026-12-16 ([P8-READY.md](../launch/product-hunt/P8-READY.md)). Owner creates the Product Hunt personal account and signs in to DevHunt with GitHub in the built-in browser; the agent then fills the DevHunt free listing (no paid launch) and, after PH's one-week wait and a launch day chosen by the owner, the PH page. Not signed in to either at approval time.
+
+Still open: P3, P5, P9, P13, P14 (P4 withdrawn).
 
 ## Decisions
 
