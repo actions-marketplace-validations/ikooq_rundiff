@@ -27,7 +27,7 @@ Still open: P3, P5–P9, P13, P14 (P4 withdrawn).
 | P3 | Megathread entry in r/github | Reddit | [DRAFTS.md §2](../launch/reddit/DRAFTS.md) | owner | yes |
 | P4 | ~~Answer GitHub Community discussion #215482~~ — **withdrawn 2026-12-16**: the thread has an accepted answer and the asker shipped the fix ([drift#4](https://github.com/mopia123/drift/pull/4)); a reply now would be a late link drop | GitHub Community | [community/P4-215482.md](../launch/community/P4-215482.md) | — | no |
 | P5 | Answers without promotion, re-checked 2026-12-16: SO 79747212, SO 79066332 (0 answers), community #164672 (correction); #187614 skipped | GitHub Community, SO | [community/P5-answers.md](../launch/community/P5-answers.md) | owner writes (SO bans AI-generated content) | yes |
-| P6 | Social posts 1, 2, 4, 10 | LinkedIn / X / Bluesky — **which accounts do you have?** | [P6-READY.md](../launch/linkedin/P6-READY.md) (final texts, 2026-12-16), video `rundiff-growth-private/videos/rundiff-15s-history.mp4` (local) | owner | accounts + yes |
+| P6 | Social posts 1, 2, 4, 10 | LinkedIn, X, Bluesky (owner has all three, 2026-12-16) | [P6-READY.md](../launch/linkedin/P6-READY.md) (final texts, 2026-12-16), video `rundiff-growth-private/videos/rundiff-15s-history.mp4` (local) | owner | accounts + yes |
 | P7 | Submit to console.dev and Changelog News | email / form | [DISTRIBUTION.md](DISTRIBUTION.md) cards | owner | yes |
 | P8 | Join DevHunt queue (~6 months) and create a Product Hunt account (1-week wait) | DevHunt, PH | — | owner signs up | yes |
 | P9 | Awesome-list PRs: SquadcastHub/awesome-sre-tools, moimikey/awesome-devtools (one each, disclosed) | GitHub | entries in [DISTRIBUTION.md](DISTRIBUTION.md) | I can open them from `ikooq` via `gh` after approval | yes |
