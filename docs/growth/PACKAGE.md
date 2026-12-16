@@ -11,7 +11,9 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 - **P11** proposals sent to the main developer session — approved and sent; awaiting their answer.
 - **P12** push this branch and open a pull request — approved.
 
-Still open: P1–P9, P13, P14.
+- **P1** article on DEV — approved; published 2026-12-16 06:02 UTC from the owner's DEV account: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh . DEV AI disclosure set to "Fully Autonomous" (written by an AI agent, not edited by the owner), with the same statement at the end of the text. Facts updated before publishing: the cache-step feature of v0.24.0.
+
+Still open: P2–P9, P13, P14.
 
 ## Decisions
 

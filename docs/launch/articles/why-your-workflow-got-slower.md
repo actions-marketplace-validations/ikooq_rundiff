@@ -70,7 +70,7 @@ So: outside the range of all five, one job, one step. That is the same step the 
 
 ## Where this does not help
 
-RunDiff was checked against five public slowdown issues to see whether it actually helps. In three, it pointed at the same job or step that people had found by hand. In none did it find the cause. In one noisy workflow it helped only partly: the useful signal (a cache step that suddenly took 1 s instead of 62 s) was visible in the step table but not highlighted. In one it did not help at all, for two reasons:
+RunDiff was checked against five public slowdown issues to see whether it actually helps. In three, it pointed at the same job or step that people had found by hand. In none did it find the cause. In one noisy workflow it helped only partly: the useful signal (a cache step that suddenly took 1 s instead of 62 s) was visible in the step table but not highlighted. That case led to a change: since v0.24.0, **What stands out** notes a cache step that took almost no time, so you can check in its log whether it found anything to restore. In one case it did not help at all, for two reasons:
 
 - **Gradual growth.** A build that went from 2 to 20 minutes over several months looks normal against its last five runs.
 - **Renamed jobs.** When a job moves into a reusable workflow, its name changes and RunDiff reports "different jobs ran" instead of matching them.
@@ -83,4 +83,4 @@ If you have a public run that surprised you, paste it into [RunDiff](https://iko
 
 *All numbers above were measured on 2026-12-16 from public runs; links go to the original runs on GitHub. Timing differences are observations, not causes.*
 
-*Disclosure: I build RunDiff. This article was drafted with help from an AI assistant; every number and link was checked against the public runs on the day of publishing.*
+*Disclosure: I build RunDiff. This article was written by an AI agent from measurements of public runs and published with my approval; every number and link was checked against the runs on the day of publishing.*

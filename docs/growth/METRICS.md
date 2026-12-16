@@ -23,6 +23,7 @@ Rules for reading this table:
 
 | Date checked | Publication | Views (if shown) | Reactions | Comments | Referrer visits in GitHub traffic | Notes |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-16 | [DEV, 2026-12-16 (E1)](https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh) | author dashboard | 0 | 0 | — | Published 06:02 UTC; check day 3 (12-19) and 7 (12-23) |
 | 2026-12-16 | [DEV, 2026-12-10](https://dev.to/ikooq/is-this-github-actions-run-actually-unusual-a-practical-way-to-compare-ci-historych-4731) | owner's dashboard only | 5 | 0 | 0 (no dev.to referrer) | Views are visible only in the author's DEV dashboard |
 
 ## Commands
