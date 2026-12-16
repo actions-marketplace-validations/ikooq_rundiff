@@ -17,7 +17,9 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P6** social posts — owner has LinkedIn, X, Bluesky. Post 1 published on LinkedIn 2026-12-16: https://www.linkedin.com/feed/update/urn:li:activity:7538857200824401920/ (reposted: the first version did not name RunDiff and its link card showed actions/setup-python; deleted and reposted with the owner's approval) . Short version on X (https://x.com/zlzllzzzllz/status/2133092761721331920) and Bluesky (https://bsky.app/profile/ikooq.bsky.social/post/3n4rexsre3s2p), 2026-12-16. Posts 2, 4, 10 follow every 2–3 days.
 
-Still open: P3, P5–P9, P13, P14 (P4 withdrawn).
+- **P7** console.dev and Changelog News — approved 2026-12-16 ([P7-READY.md](../launch/newsletters/P7-READY.md)). console.dev: the owner sends the email from their own mailbox. Changelog News: the agent submits the form once the owner is signed in to changelog.com in the built-in browser (not signed in at approval time).
+
+Still open: P3, P5, P8, P9, P13, P14 (P4 withdrawn).
 
 ## Decisions
 
