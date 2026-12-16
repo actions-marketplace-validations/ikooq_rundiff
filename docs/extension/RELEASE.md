@@ -21,11 +21,11 @@ First version: stages 0.1–0.4 of [PLAN.md](PLAN.md).
 - Popup for run pages, other pages, and pasted links; settings page; context menu on run links; optional keyboard command.
 - Anonymous API access only; no requests before a click; permissions `storage`, `contextMenus`, hosts github.com and api.github.com.
 
-Packages built from this branch on 2026-12-16 (Chrome ZIP 105.6 KiB, Firefox ZIP 105.7 KiB) (reproducible; two builds gave the same bytes):
+Packages built from this branch on 2026-12-16 at the worker-port fix (Chrome ZIP 105.7 KiB, Firefox ZIP 105.8 KiB) (reproducible; two builds gave the same bytes):
 
 ```
-675d90e5b91dca631d6c7e96a7ebfa0a0df40286526c5971b58baf6056dd05bb  rundiff-extension-chrome-0.4.0.zip
-02096180540d6d9557f7c1dbf4092c3a0a4678594917bc0a1bfedbef2e57e0f1  rundiff-extension-firefox-0.4.0.zip
+60dbebfe31cf050de088472e20c9eb6a50a59126d80d4a04655bd110e043a821  rundiff-extension-chrome-0.4.0.zip
+8529785aec39b62c8b77ac801d568aebbbf11c7c7a208e7c60a5feab6aaac711  rundiff-extension-firefox-0.4.0.zip
 ```
 
 These sums change when any packaged file changes, including the `src/` modules copied into `lib/`; rebuild and record them again at release time.
