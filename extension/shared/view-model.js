@@ -177,7 +177,7 @@ export function buildHistoryView(history) {
   return view;
 }
 
-/** A pair: this run against the previous success or a saved baseline. */
+/** A pair: this run against the previous success, a saved baseline, or another run selected on a run list. */
 export function buildPairView(comparison, { source = 'previous', branchNote = null } = {}) {
   const { baseline, candidate, summary } = comparison;
   const run = runOf(candidate);
@@ -185,8 +185,8 @@ export function buildPairView(comparison, { source = 'previous', branchNote = nu
   const stopped = stoppedEarly(summary.deltaMs, baseline, candidate);
   const different = Boolean(comparison.differentJobs);
   const change = summarizeChange(summary, stopped, different, { baseline, candidate });
-  const label = { baseline: 'Saved baseline', swapped: 'This page\'s run' }[source] ?? 'Previous success';
-  const current = source === 'swapped' ? 'Saved run' : 'This run';
+  const label = { baseline: 'Saved baseline', swapped: 'This page\'s run', selected: 'Baseline run' }[source] ?? 'Previous success';
+  const current = { swapped: 'Saved run', selected: 'Candidate run' }[source] ?? 'This run';
   const ranked = rankChanges(comparison);
   const points = [
     point(`${label} (run ${baseline.runId})`, summary.baselineDurationMs, 'baseline', base.url, formatRunDuration(baseline, summary.baselineDurationMs)),

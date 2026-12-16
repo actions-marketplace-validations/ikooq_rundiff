@@ -49,6 +49,8 @@ export function createReplay({ dir, mode = 'gh' }) {
   }
   return {
     log,
+    /** The cached or `gh api` answer for one api.github.com URL: { status, body }. */
+    answer,
     setMode(value) { currentMode = value; },
     get mode() { return currentMode; },
     /** Handle Fetch.requestPaused for one session. */

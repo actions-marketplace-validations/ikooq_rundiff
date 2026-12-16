@@ -11,17 +11,26 @@
 <body>
   <main id="options" class="rd-root options">
     <h1>RunDiff settings</h1>
+    <section class="options-card" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">How to use RunDiff</h2>
+      <div id="guide"></div>
+    </section>
     <form id="settings" class="options-card">
       <fieldset>
-        <legend>On GitHub run pages</legend>
-        <label class="options-check"><input type="checkbox" name="showButton"> Show the “Analyze with RunDiff” button in the run header</label>
-        <p class="options-help">Without it, use the toolbar button. The extension still adds nothing else to GitHub.</p>
+        <legend>On GitHub</legend>
+        <label class="options-check"><input type="checkbox" name="showButton"> Show RunDiff on GitHub: the “Analyze with RunDiff” button on run pages, and the select toggles on run lists and pull request Checks tabs</label>
+        <p class="options-help">Without it, RunDiff adds nothing to GitHub's pages; the toolbar button and the context menu still work.</p>
         <label class="options-check"><input type="checkbox" name="expandDetails"> Open “What stands out” in the panel by default</label>
       </fieldset>
       <fieldset>
         <legend>Analyze first with</legend>
         <label class="options-check"><input type="radio" name="defaultMode" value="history"> Earlier runs: up to five earlier successes of the same workflow and branch</label>
         <label class="options-check"><input type="radio" name="defaultMode" value="previous"> Previous success: the nearest earlier success only (fewer API requests)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Matrix check</legend>
+        <label class="options-check"><input type="checkbox" name="matrixCheck"> Warn when a job name hides matrix values that changed</label>
+        <p class="options-help">A job named from some of its matrix values, such as <code>test (${{ matrix.node }})</code>, keeps its name when other values change, for example its runner. With this on, an analysis also reads each run's workflow file at the run's commit from raw.githubusercontent.com, anonymously, as data. It spends none of the 60 GitHub API requests an hour. Off: analyses work as before, without this warning.</p>
       </fieldset>
       <p id="saved" class="options-help" role="status" aria-live="polite"></p>
     </form>
@@ -36,6 +45,7 @@
       <ul class="options-list">
         <li><strong>github.com</strong>: to show the button and panel on run pages and to read the address of a GitHub tab for the popup.</li>
         <li><strong>api.github.com</strong>: to read public run data, anonymously and only after you choose an action. No token, no cookies.</li>
+        <li><strong>raw.githubusercontent.com</strong>: only with Matrix check on, to read the workflow file of each compared run, anonymously, as data. No permission is needed for it: GitHub serves these files to any site.</li>
         <li><strong>Storage</strong>: these settings on this device, and the baseline for this browser session.</li>
         <li><strong>Context menu</strong>: “Save run as RunDiff baseline” and “Open run in RunDiff” on links to runs.</li>
       </ul>

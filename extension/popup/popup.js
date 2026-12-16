@@ -7,7 +7,7 @@
 import { createPanel } from '../shared/panel.js';
 import { PORT_NAME } from '../shared/messages.js';
 import { readPreferences } from '../shared/preferences.js';
-import { el, externalLink, logo } from '../shared/render.js';
+import { el, externalLink, logo, renderGuide } from '../shared/render.js';
 import { APP_URL, LINKS, classifyPage, runLabel } from '../shared/urls.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -127,11 +127,7 @@ function otherView(message) {
   content.replaceChildren(
     el(doc, 'p', { text: message }),
     form,
-    el(doc, 'p', { className: 'popup-hint' }, [
-      el(doc, 'span', { text: 'No run at hand? ' }),
-      externalLink(doc, `${APP_URL}?demo=slowdown`, 'See an offline example', { label: 'See an offline example in the RunDiff web app' }),
-      el(doc, 'span', { text: ' in the web app; it makes no API request.' }),
-    ]),
+    renderGuide(doc, { collapsible: true }),
     links(),
   );
 }
@@ -144,7 +140,9 @@ async function start() {
   if (page.kind === 'run') {
     runView(page, tab.id, await pageState(tab.id));
   } else if (page.kind === 'actions') {
-    otherView(`Open a run of ${page.repository} to analyze it, or paste a run link.`);
+    otherView(`Select a run in the list with the RunDiff toggle beside it to analyze it, or select two runs to compare them. You can also open a run of ${page.repository}, or paste a run link.`);
+  } else if (page.kind === 'checks') {
+    otherView(`On this pull request's Checks tab, select a GitHub Actions run with the RunDiff toggle beside its name to analyze it, or select two to compare them. Checks from other CI services are not GitHub Actions runs and get no toggle.`);
   } else if (page.kind === 'other') {
     otherView('RunDiff compares GitHub Actions runs on their run pages. Open a workflow run, or paste a link to one.');
   } else {

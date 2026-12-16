@@ -88,6 +88,44 @@
   .rd-launch-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
+/* Run list: one select toggle per run, and the selection bar */
+.rd-select {
+  position: relative; display: inline-grid; place-items: center;
+  width: 28px; height: 28px; padding: 0;
+  background: transparent; border: 1px solid transparent; border-radius: var(--rd-radius);
+  cursor: pointer; opacity: .85;
+}
+.rd-select:hover { opacity: 1; background: var(--rd-button-hover); border-color: var(--rd-button-border); }
+.rd-select[aria-pressed="true"] { opacity: 1; background: var(--rd-accent-soft); border-color: var(--rd-accent); }
+.rd-select-check { position: absolute; right: -3px; bottom: -3px; width: 12px; height: 12px; border-radius: 50%; display: none; background: var(--rd-accent); box-shadow: 0 0 0 2px var(--rd-bg); }
+.rd-select-check::after { content: ""; position: absolute; left: 4px; top: 2px; width: 3px; height: 6px; border: solid var(--rd-accent-fg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.rd-select[aria-pressed="true"] .rd-select-check { display: block; }
+.rd-select:focus-visible, .rd-listbar .rd-icon-button:focus-visible { outline: 2px solid var(--rd-focus); outline-offset: 2px; opacity: 1; }
+.rd-root[data-rd-theme="dark"] .rd-select[aria-pressed="true"] { background: #0f766e33; }
+.rd-listbar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 6px 6px 6px 12px; font-size: 13px; line-height: 20px;
+  background: var(--rd-bg); border: 1px solid var(--rd-accent); border-radius: var(--rd-radius);
+  box-shadow: var(--shadow-floating-small, 0 8px 24px #1f232833);
+}
+.rd-listbar-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.rd-listbar-text { min-width: 0; overflow-wrap: anywhere; }
+.rd-listbar-muted { color: var(--rd-muted); }
+.rd-listbar-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd-listbar-clear { width: 28px; height: 28px; font-size: 18px; line-height: 1; }
+.rd-listbar-notice { margin: 4px 0 0; color: var(--rd-muted); font-size: 12px; }
+.rd-listbar-notice[hidden] { display: none; }
+
+/* First-use guide (popup and settings) */
+.rd-guide { display: grid; gap: 8px; font-size: 13px; line-height: 20px; }
+.rd-guide p { margin: 0; color: var(--rd-muted); }
+.rd-guide summary { cursor: pointer; font-weight: 600; color: var(--rd-fg); }
+.rd-guide[open] summary { margin-bottom: 4px; }
+.rd-guide-list { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+.rd-guide-list dt { font-weight: 600; }
+.rd-guide-list dd { margin: 0; color: var(--rd-muted); }
+@media (max-width: 420px) { .rd-guide-list { grid-template-columns: 1fr; } .rd-guide-list dd { margin-bottom: 4px; } }
+
 /* Panel */
 .rd-panel {
   background: var(--rd-bg); border: 1px solid var(--rd-border); border-radius: var(--rd-radius);
@@ -229,6 +267,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rd-spinner { animation: none; border-top-color: var(--rd-border); border-right-color: var(--rd-accent); }
   .rd-launch { transition: none; }
+  .rd-select { transition: none; }
 }
 @media (forced-colors: active) {
   .rd-bar, .rd-bar-current, .rd-median-line, .rd-median-key { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }

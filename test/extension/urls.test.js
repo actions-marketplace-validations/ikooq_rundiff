@@ -31,6 +31,14 @@ test('invalid IDs and other paths are not runs', () => {
   }
 });
 
+test('a pull request Checks tab is a list of its own, with its number', () => {
+  assert.deepEqual(classifyPage('https://github.com/octo/demo/pull/5/checks?check_run_id=9#x'), { kind: 'checks', repository: 'octo/demo', pull: 5 });
+  for (const href of ['https://github.com/octo/demo/pull/5', 'https://github.com/octo/demo/pull/0/checks', 'https://github.com/octo/demo/pull/5/checks/extra',
+    'https://github.com/octo/demo/pull/12345678901/checks', 'https://github.com/./demo/pull/5/checks', 'http://github.com/octo/demo/pull/5/checks']) {
+    assert.notEqual(classifyPage(href).kind, 'checks', href);
+  }
+});
+
 test('only https://github.com itself is GitHub', () => {
   for (const href of ['http://github.com/octo/demo/actions/runs/1', 'https://github.com.evil.example/octo/demo/actions/runs/1',
     'https://evilgithub.com/octo/demo/actions/runs/1', 'https://gist.github.com/octo/demo/actions/runs/1',

@@ -117,6 +117,17 @@ export async function findInExtension(page, { tag = 'BUTTON', text, label }) {
   return found;
 }
 
+/** Every element of a tag in the extension's shadow roots whose aria-label starts with `labelPrefix`, in page order. */
+export async function findAllInExtension(page, { tag = 'BUTTON', labelPrefix = '' } = {}) {
+  const root = await tree(page);
+  const found = [];
+  walk(root, (node, inShadow) => {
+    const label = node.nodeType === 1 ? attr(node, 'aria-label') : null;
+    if (inShadow && node.nodeName === tag && label?.startsWith(labelPrefix)) found.push({ node, label, pressed: attr(node, 'aria-pressed') });
+  });
+  return found;
+}
+
 export async function clickNode(page, node) {
   const { model } = await page.call('DOM.getBoxModel', { backendNodeId: node.backendNodeId });
   const [x1, y1, , , x3, y3] = model.border;
@@ -173,5 +184,53 @@ export async function contentStats(browser, page) {
   }
   return null;
 }
+
+const expect = (condition, message) => { if (!condition) throw new Error(message); };
+
+/** Click a link of GitHub's own page, as a person would. GitHub scrolls smoothly, so scroll instantly before measuring. */
+export async function clickPageLink(page, selector) {
+  const box = await page.evaluate(`(() => { const a = document.querySelector(${JSON.stringify(selector)}); if (!a) return null; a.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = a.getBoundingClientRect(); const points = [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.2], [0.5, 0.8]].map(([fx, fy]) => ({ x: r.x + r.width * fx, y: r.y + r.height * fy })); return points.find(point => a.contains(document.elementFromPoint(point.x, point.y))) ?? points[0]; })()`);
+  expect(box, `No link ${selector} on the page.`);
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await page.call('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+}
+
+export async function waitFor(test, { timeout = 15000, every = 250, message = 'Timed out.' } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const value = await test();
+    if (value) return value;
+    if (Date.now() > end) throw new Error(message);
+    await sleep(every);
+  }
+}
+
+
+/** The worker's console for evaluating extension APIs (storage, tabs). */
+export async function workerSession(browser) {
+  const entry = [...browser.workers.entries()].at(-1);
+  if (entry) return entry[0];
+  const { targetInfos } = await browser.send('Target.getTargets');
+  const worker = targetInfos.find(target => target.type === 'service_worker' && target.url.includes(browser.extensionId));
+  expect(worker, 'The service worker is not running.');
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId: worker.targetId, flatten: true });
+  return sessionId;
+}
+
+export async function inWorker(browser, expression) {
+  // Newest session first; a session attached a moment ago may not have the extension's globals yet.
+  const sessions = [...browser.workers.keys()].reverse();
+  if (!sessions.length) sessions.push(await workerSession(browser));
+  let failure = null;
+  for (let round = 0; round < 3; round++) {
+    for (const sessionId of sessions) {
+      const result = await browser.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId).catch(error => ({ exceptionDetails: { text: error.message } }));
+      if (!result.exceptionDetails) return result.result.value;
+      failure = result.exceptionDetails.exception?.description ?? result.exceptionDetails.text;
+    }
+    await sleep(400);
+  }
+  throw new Error(`Worker script failed: ${failure}`);
+}
+
 
 export { sleep };

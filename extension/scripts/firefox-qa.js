@@ -197,7 +197,7 @@ function tab(bidi, context) {
     const { data } = await bidi.send('browsingContext.captureScreenshot', { context, origin: 'viewport' });
     await writeFile(path.join(OUT, file), Buffer.from(data, 'base64'));
   };
-  return { context, evaluate, value, shadowOf, inShadow, text, click, clickPage, keys, goto, waitFor, hosts, result, clipboard, screenshot };
+  return { context, evaluate, value, shadowOf, inShadow, text, click, clickNode, clickPage, keys, goto, waitFor, hosts, result, clipboard, screenshot };
 }
 
 const results = [];
@@ -356,6 +356,60 @@ async function pagesPart(info) {
         await page.screenshot(`firefox-width-${width}.png`);
       }
       await viewport(1360, 960);
+    });
+
+    /** The toggle button inside the closed shadow root of the n-th select host, as a BiDi node. */
+    const toggleAt = async index => {
+      const host = await page.evaluate(`document.querySelectorAll('[data-rundiff="select"]')[${index}] ?? null`, { serializationOptions: { maxDomDepth: 0, includeShadowTree: 'all' } });
+      const root = host.type === 'node' ? host.value?.shadowRoot : null;
+      expect(root, `No toggle ${index}.`);
+      const found = await bidi.send('script.callFunction', { functionDeclaration: 'root => root.querySelector("button")', target: { context: page.context }, awaitPromise: false, resultOwnership: 'root', arguments: [{ sharedId: root.sharedId }] });
+      return found.result;
+    };
+    const listState = () => page.value(`({ rows: document.querySelectorAll('ul[data-listview-component="items-list"] > li').length, select: document.querySelectorAll('[data-rundiff="select"]').length,
+      bar: document.querySelectorAll('[data-rundiff="listbar"]').length, panel: document.querySelectorAll('[data-rundiff="panel"]').length })`);
+
+    await scenario(18, 'Run list: one toggle per run; two selected by real clicks; Compare in the floating bar', async note => {
+      await page.goto(RUN_LIST);
+      await page.waitFor(async () => (await listState()).select > 0, { message: 'No toggles.' });
+      await sleep(1500);
+      let s = await listState();
+      note(`rows ${s.rows}, toggles ${s.select}, bar ${s.bar}, panel ${s.panel}`);
+      expect(s.select === s.rows && !s.bar && !s.panel, 'Wrong list state.');
+      for (const index of [0, 2]) {
+        const at = await page.clickNode(await toggleAt(index));
+        note(`toggle ${index} under the pointer: ${at.hit}`);
+      }
+      await page.waitFor(async () => /Compare/.test(await page.text('listbar') ?? ''), { timeout: 5000, message: 'No Compare in the bar.' });
+      note(`bar: ${(await page.text('listbar')).replace(/\s+/g, ' ').slice(0, 120)}`);
+      await page.click('listbar', { text: 'Compare' });
+      const text = await page.result();
+      note(text.replace(/\s+/g, ' ').slice(0, 220));
+      expect(/Baseline run/.test(text), 'No pair result.');
+      await page.screenshot('firefox-run-list.png');
+      await page.click('listbar', { aria: 'Clear the RunDiff selection' });
+      s = await listState();
+      expect(!s.bar && !s.panel, 'Clear left UI.');
+    });
+
+    await scenario(19, 'Pull request Checks tab: toggles only on GitHub Actions runs; the failed Lint run shows its failed step', async note => {
+      await page.goto('https://github.com/prettier/prettier/pull/20779/checks');
+      await page.waitFor(async () => (await listState()).select > 0, { message: 'No toggles.' });
+      await sleep(1500);
+      const suites = await page.value(`[...document.querySelectorAll('aside[aria-label="Check suites"] details')].map(d => ({ open: d.open,
+        actions: /\\/actions\\/runs\\/\\d+$/.test(d.querySelector('summary a[href]')?.getAttribute('href') ?? ''), toggle: !!d.querySelector('summary [data-rundiff="select"]') }))`);
+      note(`suites ${suites.length}: Actions ${suites.filter(x => x.actions).length} with toggle ${suites.filter(x => x.actions && x.toggle).length}; other CI ${suites.filter(x => !x.actions).length} with toggle ${suites.filter(x => !x.actions && x.toggle).length}`);
+      expect(suites.every(x => x.actions === x.toggle), 'Toggles on the wrong suites.');
+      const index = await page.value(`[...document.querySelectorAll('[data-rundiff="select"]')].findIndex(host => /Lint/.test(host.closest('summary')?.textContent ?? ''))`);
+      await page.clickNode(await toggleAt(index));
+      await page.waitFor(async () => /Lint/.test(await page.text('listbar') ?? ''), { timeout: 5000, message: 'Lint not selected.' });
+      const after = await page.value(`[...document.querySelectorAll('aside[aria-label="Check suites"] details')].map(d => d.open)`);
+      note(`suites opened or closed by the click: ${after.filter((open, i) => open !== suites[i].open).length}`);
+      await page.click('listbar', { text: 'Previous success' });
+      const text = await page.result();
+      note(text.replace(/\s+/g, ' ').slice(0, 260));
+      expect(/What failed first/.test(text) && /Spellcheck/.test(text), 'No failed step.');
+      await page.click('listbar', { aria: 'Clear the RunDiff selection' });
     });
 
     await scenario(9, 'No errors from the add-on in the console', async note => {
