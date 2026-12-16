@@ -32,6 +32,12 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-16 (night): X, Bluesky and the Product Hunt schedule
+
+- **P15 complete:** [X](https://x.com/zlzllzzzllz/status/2133265252930203925) with the panel screenshot and [Bluesky](https://bsky.app/profile/ikooq.bsky.social/post/3n4sladosik2o) (text only) published after the owner signed in again.
+- **P17 scheduled:** the owner said "today"; Product Hunt schedules from the next day, so the launch is **2026-12-17 at 00:01 PT (13:01 Almaty)**. The date can still be changed in the draft. The first (maker) comment is empty and is the owner's to write; per the outline in [P17-READY.md](../launch/product-hunt/P17-READY.md) it asks for feedback, not votes. No video.
+- **Launch day rules:** no upvote requests anywhere, no extra accounts, no coordinated voting; share the page only as "feedback welcome".
+
 ## 2026-12-16 (late): Package 2 approvals carried out
 
 The owner approved P15–P19.
