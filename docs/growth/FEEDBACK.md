@@ -8,7 +8,7 @@ Only people who **opted in**: someone who replied to a post, opened an issue, or
 
 ## How to invite (owner posts, in the same thread or issue)
 
-> If you'd like to try it on one of your own public runs, I'd value five minutes of honest feedback — especially where it didn't help. The questions are in this issue template: https://github.com/ikooq/rundiff/issues/new?template=… (or just reply here).
+> If you'd like to try it on one of your own public runs, I'd value five minutes of honest feedback — especially where it didn't help. The questions are in this issue template: https://github.com/ikooq/rundiff/issues/new?template=investigation-feedback.md (or just reply here).
 
 ## Questions
 
@@ -21,7 +21,9 @@ Only people who **opted in**: someone who replied to a post, opened an issue, or
 
 Do not ask for stars, upvotes, or a positive review. Do not offer anything in exchange.
 
-## Proposed issue template (for the main developer / owner to add)
+## Issue template
+
+Added by the main developer in [PR 35](https://github.com/ikooq/rundiff/pull/35) as `.github/ISSUE_TEMPLATE/investigation-feedback.md` (no label: a `feedback` label does not exist yet; creating it is the owner's call). The original proposal:
 
 `.github/ISSUE_TEMPLATE/investigation-feedback.md`:
 

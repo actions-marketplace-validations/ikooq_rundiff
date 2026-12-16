@@ -21,7 +21,7 @@ Newest first. "Published" only after it is live with the owner's permission.
 - "RunDiff" collides with two other GitHub repositories and a GitHub user named `Rundiff`, which also blocks a bare "RunDiff" Marketplace name.
 - HN forbids generated or AI-edited text; DEV requires AI-assistance disclosure; r/opensource does not accept the project yet.
 
-**Proposals sent to the main developer (not implemented here):**
+**Proposals sent to the main developer (not implemented here).** Answer of 2026-12-16: items 1, 2, 4 and 5 are in [PR 35](https://github.com/ikooq/rundiff/pull/35) (v0.24.1, CI green, awaiting the owner's merge): canonical, Open Graph and Twitter tags with the og card as `assets/og-card.png`; a `<noscript>` h1 and summary inside `main#app`; the investigation-feedback issue template; a clearer rate-limit message with the offline example as the primary action. Item 3 (README GIF) declined for now: the README already has a screenshot under the headline; a GIF would need the owner's request and a frame-by-frame review. The original list:
 
 1. `og:image`, Open Graph, Twitter card, canonical in `index.html`; image ready at [images/og-card-1200x630.png](images/og-card-1200x630.png).
 2. Static `<h1>` + short description in `<main>` for crawlers and no-JS readers.
