@@ -121,3 +121,20 @@ test('jobs that ran in one run only are listed in source order', async () => {
   const presence = describePresence(compareRuns(run(1, [job('a', 0, 1), job('gone', 0, 1)]), run(2, [job('new 2', 0, 1), job('a', 0, 1), job('new 1', 0, 1)])));
   assert.deepEqual(presence, { candidateOnly: ['new 2', 'new 1'], baselineOnly: ['gone'] });
 });
+
+test('a history names the step that differs most from its own median', () => {
+  const steps = (install, tests, lint) => [step('install', 0, install), step('test', 0, tests), step('lint', 0, lint)];
+  const history = analyzeHistory(run(10, [job('build', 0, 200, { steps: steps(10, 170, 20) }), job('docs', 0, 30, { steps: [step('docs', 0, 30)] }), job('flat', 0, 50, { steps: [step('same', 0, 50)] })]), [
+    run(5, [job('build', 0, 100, { steps: steps(60, 30, 10) }), job('docs', 0, 25, { steps: [step('docs', 0, 25)] }), job('flat', 0, 40, { steps: [step('same', 0, 50)] })]),
+    run(6, [job('build', 0, 120, { steps: steps(70, 40, 10) }), job('docs', 0, 25, { steps: [step('docs', 0, 25)] }), job('flat', 0, 40, { steps: [step('same', 0, 50)] })]),
+  ]);
+  const { items } = rankHistoryChanges(history);
+  // build: test +135 s beats install −55 s; flat: its only step did not change.
+  assert.deepEqual(items.map(item => [item.name, item.largestStep && [item.largestStep.name, item.largestStep.deltaMs, item.largestStep.coverage]]), [
+    ['build', ['test', 135000, 2]], ['flat', null], ['docs', ['docs', 5000, 2]],
+  ]);
+  assert.equal(items[0].largestStep.deltaPercent, 135000 / 35000 * 100);
+  // Older history results without steps still rank their jobs.
+  const old = { ...history, jobs: history.jobs.map(({ steps: _, ...rest }) => rest) };
+  assert.deepEqual(rankHistoryChanges(old).items.map(item => item.largestStep), [null, null, null]);
+});

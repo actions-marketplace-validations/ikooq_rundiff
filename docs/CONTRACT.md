@@ -240,6 +240,12 @@ Additive, except for the wording of the messages below.
 - `p.share-hint` (`<uid>-share-hint`) follows the action buttons and describes **Copy share link**: why it is disabled, or what the link holds. It is not changed while loading.
 - `p.form-status` carries `data-tone`: `ok` for a copy that worked, `error` for everything else. It stays `role="alert"`.
 
+## History steps (v0.23.0)
+
+- Each job summary of `analyzeHistory` has `steps`: the candidate job's steps, in its order, that matched a uniquely named step of the same job in at least one timed earlier run. Each is `{ name, coverage, candidateDurationMs, candidateConclusion, baselineMedianMs, deltaMs }`, against the median of that step's own earlier times. An ambiguous job has `steps: []`.
+- `rankHistoryChanges` items carry `largestStep`, like a pair's: the step with the largest change from its median, ranked like jobs, with its own `coverage`; `null` when no step changed or a result has no `steps`.
+- `summaryFacts` ends a history line with `; most in step "<name>" <change>`, and adds ` against its median from <k> of <n> earlier runs` when the step's coverage differs from its job's.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

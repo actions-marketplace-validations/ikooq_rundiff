@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.23.0 history names the step
+
+- A history's **What stands out** now names the step that differs most from its own median, as a two-run comparison did (AUDIT A20). Found by checking RunDiff on real slowdowns from public issues.
+- 273 tests pass. Checked on four real runs and in the browser; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-16 · v0.22.4 run cache bounded by size ([PR 31](https://github.com/ikooq/rundiff/pull/31), not released)
 
 - Measured the run cache (AUDIT code risk): about 300 bytes per job or step, so the 90 entries it allowed could hold 483 MB of runs at the per-run limit. It now also keeps at most 140,000 jobs and steps (seven such runs, 36.7 MB), enough for a history and the next run's.
