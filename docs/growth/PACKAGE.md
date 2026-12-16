@@ -13,7 +13,9 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P1** article on DEV — approved; published 2026-12-16 06:02 UTC from the owner's DEV account: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh . DEV AI disclosure set to "Fully Autonomous" (written by an AI agent, not edited by the owner), with the same statement at the end of the text. Facts updated before publishing: the cache-step feature of v0.24.0.
 
-Still open: P2–P9, P13, P14.
+- **P2** post in r/githubactions — approved 2026-12-16. Not posted by the agent: reddit.com is blocked for the agent's browser, so neither the rules nor the submit form can be opened. The owner posts by hand from [DRAFTS.md §1](../launch/reddit/DRAFTS.md) after reading the sidebar rules; then the URL goes into EXPERIMENTS (E4).
+
+Still open: P3, P5–P9, P13, P14 (P4 withdrawn).
 
 ## Decisions
 
