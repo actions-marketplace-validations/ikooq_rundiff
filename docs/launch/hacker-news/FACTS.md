@@ -12,7 +12,7 @@ A regular link submission of a substantive article the owner wrote (the Show HN 
 - Partial rerun in actions/runner: attempt 2 is 11 s shorter, 7 of 8 jobs have identical durations. [attempt 2](https://github.com/actions/runner/actions/runs/47853886128/attempts/2)
 - Scheduled build in projectbluefin/server: median of 5 earlier successes 59 m 57 s, run 5 h 0 m 49 s (cancelled), +4 h 24 m in one step; maintainers reached the same step by hand in [#650](https://github.com/projectbluefin/server/issues/650).
 - Validation: RunDiff matched the human-found job/step in 3 of 5 public slowdown issues, never the cause; failed on gradual growth and renamed jobs.
-- Architecture: no backend, no dependencies, ~5,500 lines of ES modules, 273 tests, CSP allows only api.github.com, anonymous 60 req/h limit is the main constraint.
+- Architecture: no backend, no dependencies, ~6,600 lines of ES modules, 307 tests (v0.25.0), the page connects only to api.github.com and, for workflow files at a run's commit, raw.githubusercontent.com, both without credentials, anonymous 60 req/h limit is the main constraint.
 
 ## Suggested structure for a comment (owner's words)
 

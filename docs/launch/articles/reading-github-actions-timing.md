@@ -1,6 +1,6 @@
 ---
 title: "Four ways to misread GitHub Actions timing (with real runs)"
-status: draft — needs owner approval before publishing
+status: superseded on 2026-12-16 — do not publish. Mistakes 1–3 and the history section were already published in the DEV article (P1). Replaced by same-job-name-different-work.md
 target: DEV or Hashnode; canonical on the first site where it is published
 tags: githubactions, ci, devops, performance
 disclosure: "I build RunDiff, which I used to produce the tables here."

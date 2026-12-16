@@ -20,23 +20,44 @@ Do **not** post in: r/sideprojects (removed earlier), r/opensource (age/contribu
 >
 > It shows *where* time went, not *why*. It does poorly with gradual slowdowns over months and with renamed jobs. If you have a public run where it doesn't help, I'd like to see it.
 
-## 2. r/github — self-promotion megathread only
+## 2. r/github: self-promotion megathread only (P3, final 2026-12-16)
 
-> **RunDiff** — compare a public GitHub Actions run with earlier successful runs in your browser. Paste one run URL → median and range of up to 5 earlier successes, jobs and steps that changed most, first failing step, replay of two runs on one clock. No sign-in, no backend, MIT. I'm the author; looking for runs where it didn't help.
-> Demo: https://ikooq.github.io/rundiff/ · Code: https://github.com/ikooq/rundiff
+**Where:** the pinned megathread [Promote your projects here – Self-Promotion Megathread](https://www.reddit.com/r/github/comments/1jy8rea/promote_your_projects_here_selfpromotion/). A moderator opened it on 2025-04-13, and new projects were still posted there in October 2026 (seen in the PullPush archive; reddit.com itself is closed to the agent). The sub removes standalone promotion posts, so a comment there is the only allowed place.
+
+**What the thread asks for:** a short description, a link to the repo, the tech stack or main features (optional), and any context that helps others understand or get involved.
+
+**Honest reach:** low. It is one comment among hundreds, many of them AI and SEO products. It takes one minute and costs nothing, but expect few clicks.
+
+**Comment (Markdown):**
+
+> **RunDiff**: see where a GitHub Actions run spent its time
+>
+> Paste one public run URL and RunDiff compares it with up to five earlier successful runs of the same workflow and branch. It shows whether the run is outside their range, which jobs and steps changed most, the step that failed first, and a replay of two runs on one clock.
+>
+> - Repo: https://github.com/ikooq/rundiff (MIT)
+> - Try it: https://ikooq.github.io/rundiff/ (offline example with no API calls: https://ikooq.github.io/rundiff/?demo=history)
+> - Stack: plain JavaScript ES modules, no dependencies, no backend; the browser calls the GitHub API directly. There is also a preview GitHub Action that writes the comparison to the job summary.
+> - Limits: public repos in the web app; GitHub's anonymous limit of 60 requests/hour; it shows *where* the time went, not *why*.
+>
+> I'm the author. Most useful to me: a public run where it did **not** help, with what you still had to open GitHub for.
+
+**Owner steps:**
+1. Open the thread signed in, and check that it is still pinned and open for comments. If the sidebar names a newer megathread, use that one instead.
+2. Paste the comment (or rewrite it in your own words), post once, and answer any replies yourself.
+3. Send the comment link; it goes into EXPERIMENTS (E4).
 
 ## 3. r/webdev — Showoff Saturday only
 
 **Title:** [Showoff Saturday] A CI investigation tool with no backend, no build step and zero npm dependencies
 
-> RunDiff compares GitHub Actions runs entirely in the browser: plain ES modules, a `<meta>` CSP that only allows `api.github.com`, every string from GitHub rendered with `textContent`, unknown durations kept as `null` instead of 0. The hardest constraint was GitHub's anonymous limit (60 requests/hour/IP), so share links fill the form but never fetch until you click, and there are offline examples.
+> RunDiff compares GitHub Actions runs entirely in the browser: plain ES modules, a `<meta>` CSP that allows only `api.github.com` and, for workflow files at a run's commit, `raw.githubusercontent.com`, every string from GitHub rendered with `textContent`, unknown durations kept as `null` instead of 0. The hardest constraint was GitHub's anonymous limit (60 requests/hour/IP), so share links fill the form but never fetch until you click, and there are offline examples.
 >
 > Demo (offline example, no API calls): https://ikooq.github.io/rundiff/?demo=slowdown
 > Code: https://github.com/ikooq/rundiff (I'm the author). Curious how others handle rate limits in no-backend tools.
 
 ## 4. r/javascript — Showoff Saturday thread only
 
-> Built a GitHub Actions run comparison tool in vanilla JS — no framework, no bundler, no dependencies, 273 tests on `node --test`. Same core modules power a GitHub Action. Demo: https://ikooq.github.io/rundiff/?demo=slowdown · Code: https://github.com/ikooq/rundiff (author here). Feedback on the replay timeline UI welcome.
+> Built a GitHub Actions run comparison tool in vanilla JS — no framework, no bundler, no dependencies, 307 tests on `node --test`. Same core modules power a GitHub Action. Demo: https://ikooq.github.io/rundiff/?demo=slowdown · Code: https://github.com/ikooq/rundiff (author here). Feedback on the replay timeline UI welcome.
 
 ## 5. r/cicd — verify rules first
 

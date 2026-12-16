@@ -3,12 +3,12 @@ title: "Building a CI investigation tool with no backend, no build step and no d
 status: draft — needs owner approval before publishing
 target: DEV (en); Habr (ru translation, separate original, not a cross-post)
 tags: javascript, webdev, githubactions, opensource
-disclosure: "This is about RunDiff, a project I build."
+disclosure: "This is about RunDiff, a project I build. Prepared with an AI assistant; facts checked against the repository on 2026-12-16 (v0.25.0)."
 ---
 
 # Building a CI investigation tool with no backend, no build step and no dependencies
 
-RunDiff compares GitHub Actions runs: paste a run URL and it shows which jobs and steps changed against earlier successful runs. The goal was something you can open from a link in a pull request and use immediately, so it has no server, no sign-in, and no npm dependencies. About 5,500 lines of plain ES modules, 273 tests on `node --test`. Here is what that constraint forced, and what it cost.
+RunDiff compares GitHub Actions runs: paste a run URL and it shows which jobs and steps changed against earlier successful runs. The goal was something you can open from a link in a pull request and use immediately, so it has no server, no sign-in, and no npm dependencies. About 6,600 lines of plain ES modules (web app and Action), 307 tests on `node --test`. Here is what that constraint forced, and what it cost.
 
 ## The browser talks to GitHub directly
 
@@ -30,11 +30,11 @@ It is still the main weakness. People behind one office NAT or VPN share the 60 
 GitHub Pages cannot send custom HTTP headers, so the CSP lives in a `<meta>` element:
 
 ```
-default-src 'self'; connect-src https://api.github.com; script-src 'self';
+default-src 'self'; connect-src https://api.github.com https://raw.githubusercontent.com; script-src 'self';
 style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'
 ```
 
-The page can talk to exactly one origin. That makes the "no backend, no tracking" promise checkable by anyone with DevTools rather than a sentence in a README. A test keeps the meta tag, the build output and the local dev server's header identical.
+The page can talk to exactly two origins: the GitHub API, and raw.githubusercontent.com for workflow files (more on that below). That makes the "no backend, no tracking" promise checkable by anyone with DevTools rather than a sentence in a README. A test keeps the meta tag, the build output and the local dev server's header identical.
 
 ## Treat every string from GitHub as hostile
 
@@ -48,9 +48,14 @@ A job that never started has no duration. Storing that as `0` makes it look like
 
 Run elapsed time is the span from the run's start to the last job's completion, not the sum of jobs. The replay draws both runs on one shared clock so you can see overlap; it never infers dependencies between jobs.
 
-## Matching is by exact name, and that is a trade-off
+## Matching is by exact name, and that is a trade-off (with one check)
 
 Jobs and steps are matched across runs by their exact names, including matrix suffixes. A duplicate name is ambiguous and stays unmatched. A renamed job shows up as one removed and one added. Smarter matching would sometimes be right and sometimes confidently wrong; for an investigation tool I preferred "I cannot pair these" over a guess. Real consequence: when a job moves into a reusable workflow and becomes `build-and-deploy / build (ubuntu)`, RunDiff reports that different jobs ran.
+
+The opposite problem is harder: a matrix job named `dist (${{ matrix.target }})` keeps its name when its runner changes from macos-14 to macos-15. In 692 workflow files from 52 public repositories, 65 of 423 matrix jobs were named from only some of their values. So since v0.25.0 RunDiff reads the workflow file at each run's commit and warns when a job it matched by name ran with different hidden values. Two constraints shaped it:
+
+- **No YAML dependency.** The project takes none, so it has a small YAML reader written for this check. It refuses what it does not understand instead of guessing; a refused file gives no warning rather than a wrong one. It read all 692 surveyed files.
+- **No quota.** The file at a fixed commit never changes and is public, so it comes from raw.githubusercontent.com, outside the 60-request API limit. That is why the CSP lists a second origin. The file is parsed as data and never executed.
 
 ## No build step
 

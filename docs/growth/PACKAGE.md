@@ -13,7 +13,21 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P1** article on DEV — approved; published 2026-12-16 06:02 UTC from the owner's DEV account: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh . DEV AI disclosure set to "Fully Autonomous" (written by an AI agent, not edited by the owner), with the same statement at the end of the text. Facts updated before publishing: the cache-step feature of v0.24.0.
 
-Still open: P2–P9, P13, P14.
+- **P2** post in r/githubactions — approved 2026-12-16. Not posted by the agent: reddit.com is blocked for the agent's browser, so neither the rules nor the submit form can be opened. The owner posts by hand from [DRAFTS.md §1](../launch/reddit/DRAFTS.md) after reading the sidebar rules; then the URL goes into EXPERIMENTS (E4).
+
+- **P6** social posts — owner has LinkedIn, X, Bluesky. Post 1 published on LinkedIn 2026-12-16: https://www.linkedin.com/feed/update/urn:li:activity:7538857200824401920/ (reposted: the first version did not name RunDiff and its link card showed actions/setup-python; deleted and reposted with the owner's approval) . Short version on X (https://x.com/zlzllzzzllz/status/2133092761721331920) and Bluesky (https://bsky.app/profile/ikooq.bsky.social/post/3n4rexsre3s2p), 2026-12-16. Posts 2, 4, 10 follow every 2–3 days.
+
+- **P7** console.dev and Changelog News — approved 2026-12-16 ([P7-READY.md](../launch/newsletters/P7-READY.md)). console.dev: the owner sends the email from their own mailbox. Changelog News: submitted by the agent from the owner's changelog.com account on 2026-12-16 ("We received your submission!"); URL https://github.com/ikooq/rundiff, text as in P7-READY. Changelog notifies by email if it is published.
+
+- **P8** Product Hunt + DevHunt — approved 2026-12-16 ([P8-READY.md](../launch/product-hunt/P8-READY.md)). Owner creates the Product Hunt personal account and signs in to DevHunt with GitHub in the built-in browser; the agent then fills the DevHunt free listing (no paid launch) and, after PH's one-week wait and a launch day chosen by the owner, the PH page. DevHunt done 2026-12-16: free page https://devhunt.org/tool/rundiff (logo, 3 screenshots, DevOps, Free) and the free launch queue (10,642 tools ahead; DevHunt's own estimate is a launch on 2031-12-09, so in practice a permanent nofollow page). Turned off DevHunt's default "answer questions with AI" under the owner's name and cleared its auto-drafted maker comment. Not done: paid launch, and DevHunt's offer to jump the queue by posting about DevHunt on X/LinkedIn (owner's call). Product Hunt: owner still to create the account.
+
+- **P9** awesome-list PRs — approved and opened 2026-12-16 from `ikooq`: https://github.com/SquadcastHub/awesome-sre-tools/pull/330 and https://github.com/moimikey/awesome-devtools/pull/570 (one line each, author disclosed; forks `ikooq/awesome-sre-tools` and `ikooq/awesome-devtools` can be deleted once the PRs close). No follow-ups.
+
+- **P13** articles on DEV — approved 2026-12-16: A2 "Same job name, different work" from 2026-12-21, A3 "no backend" about a week later, both with the DEV AI label and the disclosure line; links and version re-checked on the day. Habr is not included.
+
+- **2026-12-16, done at the owner's request ("do it yourself"):** console.dev email sent from the owner's Gmail to hello@console.dev (text as in P7-READY, v0.25.0). Product Hunt account https://www.producthunt.com/@ikooq created via GitHub, headline and X link set; earliest launch about 2026-12-23 (one-week wait for new accounts), launch day still the owner's choice. Reddit P2/P3 remain with the owner (reddit.com is closed to the agent).
+
+Still open: P3, P5, P14 (P4 withdrawn).
 
 ## Decisions
 
@@ -22,17 +36,17 @@ Still open: P2–P9, P13, P14.
 | P0 | Name the six public repositories in cases, as neutral observations | all posts | [CASES.md](CASES.md) | — | yes/no |
 | P1 | Publish article "Your GitHub Actions run got slower. Here is how to find where the time went." | DEV (canonical), with AI disclosure | [draft](../launch/articles/why-your-workflow-got-slower.md), cover [card](images/card-1200x630.png) | owner publishes from own DEV account | edit + yes |
 | P2 | Post in r/githubactions (after reading its sidebar) | Reddit | [DRAFTS.md §1](../launch/reddit/DRAFTS.md) | owner, rewritten in own words | yes |
-| P3 | Megathread entry in r/github | Reddit | [DRAFTS.md §2](../launch/reddit/DRAFTS.md) | owner | yes |
+| P3 | Megathread entry in r/github | Reddit | [DRAFTS.md §2](../launch/reddit/DRAFTS.md) (final text + current megathread link, 2026-12-16) | owner (reddit blocked for the agent) | yes |
 | P4 | ~~Answer GitHub Community discussion #215482~~ — **withdrawn 2026-12-16**: the thread has an accepted answer and the asker shipped the fix ([drift#4](https://github.com/mopia123/drift/pull/4)); a reply now would be a late link drop | GitHub Community | [community/P4-215482.md](../launch/community/P4-215482.md) | — | no |
-| P5 | Answers without promotion: community #187614, #164672; Stack Overflow 79066332, 79747212 | GitHub Community, SO | outlines Q2, Q3, Q5, Q6 | owner writes (SO bans AI-drafted answers) | yes |
-| P6 | Social posts 1, 2, 4, 10 | LinkedIn / X / Bluesky — **which accounts do you have?** | [POSTS.md](../launch/linkedin/POSTS.md), video `rundiff-growth-private/videos/rundiff-15s-history.mp4` (local) | owner | accounts + yes |
-| P7 | Submit to console.dev and Changelog News | email / form | [DISTRIBUTION.md](DISTRIBUTION.md) cards | owner | yes |
-| P8 | Join DevHunt queue (~6 months) and create a Product Hunt account (1-week wait) | DevHunt, PH | — | owner signs up | yes |
-| P9 | Awesome-list PRs: SquadcastHub/awesome-sre-tools, moimikey/awesome-devtools (one each, disclosed) | GitHub | entries in [DISTRIBUTION.md](DISTRIBUTION.md) | I can open them from `ikooq` via `gh` after approval | yes |
+| P5 | Answers without promotion, re-checked 2026-12-16: SO 79747212, SO 79066332 (0 answers), community #164672 (correction); #187614 skipped | GitHub Community, SO | [community/P5-answers.md](../launch/community/P5-answers.md) | owner writes (SO bans AI-generated content) | yes |
+| P6 | Social posts 1, 2, 4, 10 | LinkedIn, X, Bluesky (owner has all three, 2026-12-16) | [P6-READY.md](../launch/linkedin/P6-READY.md) (final texts, 2026-12-16), video `rundiff-growth-private/videos/rundiff-15s-history.mp4` (local) | owner | accounts + yes |
+| P7 | Submit to console.dev and Changelog News | email / form | [P7-READY.md](../launch/newsletters/P7-READY.md) (rules re-checked 2026-12-16) | owner (email); Changelog via the built-in browser after sign-in | yes |
+| P8 | Product Hunt personal account (1-week wait), then launch; DevHunt **free listing only** (launches now cost $49, re-checked 2026-12-16) | PH, DevHunt | [P8-READY.md](../launch/product-hunt/P8-READY.md): texts, logo 240, gallery 1270×760 ×3 | owner signs up; agent fills forms after sign-in | yes |
+| P9 | Awesome-list PRs: SquadcastHub/awesome-sre-tools, moimikey/awesome-devtools (one each, disclosed) | GitHub | [P9-READY.md](../launch/awesome-lists/P9-READY.md) (re-checked 2026-12-16; low odds: 99 and 115 open PRs) | I can open them from `ikooq` via `gh` after approval | yes |
 | P10 | Repository description and 7 topics | repo settings | [REPO-AND-SEO-AUDIT.md](REPO-AND-SEO-AUDIT.md) | I can set via `gh repo edit` after approval | yes |
 | P11 | Proposals to the main developer: og:image + meta tags, static intro in `index.html`, README GIF, feedback issue template, rate-limit fallback | main developer | [PROGRESS.md](PROGRESS.md) | main developer | your OK to send |
 | P12 | Push branch `growth/launch-kit` and open a PR with `docs/growth/` and `docs/launch/` | GitHub | this branch | me | yes |
-| P13 | Second and third articles | DEV/Hashnode, Habr (ru, later) | [drafts](../launch/articles/) | owner | later |
+| P13 | Second and third articles | DEV (Habr ru later, separate) | [P13-READY.md](../launch/articles/P13-READY.md): A2 matrix trap (new data, rust-analyzer), A3 no-backend architecture; old "Four ways" draft withdrawn (repeats P1) | agent publishes on DEV like P1 (owner signed in) | yes |
 | P14 | Marketplace listing of the Action | Marketplace | [MARKETPLACE.md](../launch/marketplace/MARKETPLACE.md) | owner (2FA, agreement, release) | blocked until the main developer confirms the Action is ready; name "RunDiff" alone is likely refused (user `Rundiff` exists) |
 
 ## Not proposed
