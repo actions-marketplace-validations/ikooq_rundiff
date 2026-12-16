@@ -76,7 +76,7 @@ All numbers measured 2026-12-16. Naming a third-party repository needs the owner
 
 **Audience:** frontend/JS developers. **Link:** the architecture article once published.
 
-> I built a CI investigation tool with no backend, no build step and no npm dependencies. The browser calls the GitHub API directly; the CSP allows exactly one origin; every unknown duration is null, never zero. 273 tests on node --test.
+> I built a CI investigation tool with no backend, no build step and no npm dependencies. The browser calls the GitHub API directly; the page connects only to the GitHub API and, for workflow files, raw.githubusercontent.com; every unknown duration is null, never zero. 307 tests on node --test.
 > The hardest constraint: GitHub's anonymous limit of 60 requests an hour per IP. Write-up: <article link>
 
 ## 9. The Action [real, preview]

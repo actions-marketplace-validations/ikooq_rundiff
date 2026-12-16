@@ -21,7 +21,7 @@ Both rules re-read on 2026-12-16. RunDiff is at v0.24.1 (released 2026-12-16).
 | Multiple platforms, easy to install? | A static page in any modern browser; nothing to install |
 | Actively maintained? | 32 releases since 2026-12-08 |
 | Docs? | README, Action docs, cases with links to real runs |
-| Security and privacy? | No backend, no tracking; tokens are never stored or exported; a strict CSP allows one API origin |
+| Security and privacy? | No backend, no tracking; tokens are never stored or exported; a strict CSP lets the page connect only to api.github.com and, for workflow files at a run's commit, raw.githubusercontent.com, both without credentials |
 
 **Email**
 

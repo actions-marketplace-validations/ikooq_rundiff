@@ -50,14 +50,14 @@ Do **not** post in: r/sideprojects (removed earlier), r/opensource (age/contribu
 
 **Title:** [Showoff Saturday] A CI investigation tool with no backend, no build step and zero npm dependencies
 
-> RunDiff compares GitHub Actions runs entirely in the browser: plain ES modules, a `<meta>` CSP that only allows `api.github.com`, every string from GitHub rendered with `textContent`, unknown durations kept as `null` instead of 0. The hardest constraint was GitHub's anonymous limit (60 requests/hour/IP), so share links fill the form but never fetch until you click, and there are offline examples.
+> RunDiff compares GitHub Actions runs entirely in the browser: plain ES modules, a `<meta>` CSP that allows only `api.github.com` and, for workflow files at a run's commit, `raw.githubusercontent.com`, every string from GitHub rendered with `textContent`, unknown durations kept as `null` instead of 0. The hardest constraint was GitHub's anonymous limit (60 requests/hour/IP), so share links fill the form but never fetch until you click, and there are offline examples.
 >
 > Demo (offline example, no API calls): https://ikooq.github.io/rundiff/?demo=slowdown
 > Code: https://github.com/ikooq/rundiff (I'm the author). Curious how others handle rate limits in no-backend tools.
 
 ## 4. r/javascript — Showoff Saturday thread only
 
-> Built a GitHub Actions run comparison tool in vanilla JS — no framework, no bundler, no dependencies, 273 tests on `node --test`. Same core modules power a GitHub Action. Demo: https://ikooq.github.io/rundiff/?demo=slowdown · Code: https://github.com/ikooq/rundiff (author here). Feedback on the replay timeline UI welcome.
+> Built a GitHub Actions run comparison tool in vanilla JS — no framework, no bundler, no dependencies, 307 tests on `node --test`. Same core modules power a GitHub Action. Demo: https://ikooq.github.io/rundiff/?demo=slowdown · Code: https://github.com/ikooq/rundiff (author here). Feedback on the replay timeline UI welcome.
 
 ## 5. r/cicd — verify rules first
 
