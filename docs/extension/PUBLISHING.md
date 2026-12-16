@@ -25,7 +25,7 @@
 
 ## Firefox Add-ons (owner)
 
-1. Check the build again in Firefox: `node extension/scripts/firefox-qa.js --firefox <path to firefox.exe>` (Firefox 162 passed 12 of 12; see VALIDATION.md).
+1. Check the build again in Firefox: `node extension/scripts/firefox-qa.js --firefox <path to firefox.exe>` (Firefox 162 passed 17 of 17; see VALIDATION.md). A full run spends about 40 anonymous API requests, so run it once an hour at most.
 2. Account at https://addons.mozilla.org/developers/ and accept the agreement.
 3. Upload `rundiff-extension-firefox-<version>.zip`; upload the source ZIP and build steps (STORE-LISTING.md, Firefox section).
 4. The add-on ID is `rundiff-extension@ikooq.github.io`; keep it for every later version.

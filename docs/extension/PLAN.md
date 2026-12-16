@@ -8,7 +8,7 @@ Versions of the extension are independent of the web app's versions.
 | 0.2 In-page analysis | panel after an explicit click: this run, median, difference and %, coverage, largest changes, failure facts, warnings; Open full investigation, Compare with previous, Copy Markdown, Copy share link, Retry, Close; chart of up to 5 earlier runs + this run + median with a screen-reader summary | done, checked in Chrome |
 | 0.3 Baseline | Set as baseline, Compare with saved baseline, Swap, Clear; warnings for a different repository, workflow, or branch; `storage.session` only | done, checked in Chrome |
 | 0.4 Convenience | context menu on run links; command "Analyze the current run" (no default key); Escape closes the panel; settings page | done; menu and command are unit-tested only (native menus and shortcuts cannot be driven by the browser checks) |
-| 0.5 Next (not started) | buttons on Actions run lists; RunDiff in the pull request Checks tab (experimental, behind a setting); Firefox checks for the remaining scenarios (clipboard, menu, shortcut, widths). Done meanwhile: a Firefox check of 12 scenarios; store screenshots and promo images | proposed |
+| 0.5 Next (not started) | buttons on Actions run lists; RunDiff in the pull request Checks tab (experimental, behind a setting). Done meanwhile: a Firefox check of 17 scenarios; store screenshots and promo images | proposed |
 
 ## Not planned
 

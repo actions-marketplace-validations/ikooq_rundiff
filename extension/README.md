@@ -106,7 +106,7 @@ See [PRIVACY.md](PRIVACY.md). In short: no analytics, no accounts, no data sent 
 - The anonymous GitHub API allows 60 requests an hour per IP address, shared with everything else on your network. One analysis uses about 10. When the limit is reached, the panel says when it resets.
 - Timing comes from GitHub's job and step times. Queued time and runner start-up are not separated.
 - The page button depends on GitHub's run header markup. When GitHub changes it, the button may be missing until the extension is updated; the popup keeps working.
-- Firefox was checked in Firefox 162 on Windows with a shorter list of scenarios than Chrome and Edge (see docs/extension/VALIDATION.md). It is not signed by Mozilla yet, so it installs only as a temporary add-on.
+- Firefox was checked in Firefox 162 on Windows: 17 scenarios, including the clipboard, context menu, shortcut, in-page navigation, and narrow widths (see docs/extension/VALIDATION.md). It is not signed by Mozilla yet, so it installs only as a temporary add-on.
 
 ## Troubleshooting
 

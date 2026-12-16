@@ -18,7 +18,7 @@ What was checked, how, and what was not. Date: 2026-12-16. Extension 0.4.0 built
 | --- | --- | --- | --- | --- |
 | Chrome | 159.0.8154.59, headless, Windows 11 | 33 | 0 | 2 |
 | Microsoft Edge | 159.0.4402.55, headless, Windows 11 | 33 | 0 | 2 |
-| Firefox | 162.0.1, headless, Windows 11 | 12 of 12 (own list, below) | 0 | the Chrome list was not repeated in full |
+| Firefox | 162.0.1, headless, Windows 11 | 17 of 17 (own list, below) | 0 | part of the Chrome list (below) |
 
 Requests in each full run: 106, all GET to `api.github.com`, 0 with credentials, 0 to any other host.
 
@@ -105,9 +105,13 @@ From the final Chrome run (real public runs, signed out): [`images/`](images/)
 
 ## Firefox
 
-`node extension/scripts/firefox-qa.js` checks `extension/dist/firefox` in Firefox 162.0.1 (the official build from mozilla.org, signature checked, unpacked into a scratch folder; not installed). Firefox starts headless with a new temporary profile, deleted afterwards. The build is installed as a temporary add-on, so it was not signed. Pages are driven over WebDriver BiDi with real mouse and keyboard events. The popup and settings pages are opened in a second temporary Firefox over Marionette, because BiDi cannot open `moz-extension://` pages. Neither browser is the person's own profile.
+`node extension/scripts/firefox-qa.js` checks `extension/dist/firefox` in Firefox 162.0.1. That is the official build from mozilla.org, its signature checked, unpacked into a scratch folder and not installed. Each part starts Firefox headless with a new temporary profile, deleted afterwards, and installs the build as a temporary add-on, so it was not signed. Neither browser is the person's own profile.
 
-Unlike the Chrome run, the add-on's API requests could not be intercepted, so they went to the live GitHub API, anonymously (about 25 requests per full run).
+- **Part 1** drives github.com pages over WebDriver BiDi with real mouse and keyboard events.
+- **Part 2** is a second temporary Firefox driven over Marionette. Marionette reaches the browser's own (chrome) context, which BiDi cannot: it opens `moz-extension://` pages, reads the native context menu, and presses the shortcut in the browser window. Firefox allows one automation session at a time, so the two parts use two browsers.
+- The clipboard is read back with Firefox's test-only clipboard preference, set only in the temporary profile.
+
+Unlike the Chrome run, the add-on's API requests could not be intercepted. They went to the live GitHub API, anonymously, about 40 requests per full run, so a full run fits once an hour.
 
 | # | Scenario | Result |
 | --- | --- | --- |
@@ -118,18 +122,25 @@ Unlike the Chrome run, the add-on's API requests could not be intercepted, so th
 | 5 | Escape closes the panel; focus returns to the button | pass |
 | 6 | Failed run (nodejs/node 49684144908): "What failed first" names job test-internet, step "Test Internet" | pass |
 | 7 | Set as baseline, then Clear, from the panel | pass |
-| 8 | Leaving the run page removes the button and panel | pass |
+| 8 | A click on the Code tab (in-page Turbo navigation) removes the button and panel | pass |
 | 9 | No errors from the add-on in the console | pass |
 | 10 | Popup page and settings page open and render | pass |
 | 11 | A pasted run that does not exist: "Run not found or not public" | pass |
 | 12 | Background script keeps the baseline in `storage.session` and clears it (no API requests) | pass |
+| 13 | Copy Markdown and Copy share link: clipboard read back ("## RunDiff history"; share link on `ikooq.github.io/rundiff`) | pass |
+| 14 | Run list → run by a click (in-page), Back, Forward: one button on the run, none on the list, no duplicates | pass |
+| 15 | 1000 px and 390 px wide: button present, panel inside the viewport, no horizontal scroll | pass |
+| 16 | Right-click on a run link: the native menu shows a "RunDiff — GitHub Actions Inspector" submenu with both items; "Save run as RunDiff baseline" saved that run | pass |
+| 17 | Shortcut assigned as a user would (`commands.update`, Alt+Shift+Y; the add-on ships none by default): registered in the browser window; pressing it opened the panel and analyzed the run | pass |
 
-How the result was reached, honestly:
-- The last full run passed 11 of 12. Scenario 7 failed because the test clicked while GitHub's smooth scrolling was still moving the page. After the test was changed to scroll instantly, scenarios 6 and 7 were run again (`--skip 4,11`, to save API quota) and passed; the pointer was on the button.
-- One run in between hit the anonymous limit (60 requests an hour), spent by repeated runs. The panel showed "GitHub API limit reached" with the reset time, which is the intended behavior in Firefox too.
-- No change to the extension was needed for Firefox.
+How the result was reached:
+- **First full run of the 12 original scenarios:** 11 of 12 passed. Scenario 7 failed because the test clicked while GitHub's smooth scrolling was still moving the page. After the test was changed to scroll instantly, it passed.
+- **Full run of all 17:** 15 passed. Scenarios 8 and 14 failed in the test's own link clicks: the Code tab selector did not match, and GitHub swapped the run list after the click target had been found. After those fixes, 8 and 14 were run again without the analysis scenarios (no API requests needed) and passed, with the pointer on the link.
+- **Rate limit:** one run in between hit the anonymous limit, spent by repeated runs. The panel showed "GitHub API limit reached" with the reset time, which is the intended behavior.
+- **Extension changes:** none were needed for Firefox.
+- **Scenario 17:** the result is kept as a screenshot, because Marionette cannot read inside the panel's closed shadow root.
 
-Not checked in Firefox: copy to clipboard, the context menu and keyboard shortcut, Turbo navigation between runs, narrow widths, and the other Chrome scenarios not listed above.
+Not repeated in Firefox from the Chrome list: the simulated offline mode, Previous success and Swap, extension reload, and the performance measurements.
 
 ## Known limitations of the checks
 
