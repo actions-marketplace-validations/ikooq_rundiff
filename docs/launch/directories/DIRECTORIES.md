@@ -17,7 +17,7 @@ Many launch sites change prices often and render their pricing only after sign-i
 | OpenAlternative | Reportedly paid only | Low | Paid; RunDiff is not a clear alternative to a SaaS |
 | Uneed | Yes (queue 30-50+ days) | Medium | Wait; needs upvote score to keep listing |
 | BetaList | **No** (all paid) | Low | Paid; wants own domain + signup flow |
-| DevHunt | Yes (queue ~6 months) | High (dev tools only) | Free wait ~6 months |
+| DevHunt | Listing only (launch $49, re-checked 2026-12-16) | Medium | Free page is nofollow; no free launch week |
 | Peerlist Launchpad | Yes | Medium | Needs verified Peerlist profile |
 | Microlaunch | Free queue (length unpublished) | Low-medium | Mostly paid launches |
 | Fazier | Free with conditions (conflicting) | Low-medium | Badge/backlink terms unclear |
