@@ -48,7 +48,7 @@ From the metadata syntax page: `name` and `description` are **required**; `autho
 | `description` | 103 chars | OK (< 125) |
 | `author` | `ikooq` | OK (optional) |
 | `branding` | `icon: clock`, `color: blue` | OK (optional; both valid values) |
-| 2FA on `ikooq` | unknown (`gh api user` returns `two_factor_authentication: null` with this token's scopes) | **Owner must check** Settings > Password and authentication |
+| Two-factor authentication | required to publish (item 4 above) | **Owner confirms** in Settings > Password and authentication before publishing |
 | Developer Agreement | not accepted yet as far as known | **Owner action** on first publish |
 | Release | releases exist (latest `v0.23.0`, 2026-12-16), none published to Marketplace | Needs a release with the publish checkbox |
 | Primary category | not chosen | Suggest **Continuous integration**, secondary **Monitoring** |
@@ -83,7 +83,7 @@ From the metadata syntax page: `name` and `description` are **required**; `autho
 9. Versioning policy (`v1` moves, pin SHA for strictness) and license (MIT).
 
 ## Steps for the owner (not done here)
-1. Confirm 2FA on the `ikooq` account.
+1. Confirm that the publishing account meets the two-factor authentication requirement.
 2. Decide on a `v1` (or `v0`) major tag policy; update README/ACTION.md preview wording.
 3. Move the action quick start near the top of README.
 4. Draft a new release, tick "Publish this Action to the GitHub Marketplace", accept the Developer Agreement, check "Everything looks good!", choose categories, publish.

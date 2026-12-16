@@ -123,7 +123,7 @@ Many launch sites change prices often and render their pricing only after sign-i
 
 ### DevOps Weekly
 - URL: https://www.devopsweekly.com/
-- Submission: none published; only contact is gareth@morethanseven.net (given for subscription changes). Unverified whether it accepts suggestions.
+- Submission: none published; the only contact on the site is for subscription changes, so it is not a submission channel. Unverified whether it accepts suggestions.
 - Fit: medium-high topic match.
 
 ### DevOps'ish
