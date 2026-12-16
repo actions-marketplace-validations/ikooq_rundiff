@@ -39,7 +39,7 @@ export function createMatrixFiles({ fetchImpl = globalThis.fetch } = {}) {
 }
 
 /** Run one analysis and return the panel view. `matrixFiles` turns on the matrix check. */
-export async function runAnalysis({ mode, url, baseline = null, swap = false }, { fetchImpl = globalThis.fetch, signal, cache, matrixFiles = null, onProgress = () => {} }) {
+export async function runAnalysis({ mode, url, baseline = null, swap = false, baselineUrl = null }, { fetchImpl = globalThis.fetch, signal, cache, matrixFiles = null, onProgress = () => {} }) {
   const pairWarning = async (left, right) => {
     if (!matrixFiles) return null;
     onProgress({ stage: 'workflow' });
@@ -64,6 +64,18 @@ export async function runAnalysis({ mode, url, baseline = null, swap = false }, 
     const matrixWarning = await pairWarning(loaded.baseline, loaded.candidate);
     const comparison = withSearchNote(withMatrixNote(compareRuns(loaded.baseline, loaded.candidate), matrixWarning), loaded.branchNote);
     return buildPairView(comparison, { source: 'previous', branchNote: loaded.branchNote });
+  }
+  if (mode === 'pair') {
+    // Two runs the person selected on a run list; validatePortMessage made both canonical and different.
+    if (!baselineUrl || baselineUrl === url) throw Object.assign(new Error('Choose two different runs to compare.'), { kind: 'same-run' });
+    onProgress({ stage: 'pair' });
+    const paging = createJobPaging();
+    const [baselineRun, candidateRun] = await Promise.all([
+      fetchRun(baselineUrl, { fetchImpl, signal, paging, cache }),
+      fetchRun(url, { fetchImpl, signal, paging, cache }),
+    ]);
+    const matrixWarning = await pairWarning(baselineRun, candidateRun);
+    return buildPairView(withMatrixNote(compareRuns(baselineRun, candidateRun), matrixWarning), { source: 'selected' });
   }
   if (mode === 'baseline') {
     if (!baseline?.url) throw Object.assign(new Error('Save a baseline on another run first, then compare this run with it.'), { kind: 'no-baseline' });

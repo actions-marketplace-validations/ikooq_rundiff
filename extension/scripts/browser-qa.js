@@ -21,7 +21,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { click, contentStats, extensionText, findInExtension, hostBox, key, newPage, sleep, startBrowser, waitForPanel as waitForPanelText } from './qa-helpers.js';
+import { click, clickPageLink, contentStats, extensionText, findInExtension, hostBox, inWorker, key, newPage, sleep, startBrowser, waitFor, waitForPanel as waitForPanelText, workerSession } from './qa-helpers.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -80,52 +80,8 @@ async function shot(page, file, role = 'panel') {
   return target;
 }
 
-/** Click a link of GitHub's own page, as a person would. */
-async function clickPageLink(page, selector) {
-  const box = await page.evaluate(`(() => { const a = document.querySelector(${JSON.stringify(selector)}); if (!a) return null; a.scrollIntoView({ block: 'center' }); const r = a.getBoundingClientRect(); const points = [[0.5, 0.5], [0.1, 0.5], [0.9, 0.5], [0.5, 0.2], [0.5, 0.8]].map(([fx, fy]) => ({ x: r.x + r.width * fx, y: r.y + r.height * fy })); return points.find(point => a.contains(document.elementFromPoint(point.x, point.y))) ?? points[0]; })()`);
-  expect(box, `No link ${selector} on the page.`);
-  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await page.call('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
-}
-
-async function waitFor(test, { timeout = 15000, every = 250, message = 'Timed out.' } = {}) {
-  const end = Date.now() + timeout;
-  for (;;) {
-    const value = await test();
-    if (value) return value;
-    if (Date.now() > end) throw new Error(message);
-    await sleep(every);
-  }
-}
-
 const hostCount = page => page.evaluate(`({ button: document.querySelectorAll('[data-rundiff="button"]').length, panel: document.querySelectorAll('[data-rundiff="panel"]').length })`);
 const apiCalls = browser => browser.replay.log.filter(isApi).length;
-
-/** The worker's console for evaluating extension APIs (storage, tabs). */
-async function workerSession(browser) {
-  const entry = [...browser.workers.entries()].at(-1);
-  if (entry) return entry[0];
-  const { targetInfos } = await browser.send('Target.getTargets');
-  const worker = targetInfos.find(target => target.type === 'service_worker' && target.url.includes(browser.extensionId));
-  expect(worker, 'The service worker is not running.');
-  const { sessionId } = await browser.send('Target.attachToTarget', { targetId: worker.targetId, flatten: true });
-  return sessionId;
-}
-
-async function inWorker(browser, expression) {
-  // Newest session first; a session attached a moment ago may not have the extension's globals yet.
-  const sessions = [...browser.workers.keys()].reverse();
-  if (!sessions.length) sessions.push(await workerSession(browser));
-  let failure = null;
-  for (let round = 0; round < 3; round++) {
-    for (const sessionId of sessions) {
-      const result = await browser.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId).catch(error => ({ exceptionDetails: { text: error.message } }));
-      if (!result.exceptionDetails) return result.result.value;
-      failure = result.exceptionDetails.exception?.description ?? result.exceptionDetails.text;
-    }
-    await sleep(400);
-  }
-  throw new Error(`Worker script failed: ${failure}`);
-}
 
 async function main() {
   await mkdir(OUT, { recursive: true });
@@ -162,7 +118,7 @@ async function main() {
       expect(!hosts.button, 'Button on a code page.');
     });
 
-    await scenario(4, 'Actions workflow list: no button (run pages only)', async note => {
+    await scenario(4, 'Actions workflow list: no run-page button (lists have their own toggles; see run-list-qa.js)', async note => {
       await page.goto(WORKFLOW_LIST, { waitMs: 1500 });
       const hosts = await hostCount(page);
       note(`hosts ${JSON.stringify(hosts)}`);

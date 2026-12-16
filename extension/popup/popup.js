@@ -144,7 +144,7 @@ async function start() {
   if (page.kind === 'run') {
     runView(page, tab.id, await pageState(tab.id));
   } else if (page.kind === 'actions') {
-    otherView(`Open a run of ${page.repository} to analyze it, or paste a run link.`);
+    otherView(`Select a run in the list with the RunDiff toggle beside it to analyze it, or select two runs to compare them. You can also open a run of ${page.repository}, or paste a run link.`);
   } else if (page.kind === 'other') {
     otherView('RunDiff compares GitHub Actions runs on their run pages. Open a workflow run, or paste a link to one.');
   } else {

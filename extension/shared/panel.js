@@ -15,9 +15,11 @@ let panelCount = 0;
  * `transport` is `{ connect(), request(message) }`; `copyText(text)` resolves
  * true when the text reached the clipboard.
  */
-export function createPanel({ doc, container, page, transport, copyText, preferences = {}, onClose = null, compact = false }) {
+export function createPanel({ doc, container, page, transport, copyText, preferences = {}, onClose = null, compact = false, pairWith = null, onBaseline = null }) {
   const uid = `rd-${++panelCount}`;
-  const state = { mode: preferences.defaultMode === 'previous' ? 'previous' : 'history', status: 'idle', view: null, error: null,
+  // `pairWith` is a second run the person selected (on a run list): it adds the mode "Selected pair", with it as the baseline.
+  const modes = pairWith ? ['pair', ...MODES] : MODES;
+  const state = { mode: pairWith ? 'pair' : preferences.defaultMode === 'previous' ? 'previous' : 'history', status: 'idle', view: null, error: null,
     progress: null, requestId: null, baseline: null, notice: null, fallbackText: null, swap: false };
   let port = null;
   let destroyed = false;
@@ -83,7 +85,7 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
   }
 
   function analyze(mode = state.mode, { swap = false } = {}) {
-    if (destroyed || !MODES.includes(mode)) return;
+    if (destroyed || !modes.includes(mode)) return;
     state.mode = mode;
     state.swap = mode === 'baseline' && swap;
     state.status = 'loading';
@@ -96,7 +98,8 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
     render();
     announce('RunDiff is reading the run from GitHub.');
     try {
-      ensurePort().postMessage({ type: 'start', requestId: state.requestId, url: page.runUrl, mode, ...(state.swap ? { swap: true } : {}) });
+      ensurePort().postMessage({ type: 'start', requestId: state.requestId, url: page.runUrl, mode,
+        ...(state.swap ? { swap: true } : {}), ...(mode === 'pair' ? { baselineUrl: pairWith.runUrl } : {}) });
     } catch {
       port = null;
       state.requestId = null;
@@ -131,10 +134,12 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
     return state.mode === 'baseline' && state.swap ? null : state.view?.run ?? null;
   }
 
+  const modeLabel = mode => (mode === 'pair' ? `Run ${pairWith.label ?? pairWith.runId}` : MODE_LABELS[mode]);
+
   async function saveBaseline() {
     const answer = await request({ type: 'baseline:set', url: pageRun()?.url ?? page.runUrl });
     if (destroyed) return;
-    if (answer?.ok) { state.baseline = answer.baseline; state.notice = 'Saved as the baseline for this browser session. Open another run and choose Saved baseline.'; }
+    if (answer?.ok) { state.baseline = answer.baseline; state.notice = 'Saved as the baseline for this browser session. Open another run and choose Saved baseline.'; onBaseline?.(); }
     else state.notice = answer?.error?.message ?? 'Could not save the baseline.';
     render();
     announce(state.notice);
@@ -143,7 +148,7 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
   async function clearBaseline() {
     const answer = await request({ type: 'baseline:clear' });
     if (destroyed) return;
-    if (answer?.ok) { state.baseline = null; state.notice = 'Baseline cleared.'; }
+    if (answer?.ok) { state.baseline = null; state.notice = 'Baseline cleared.'; onBaseline?.(); }
     if (state.mode === 'baseline' && state.status !== 'loading') { state.mode = 'history'; }
     render();
     announce(state.notice ?? '');
@@ -164,10 +169,10 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
     const busy = state.status === 'loading';
     return el(doc, 'div', { className: 'rd-modes', attrs: { role: 'group', 'aria-label': 'Compare this run with' } }, [
       el(doc, 'span', { className: 'rd-modes-label', text: 'Compare with', attrs: { 'aria-hidden': 'true' } }),
-      ...MODES.map(mode => {
+      ...modes.map(mode => {
         const unavailable = mode === 'baseline' && !state.baseline;
         return el(doc, 'button', {
-          className: `rd-mode${state.mode === mode ? ' is-active' : ''}`, text: MODE_LABELS[mode],
+          className: `rd-mode${state.mode === mode ? ' is-active' : ''}`, text: modeLabel(mode),
           attrs: { type: 'button', 'aria-pressed': String(state.mode === mode), disabled: busy || unavailable,
             title: unavailable ? 'Save a baseline on another run first' : null },
           on: { click: () => analyze(mode) },

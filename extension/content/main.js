@@ -1,8 +1,9 @@
 /**
  * Content script for github.com. On a run or job page it adds one
  * "Analyze with RunDiff" button to the header and, when asked, the RunDiff
- * panel above the run summary. Everywhere else it only listens for GitHub's
- * page changes. It never reads cookies, tokens, or page data, never requests
+ * panel above the run summary. On a run list it adds a small select toggle to
+ * each run and, once runs are selected, one bar of actions (run-list.js).
+ * Everywhere else it only listens for GitHub's page changes. It never reads cookies, tokens, or page data, never requests
  * anything itself, and leaves GitHub's own controls untouched.
  */
 import { PANEL_CSS } from 'rundiff:styles';
@@ -13,6 +14,7 @@ import { el, logo } from '../shared/render.js';
 import { classifyPage } from '../shared/urls.js';
 import { HOST_ATTRIBUTE, detectTheme, findButtonSlot, findObservedRoot, findPanelSlot } from './github.js';
 import { watchNavigation, watchSubtree } from './navigation.js';
+import { createRunList, findListSlot } from './run-list.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const win = globalThis.window;
@@ -22,7 +24,11 @@ const stats = { syncs: 0, mutationBatches: 0, buttonsInserted: 0, panelsOpened: 
 globalThis.__rundiffStats = stats;
 
 let preferences = { ...DEFAULT_PREFERENCES };
-let current = null; // { key, page, button, panelHost, panel, observer }
+/**
+ * { key, kind: 'run' | 'list', page, button, panelHost, panel, panelKey, observer, list }. On a run page
+ * `page` is the page's run; on a list the panel shows the run chosen there.
+ */
+let current = null;
 let sheet = null;
 
 function styleShadow(shadow) {
@@ -49,7 +55,7 @@ function makeHost(tag, role) {
 function applyTheme() {
   if (!current) return;
   const theme = detectTheme(doc, win);
-  for (const part of [current.button, current.panelHost]) part?.inner.setAttribute('data-rd-theme', theme);
+  for (const part of [current.button, current.panelHost, ...(current.list?.parts() ?? [])]) part?.inner.setAttribute('data-rd-theme', theme);
 }
 
 function copyText(text) {
@@ -73,6 +79,7 @@ function closePanel({ restoreFocus = false } = {}) {
   if (!current?.panel) return;
   current.panel.destroy();
   current.panel = null;
+  current.panelKey = null;
   current.panelHost?.host.remove();
   current.panelHost = null;
   updateButton();
@@ -81,11 +88,11 @@ function closePanel({ restoreFocus = false } = {}) {
 
 function placePanel() {
   const part = current.panelHost;
-  const slot = findPanelSlot(doc);
+  const slot = current.kind === 'list' ? findListSlot(doc) : findPanelSlot(doc);
   if (slot) {
     part.host.classList.remove('rundiff-floating');
     part.inner.classList.remove('rd-floating');
-    if (part.host.parentElement !== slot.parent) slot.parent.insertBefore(part.host, slot.before);
+    if (part.host.parentElement !== slot.parent || part.host.nextElementSibling !== slot.before) slot.parent.insertBefore(part.host, slot.before);
   } else if (!part.host.isConnected) {
     // No known place in the page: a panel fixed to the side, which can be closed.
     part.inner.classList.add('rd-floating');
@@ -93,15 +100,22 @@ function placePanel() {
   }
 }
 
-function openPanel(mode = null) {
+/** On a list, `target` is { page, pairWith } of the run chosen there; a different choice replaces the panel. */
+function openPanel(mode = null, target = null) {
   if (!current) return null;
+  const page = target?.page ?? current.page;
+  if (!page) return null;
+  const pairWith = target?.pairWith ?? null;
+  const panelKey = `${page.runUrl}|${pairWith?.runUrl ?? ''}`;
+  if (current.panel && current.panelKey !== panelKey) closePanel();
   if (!current.panel) {
+    current.panelKey = panelKey;
     current.panelHost = makeHost('div', 'panel');
     current.panelHost.host.style.display = 'block';
     current.panelHost.host.style.margin = '0 0 16px';
     placePanel();
-    current.panel = createPanel({ doc, container: current.panelHost.inner, page: current.page, transport, copyText, preferences,
-      onClose: () => closePanel({ restoreFocus: true }) });
+    current.panel = createPanel({ doc, container: current.panelHost.inner, page, pairWith, transport, copyText, preferences,
+      onClose: () => closePanel({ restoreFocus: true }), onBaseline: () => current?.list?.refreshBaseline() });
     current.panelHost.shadow.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       if (event.composedPath()[0]?.tagName === 'TEXTAREA') return;
@@ -151,12 +165,24 @@ function teardown() {
   if (!current) return;
   stats.teardowns++;
   closePanel();
+  current.list?.destroy();
   current.button?.host.remove();
   current.observer?.stop();
   current = null;
 }
 
 let navigation = null;
+
+/** What a run list may ask of this script: never a URL to request, only a run it found in the list. */
+const listHooks = {
+  makeHost,
+  request: message => transport.request(message),
+  analyze: ({ page, mode, pairWith = null }) => openPanel(mode, { page, pairWith }),
+  onSelection: () => { if (current?.kind === 'list' && current.list.size === 0) closePanel(); applyTheme(); },
+  onBaseline: () => current?.panel?.refreshBaseline(),
+  preferences: () => preferences,
+  orphaned: () => orphaned(),
+};
 
 /**
  * After the extension is reloaded, updated, or removed, this copy of the
@@ -176,11 +202,15 @@ function sync() {
   if (orphaned()) return;
   stats.syncs++;
   const page = classifyPage(win.location.href);
-  const key = page.kind === 'run' ? page.runUrl : null;
+  const kind = page.kind === 'run' ? 'run' : page.kind === 'actions' && preferences.showButton ? 'list' : null;
+  // A list keeps its selection across its pages and filters (the query string), not across repositories.
+  const key = kind === 'run' ? page.runUrl : kind === 'list' ? `list:${page.repository.toLowerCase()}` : null;
   if (current && current.key !== key) teardown();
   if (key) {
-    current ??= { key, page, button: null, panelHost: null, panel: null, observer: null };
-    ensureButton();
+    current ??= { key, kind, page: kind === 'run' ? page : null, button: null, panelHost: null, panel: null, panelKey: null, observer: null,
+      list: kind === 'list' ? createRunList({ doc, hooks: listHooks }) : null };
+    if (kind === 'run') ensureButton();
+    else current.list.sync();
     if (current.panel && current.panelHost && !current.panelHost.host.isConnected) placePanel();
     const root = findObservedRoot(doc);
     if (current.observer?.target !== root) {
@@ -189,8 +219,9 @@ function sync() {
     }
   }
   // Stray copies on any page, for example from a snapshot GitHub's Turbo cache restored.
+  const own = new Set([current?.button?.host, current?.panelHost?.host, ...(current?.list?.hosts() ?? [])]);
   for (const node of doc.querySelectorAll(`[${HOST_ATTRIBUTE}]`)) {
-    if (node !== current?.button?.host && node !== current?.panelHost?.host) node.remove();
+    if (!own.has(node)) node.remove();
   }
   if (current) applyTheme();
 }
@@ -203,13 +234,14 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const command = checked.value;
   const page = classifyPage(win.location.href);
   if (command.type === 'page:state') {
-    sendResponse({ ok: true, page: page.kind === 'run' ? page : null, open: Boolean(current?.panel), button: Boolean(current?.button?.host.isConnected) });
+    sendResponse({ ok: true, page: page.kind === 'run' ? page : null, open: Boolean(current?.panel), button: Boolean(current?.button?.host.isConnected),
+      selected: current?.kind === 'list' ? current.list.size : 0 });
   } else if (command.type === 'panel:close') {
     closePanel();
     sendResponse({ ok: true });
   } else if (command.type === 'panel:analyze') {
     sync();
-    sendResponse({ ok: Boolean(current && openPanel(command.mode)) });
+    sendResponse({ ok: Boolean(current?.kind === 'run' && openPanel(command.mode)) });
   }
   return false;
 });
@@ -217,7 +249,8 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
 api.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes[PREFERENCES_KEY]) return;
   preferences = normalizePreferences(changes[PREFERENCES_KEY].newValue);
-  if (current) ensureButton();
+  // The same setting shows or hides the run-page button and the run-list toggles.
+  sync();
 });
 
 win.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!orphaned()) applyTheme(); });

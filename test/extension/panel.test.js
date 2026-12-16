@@ -213,3 +213,28 @@ test('every text from GitHub is set as text content', () => {
   assert.ok(findAll(node, item => item.textContent === '<img src=x onerror=alert(1)>').length === 1);
   assert.equal(findAll(node, item => item.tagName === 'IMG').length, 0);
 });
+
+test('with a second selected run, the panel offers it first and starts a pair with it as the baseline', async () => {
+  const doc = fakeDocument();
+  const container = doc.createElement('div');
+  const transport = fakeTransport();
+  const OTHER = 'https://github.com/octo/demo/actions/runs/99';
+  const panel = createPanel({ doc, container, page, transport, copyText: async () => true,
+    pairWith: { kind: 'run', repository: 'octo/demo', runId: 99, attempt: null, runUrl: OTHER, label: 'CI #7' } });
+  await tick();
+  assert.ok(byText(container, 'button', 'Run CI #7'), 'the pair is a mode of its own');
+  assert.equal(transport.ports.length, 0, 'nothing is requested before analyze');
+  panel.analyze();
+  const [{ mode, url, baselineUrl }] = transport.ports[0].sent;
+  assert.deepEqual({ mode, url, baselineUrl }, { mode: 'pair', url: RUN, baselineUrl: OTHER });
+  panel.analyze('history');
+  assert.equal(transport.ports[0].sent.at(-1).baselineUrl, undefined, 'other modes do not carry the other run');
+  panel.destroy();
+});
+
+test('a panel without a second run refuses the pair mode', () => {
+  const { transport, panel } = mount();
+  panel.analyze('pair');
+  assert.equal(transport.ports.length, 0);
+  panel.destroy();
+});

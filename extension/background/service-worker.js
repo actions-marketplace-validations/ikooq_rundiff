@@ -102,7 +102,7 @@ function onConnect(port) {
     }
     const sequence = ++latest;
     stop();
-    const { requestId, url, mode, swap } = message;
+    const { requestId, url, mode, swap, baselineUrl = null } = message;
     waiting = requestId;
     const [baseline, preferences] = await Promise.all([
       mode === 'baseline' ? readBaseline(api.storage.session) : null,
@@ -111,9 +111,9 @@ function onConnect(port) {
     if (waiting === requestId) waiting = null;
     if (sequence !== latest) return;
     const matrix = preferences.matrixCheck;
-    const key = `${mode}|${url}|${baseline?.url ?? ''}|${swap}|${matrix}`;
+    const key = `${mode}|${url}|${baseline?.url ?? baselineUrl ?? ''}|${swap}|${matrix}`;
     const listener = text => post({ type: 'progress', requestId, text });
-    const job = startJob(key, options => runAnalysis({ mode, url, baseline, swap }, { ...options, cache, matrixFiles: matrix ? matrixFiles : null }));
+    const job = startJob(key, options => runAnalysis({ mode, url, baseline, swap, baselineUrl }, { ...options, cache, matrixFiles: matrix ? matrixFiles : null }));
     job.listeners.add(listener);
     active = { key, job, listener, requestId };
     if (job.progress) listener(job.progress);

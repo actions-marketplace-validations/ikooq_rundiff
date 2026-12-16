@@ -119,6 +119,23 @@ jobs:
   assert.ok(on.warnings.some(warning => /matrix/i.test(warning) && /ubuntu-24\.04/.test(warning)), `matrix warning expected: ${on.warnings.join(' | ')}`);
 });
 
+test('two selected runs are compared as a pair: the named baseline first, anonymously', async () => {
+  const api = fakeApi({
+    '/repos/octo/demo/actions/runs/100/attempts/1/jobs': jobs(60),
+    '/repos/octo/demo/actions/runs/100': runMeta(100),
+    '/repos/octo/demo/actions/runs/123/attempts/1/jobs': jobs(90),
+    '/repos/octo/demo/actions/runs/123': runMeta(123),
+  });
+  const view = await runAnalysis({ mode: 'pair', url: RUN, baselineUrl: 'https://github.com/octo/demo/actions/runs/100' },
+    { fetchImpl: api.fetchImpl, cache: createAnalysisCache() });
+  assert.equal(view.kind, 'pair');
+  assert.equal(view.source, 'selected');
+  assert.deepEqual(view.figures.map(figure => figure.label), ['Candidate run', 'Baseline run', 'Difference']);
+  assert.equal(view.figures[2].value, '+30 s');
+  assert.ok(api.calls.every(call => call.init.credentials === 'omit'));
+  await assert.rejects(runAnalysis({ mode: 'pair', url: RUN, baselineUrl: RUN }, { fetchImpl: api.fetchImpl, cache: createAnalysisCache() }), /two different runs/);
+});
+
 test('the same run as the baseline, or no baseline, is a clear error without requests', async () => {
   const api = fakeApi({});
   await assert.rejects(runAnalysis({ mode: 'baseline', url: RUN, baseline: { url: RUN } }, { fetchImpl: api.fetchImpl }), error => error.kind === 'same-run');
