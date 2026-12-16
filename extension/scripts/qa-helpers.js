@@ -12,11 +12,16 @@ export async function startBrowser({ browser = 'chrome', headless = true, dist, 
   const instance = await launch({ browser, headless, width, height });
   const replay = createReplay({ dir: fixtures, mode });
   const workers = new Map();
+  const prepareWorker = async (sessionId, waiting) => {
+    await instance.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
+    await instance.send('Runtime.enable', {}, sessionId).catch(() => {});
+    if (waiting) await instance.send('Runtime.runIfWaitingForDebugger', {}, sessionId);
+  };
   const contexts = new Map();
   const consoleErrors = [];
   instance.on(message => {
     if (message.method === 'Runtime.executionContextCreated') { const list = contexts.get(message.sessionId) ?? []; list.push(message.params.context); contexts.set(message.sessionId, list.slice(-20)); }
-    if (message.method === 'Fetch.requestPaused') replay.handle(instance.send, message.sessionId, message.params).catch(error => consoleErrors.push(`replay: ${error.message}`));
+    if (message.method === 'Fetch.requestPaused') replay.handle(instance.send, message.sessionId, message.params).catch(error => { if (!/Invalid InterceptionId|No target|Session/.test(error.message)) consoleErrors.push(`replay: ${error.message}`); });
     if (message.method === 'Runtime.exceptionThrown') consoleErrors.push(`${message.sessionId ? workers.get(message.sessionId) ?? 'page' : 'browser'}: ${message.params.exceptionDetails?.exception?.description ?? message.params.exceptionDetails?.text}`);
     if (message.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(message.params.type)) {
       consoleErrors.push(`${workers.get(message.sessionId) ?? 'page'} console.${message.params.type}: ${message.params.args.map(arg => arg.value ?? arg.description).join(' ')}`);
@@ -26,11 +31,7 @@ export async function startBrowser({ browser = 'chrome', headless = true, dist, 
       const { sessionId, targetInfo, waitingForDebugger } = message.params;
       if (targetInfo.type === 'service_worker' && targetInfo.url.includes('/background/service-worker.js')) {
         workers.set(sessionId, 'service worker');
-        (async () => {
-          await instance.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
-          await instance.send('Runtime.enable', {}, sessionId).catch(() => {});
-          if (waitingForDebugger) await instance.send('Runtime.runIfWaitingForDebugger', {}, sessionId);
-        })().catch(error => consoleErrors.push(`attach: ${error.message}`));
+        prepareWorker(sessionId, waitingForDebugger).catch(error => consoleErrors.push(`attach: ${error.message}`));
       } else if (waitingForDebugger) {
         instance.send('Runtime.runIfWaitingForDebugger', {}, sessionId).catch(() => {});
       }
@@ -39,7 +40,22 @@ export async function startBrowser({ browser = 'chrome', headless = true, dist, 
   await instance.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   const { id } = await instance.send('Extensions.loadUnpacked', { path: path.resolve(dist) });
   await sleep(500);
-  return { ...instance, extensionId: id, replay, consoleErrors, workers, contexts };
+  /**
+   * A worker the browser restarted can come back without an attach event, so
+   * its requests are not routed to the replay. Attach to it again. (Only a
+   * DevTools-driven browser has this problem; a normal one does not.)
+   */
+  const adoptWorkers = async () => {
+    const { targetInfos } = await instance.send('Target.getTargets');
+    for (const target of targetInfos) {
+      if (target.type !== 'service_worker' || !target.url.includes(id)) continue;
+      // Chrome may reuse the target ID for a restarted worker, with no event; attach afresh.
+      const { sessionId } = await instance.send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+      workers.set(sessionId, 'service worker');
+      await prepareWorker(sessionId, true).catch(() => {});
+    }
+  };
+  return { ...instance, extensionId: id, replay, consoleErrors, workers, contexts, adoptWorkers };
 }
 
 export async function newPage(browser, { width = 1360, height = 960, colorScheme = null } = {}) {
@@ -130,12 +146,14 @@ export async function key(page, keyName, { code = keyName, keyCode = 0, modifier
 }
 
 /** Wait until the panel text satisfies `test`. */
-export async function waitForPanel(page, test, { timeout = 60000 } = {}) {
+export async function waitForPanel(page, test, { timeout = 60000, onWait = null } = {}) {
   const end = Date.now() + timeout;
   let last = null;
+  let nextWait = Date.now() + 4000;
   while (Date.now() < end) {
     last = await extensionText(page);
     if (test(last.panel ?? '', last)) return last;
+    if (onWait && Date.now() > nextWait) { nextWait = Date.now() + 8000; await onWait().catch(() => {}); }
     await sleep(300);
   }
   throw new Error(`Panel did not reach the expected state. Last text:\n${last?.panel}`);

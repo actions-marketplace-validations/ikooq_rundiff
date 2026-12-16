@@ -24,6 +24,8 @@ const run = (file, args) => new Promise((resolve, reject) => {
 
 export function createReplay({ dir, mode = 'gh' }) {
   const log = [];
+  // A request passed on with continueRequest reaches the next intercepting session; log it once.
+  const seen = new Set();
   let currentMode = mode;
   async function answer(url) {
     const parsed = new URL(url);
@@ -38,8 +40,11 @@ export function createReplay({ dir, mode = 'gh' }) {
       const status = /HTTP (\d{3})/.exec(String(error.stderr))?.[1];
       result = { status: status ? Number(status) : 502, body: error.stdout || JSON.stringify({ message: 'Not Found' }) };
     }
-    await mkdir(dir, { recursive: true });
-    await writeFile(file, JSON.stringify({ path: apiPath, ...result }));
+    // Keep only stable answers; a failed CLI call or a server error is retried next time.
+    if (result.status === 200 || result.status === 404) {
+      await mkdir(dir, { recursive: true });
+      await writeFile(file, JSON.stringify({ path: apiPath, ...result }));
+    }
     return result;
   }
   return {
@@ -50,7 +55,8 @@ export function createReplay({ dir, mode = 'gh' }) {
     async handle(send, sessionId, params) {
       const { requestId, request } = params;
       const entry = { url: request.url, method: request.method, mode: currentMode, credentials: request.headers?.Cookie ? 'cookie' : request.headers?.Authorization ? 'authorization' : 'none' };
-      log.push(entry);
+      const key = params.networkId ?? requestId;
+      if (!seen.has(key)) { seen.add(key); log.push(entry); }
       const isApi = request.url.startsWith('https://api.github.com/') && request.method === 'GET';
       if (currentMode === 'live' && isApi) return send('Fetch.continueRequest', { requestId }, sessionId);
       if (!isApi || currentMode === 'offline') return send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' }, sessionId);
