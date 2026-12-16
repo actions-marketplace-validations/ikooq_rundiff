@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.24.0: a cache step to check
+
+- **Cache step:** **What stands out** now notes a step whose name says it restores a cache when it took 2 seconds or less in one run and 10 seconds or more in the other, or against its median in a history: `"Cache Rust" took 1 s, against 1 m in the baseline. It may have found nothing to restore; its log says whether it did.`
+- **Checked before it shipped:** on 153 public runs in 17 repositories it fired 43 times, and in every readable log the step had found no cache. It reads only step names and times, so a cache restored inside another step is not seen.
+- It is in the page, the Markdown summary, and the HTML report. The Action stays pinned to v0.20.1.
+
 ## v0.23.0: history names the step
 
 - **The step, not only the job:** in a history, each of the largest changes now ends with the step that differs most from its own median, for example `most in step "cargo test" +15 m 58 s (+840%)`. Before, only a two-run comparison named it. It is in the page, the Markdown summary, and the HTML report.

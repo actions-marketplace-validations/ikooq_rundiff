@@ -1,5 +1,16 @@
 # RunDiff validation record
 
+## Cache step — 2026-12-16
+
+- Asked for after the check of public slowdowns: in two of five, a cache that was not found was the real story, and people had counted cache hits by hand.
+- Survey, read-only `gh api`: consecutive first-attempt runs of one workflow on the default branch, 153 runs in 17 public repositories with cache steps, 822 comparable cache steps. The rule (cache-named step, success in both runs, 2 s or less against 10 s or more) fired 43 times in 4 repositories (elastic/elastic-agent, nushell/nushell, tauri-apps/tauri, typst/typst) and never in the other 13.
+- Each of those 43 was checked against both job logs, read as text and never run. Where the step took almost no time, the log said the cache was not found in 42 of 42 (one log had expired). Where it took longer, the cache was restored in 41 of 42; in one, a 30 s step also found nothing. The job took longer on the side without a cache in all 43, which RunDiff does not claim as a cause.
+- The survey also showed names to leave out, now in tests: `Build dev cache`, `Generate Python cache key`, `Pre-cache Playwright MCP server…`, `Run ./golangci-lint cache status`, alongside `Save cache` and `Remove wheels from cache`.
+- RunDiff's own loaders on real runs: the history of [elastic-agent 49360150720](https://github.com/elastic/elastic-agent/actions/runs/49360150720) says `"Cache Go build outputs on release branches" took 1 s, against its median of 2 m 47 s from 5 of 5 earlier runs. It may have found nothing to restore; its log says whether it did.`, and the same for two more macOS jobs. The history of [typst 48367949182](https://github.com/typst/typst/actions/runs/48367949182) names 7 Swatinem/rust-cache steps (2 shown); a later typst run that was faster again says the baseline may have found nothing to restore. Histories of cpython, rust-analyzer, tokio, and vite runs show no cache step.
+- Local server in the browser, anonymous: the same elastic-agent history took 9 requests and showed both **Cache step** lines under the changes; at 390 px no element wider than the page.
+- Tests: 277 pass (4 new). Mutations caught: 11 of 11.
+- Speed: a history of five runs of 1,000 jobs × 19 steps took 457 to 506 ms, against 435 to 502 ms on v0.23.0.
+
 ## History names the step — 2026-12-16
 
 - Found while checking RunDiff on five slowdowns discussed in public issues this autumn (the list is kept outside the repository): a two-run comparison named the step, a history only the job (AUDIT A20).

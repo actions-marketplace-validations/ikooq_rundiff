@@ -246,6 +246,14 @@ Additive, except for the wording of the messages below.
 - `rankHistoryChanges` items carry `largestStep`, like a pair's: the step with the largest change from its median, ranked like jobs, with its own `coverage`; `null` when no step changed or a result has no `steps`.
 - `summaryFacts` ends a history line with `; most in step "<name>" <change>`, and adds ` against its median from <k> of <n> earlier runs` when the step's coverage differs from its job's.
 
+## Cache steps (v0.24.0)
+
+- `isCacheStep(name)` is true for a step name that contains `cache` and neither starts with `Post`, `Build`, `Generate`, `Warm`, `Populate`, `Update`, `Create`, or `Pre`, nor contains the word `save`, `saving`, `upload`, `clean`, `cleanup`, `prune`, `clear`, `purge`, `delete`, `remove`, `stat`, `stats`, `status`, or `key`. Only names are read; the workflow and logs never are.
+- `describeCacheSteps(comparison)` lists matched steps of matched jobs that are cache steps, succeeded in both runs, and took at most `CACHE_EMPTY_MS` (2,000 ms) on one side and at least `CACHE_FULL_MS` (10,000 ms) on the other: `{ job, name, baselineMs, candidateMs, empty }`, where `empty` is `'candidate'` or `'baseline'`. Larger difference first, then job and step name.
+- `describeHistoryCacheSteps(history)` does the same against each step's median in earlier runs, for a candidate step that succeeded, and adds `coverage` and `sampleCount`.
+- `investigatePair` and `investigateHistory` return them as `cache` (empty for a run on its own).
+- `summaryFacts` shows up to two as **Cache step**, after the changes, with `may have found nothing to restore` and a pointer to the log, and counts the rest. It never says that a cache caused a change.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

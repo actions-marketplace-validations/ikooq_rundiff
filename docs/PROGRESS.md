@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.24.0 cache step
+
+- **What stands out** notes a cache step that took almost no time on one side and a while on the other, as something to check in its log, not a cause.
+- Checked on 153 public runs in 17 repositories and against job logs: 43 notes, and in 42 of 42 readable logs the step had found no cache. 277 tests pass. See [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-16 · v0.23.0 history names the step ([PR 32](https://github.com/ikooq/rundiff/pull/32))
 
 - A history's **What stands out** now names the step that differs most from its own median, as a two-run comparison did (AUDIT A20). Found by checking RunDiff on real slowdowns from public issues.
