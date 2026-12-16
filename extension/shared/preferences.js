@@ -11,6 +11,11 @@ export const DEFAULT_PREFERENCES = Object.freeze({
   defaultMode: 'history',
   /** Open "What stands out" in the panel without a click. */
   expandDetails: false,
+  /**
+   * Read each run's workflow file from raw.githubusercontent.com to warn when a
+   * job name hides matrix values that changed. Off until the person turns it on.
+   */
+  matrixCheck: false,
 });
 
 const CHOICES = { defaultMode: ['history', 'previous'] };

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASELINE_KEY, clearBaseline, normalizeBaseline, readBaseline, saveBaseline } from '../../extension/background/baseline.js';
 import { senderKind } from '../../extension/background/senders.js';
-import { createAnalysisCache, describeError, describeProgress, isPublicRepository, runAnalysis } from '../../extension/background/analysis.js';
+import { createAnalysisCache, createMatrixFiles, describeError, describeProgress, isPublicRepository, runAnalysis } from '../../extension/background/analysis.js';
 import { handleMenuClick, MENU_ITEMS } from '../../extension/background/menus.js';
 import { DEFAULT_PREFERENCES, normalizePreferences, readPreferences, writePreferences } from '../../extension/shared/preferences.js';
 import { fakeStorage } from './helpers.js';
@@ -76,6 +76,49 @@ test('comparing with a saved baseline reads both runs anonymously and builds a p
   assert.ok(api.calls.every(call => call.init.credentials === 'omit' && !('Authorization' in call.init.headers)), 'anonymous, without cookies');
 });
 
+test('the optional matrix check reads workflow files only when on, and warns about hidden matrix values', async () => {
+  const workflow = os => `on: push
+jobs:
+  test:
+    name: test (\${{ matrix.label }})
+    runs-on: \${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - label: linux
+            os: ${os}
+    steps:
+      - run: npm test
+`;
+  const sha = digit => digit.repeat(40);
+  const matrixJobs = seconds => ({ ...jobs(seconds), jobs: jobs(seconds).jobs.map(job => ({ ...job, name: 'test (linux)' })) });
+  const api = fakeApi({
+    '/repos/octo/demo/actions/runs/100/attempts/1/jobs': matrixJobs(60),
+    '/repos/octo/demo/actions/runs/100/attempts/1': runMeta(100, { head_sha: sha('a'), path: '.github/workflows/ci.yml' }),
+    '/repos/octo/demo/actions/runs/123/attempts/1/jobs': matrixJobs(90),
+    '/repos/octo/demo/actions/runs/123': runMeta(123, { head_sha: sha('b'), path: '.github/workflows/ci.yml' }),
+  });
+  const raw = [];
+  const fetchImpl = async (url, init) => {
+    if (!url.startsWith('https://raw.githubusercontent.com/')) return api.fetchImpl(url, init);
+    raw.push({ url, init });
+    const os = url.includes(sha('a')) ? 'ubuntu-22.04' : 'ubuntu-24.04';
+    return new Response(workflow(os), { status: 200, headers: { 'content-type': 'text/plain' } });
+  };
+  const request = { mode: 'baseline', url: RUN, baseline: { url: 'https://github.com/octo/demo/actions/runs/100/attempts/1' } };
+
+  const off = await runAnalysis(request, { fetchImpl, cache: createAnalysisCache() });
+  assert.equal(raw.length, 0, 'no workflow file is read while the check is off');
+  assert.ok(!off.warnings.some(warning => /matrix/i.test(warning)));
+
+  const on = await runAnalysis(request, { fetchImpl, cache: createAnalysisCache(), matrixFiles: createMatrixFiles({ fetchImpl }) });
+  assert.deepEqual(raw.map(call => call.url).sort(), [
+    `https://raw.githubusercontent.com/octo/demo/${sha('a')}/.github/workflows/ci.yml`,
+    `https://raw.githubusercontent.com/octo/demo/${sha('b')}/.github/workflows/ci.yml`]);
+  assert.ok(raw.every(call => call.init.credentials === 'omit'), 'workflow files are read without credentials');
+  assert.ok(on.warnings.some(warning => /matrix/i.test(warning) && /ubuntu-24\.04/.test(warning)), `matrix warning expected: ${on.warnings.join(' | ')}`);
+});
+
 test('the same run as the baseline, or no baseline, is a clear error without requests', async () => {
   const api = fakeApi({});
   await assert.rejects(runAnalysis({ mode: 'baseline', url: RUN, baseline: { url: RUN } }, { fetchImpl: api.fetchImpl }), error => error.kind === 'same-run');
@@ -142,7 +185,9 @@ test('context menu items act only on run links', async () => {
 
 test('preferences keep only known keys and values', async () => {
   assert.deepEqual(normalizePreferences({ showButton: false, defaultMode: 'previous', extra: 'x', expandDetails: 'yes' }),
-    { showButton: false, defaultMode: 'previous', expandDetails: false });
+    { showButton: false, defaultMode: 'previous', expandDetails: false, matrixCheck: false });
+  assert.equal(DEFAULT_PREFERENCES.matrixCheck, false, 'the matrix check is off until the person turns it on');
+  assert.equal(normalizePreferences({ matrixCheck: true }).matrixCheck, true);
   assert.deepEqual(normalizePreferences(null), DEFAULT_PREFERENCES);
   assert.equal(normalizePreferences({ defaultMode: 'all' }).defaultMode, 'history');
   const storage = fakeStorage();

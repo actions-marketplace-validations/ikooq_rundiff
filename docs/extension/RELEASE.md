@@ -10,6 +10,22 @@ Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the
 4. `node extension/scripts/package.js` → `extension/dist/rundiff-extension-chrome-<v>.zip`, `rundiff-extension-firefox-<v>.zip`, `SHA256SUMS.txt`. Run it twice; the sums must match (the packages are reproducible).
 5. Add an entry below with the sums, then follow [PUBLISHING.md](PUBLISHING.md) with the owner's permission. Do not commit `dist/` or ZIP files.
 
+## 0.4.0 after the merge — why main gives different bytes
+
+0.4.0 was never published, tagged, or uploaded. Its sums above came from branch head `4a24e4a`. Rebuilt from main `ea82ff5` (Node 22.22.2, Windows 11), twice with the same bytes:
+
+```
+bf301e40fa23c3d62b078ef9bb1826f4010d241e91c7f87eb4c9e7727124d8f5  rundiff-extension-chrome-0.4.0.zip   (107.6 KiB, 40 files)
+59cb1ffaadb6fb1e2ad764ab1fa2f95ba698ab1a91109362a8f31ebe2ebc688d  rundiff-extension-firefox-0.4.0.zip  (107.7 KiB, 40 files)
+```
+
+Cause, checked file by file, by unpacking both builds:
+- Same 40 file names. `extension/` did not change between `4a24e4a` and `ea82ff5`.
+- 7 files differ. Six are shared modules copied from `src/`, each byte-identical to `src/` at its commit: `lib/core/compare.js`, `lib/core/history.js`, `lib/core/investigation.js`, `lib/github/client.js`, `lib/github/snapshot.js`, `lib/ui/summary.js`. The web app changed them for v0.25.0 (matrix detection and snapshot fields `headSha` and `workflowPath`). The seventh, `content/content.js`, bundles `snapshot.js`.
+- No line-ending differences: the packaged files have no CR characters. Same Node version; the packager fixes file order, times, and permissions.
+
+So the same version number would name two different archives. Neither is published. The next release candidate is **0.5.0**; 0.4.0 is not to be published.
+
 ## 0.4.0 — not released (branch `feat/browser-extension`)
 
 First version: stages 0.1–0.4 of [PLAN.md](PLAN.md).

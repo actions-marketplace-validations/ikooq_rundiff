@@ -11,7 +11,7 @@ RunDiff — GitHub Actions Inspector: press one button on a GitHub Actions run p
 - Works on run, attempt, and job pages of public repositories on github.com, in Chrome 159 and Edge (see VALIDATION.md for the exact versions and dates).
 - Zero API requests until the button is pressed; about 10 anonymous requests for one "Earlier runs" analysis.
 - No sign-in, cookies, tokens, analytics, or third parties. Permissions: `storage`, `contextMenus`, github.com, api.github.com.
-- Open source, MIT; the same analysis code as the web app at the version this branch was built from. Since v0.25.0 the web app also warns when a job name hides matrix values that changed, reading the workflow file from raw.githubusercontent.com; the extension does not have that check.
+- Open source, MIT; the same analysis code as the web app. The matrix check (a warning when a job name hides matrix values that changed) is on in the web app and **opt-in** in the extension (Settings → Matrix check): it reads workflow files from raw.githubusercontent.com. With it on, the extension's results match the web app's on the checked runs; with it off, only that warning is missing.
 
 ## What must not be claimed
 

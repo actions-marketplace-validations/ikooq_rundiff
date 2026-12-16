@@ -49,8 +49,9 @@ Every message is checked for exact keys, types, string lengths, and a canonical 
 1. Click → panel opens in the idle state of the default mode and starts at once (`panel.analyze`).
 2. The panel connects a port and sends `start` with a fresh `requestId`.
 3. The worker validates, joins or starts a job: `loadHistory` / `loadPrevious` / `fetchRun` + `compareRuns` from `src/`, whose API client (`src/github/client.js`) sends every request with `credentials: 'omit'` and `referrerPolicy: 'no-referrer'` and no Authorization header.
-4. Progress text is posted while the job runs; the result is turned into a view, size-checked, and posted.
-5. A stale `requestId` (the person switched mode, closed the panel, or navigated) is ignored; the port is disconnected and the job aborted when nobody waits.
+4. With Settings → Matrix check on (off by default), the worker also reads each run's workflow file from `raw.githubusercontent.com` with the web app's `src/github/workflow-file.js` and adds its matrix warning ([MATRIX-CHECK.md](MATRIX-CHECK.md)). The worker reads the settings and the saved baseline before a job starts; a newer message on the port wins over a start still waiting for them.
+5. Progress text is posted while the job runs; the result is turned into a view, size-checked, and posted.
+6. A stale `requestId` (the person switched mode, closed the panel, or navigated) is ignored; the port is disconnected and the job aborted when nobody waits.
 
 ## Builds
 

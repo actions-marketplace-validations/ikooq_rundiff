@@ -27,6 +27,8 @@ What the extension may do, what it must never do, and where each rule is enforce
 
 `storage`, `contextMenus`, host access to `https://github.com/*` and `https://api.github.com/*`. Not requested: `<all_urls>`, `tabs`, `activeTab`, `scripting`, `cookies`, `history`, `downloads`, `webRequest`, `clipboardRead`, `clipboardWrite` (copying uses `navigator.clipboard.writeText` after a click; if the browser refuses, a read-only text area is shown).
 
+Network reach beyond the permissions: the extension pages' CSP allows `connect-src https://raw.githubusercontent.com` for the opt-in matrix check. That host serves public files to any site (`Access-Control-Allow-Origin: *`), so no permission is involved. The request is credential-free, capped at 1 MiB and 10 s, and its text is parsed as data, never run ([MATRIX-CHECK.md](MATRIX-CHECK.md)).
+
 The brief listed `activeTab` and `scripting` as allowed. They are not needed: the content script is declared for github.com, and the popup reads a GitHub tab's address through the github.com host permission. Leaving them out is narrower.
 
 ## Storage

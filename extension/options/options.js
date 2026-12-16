@@ -1,4 +1,4 @@
-/** Settings page: three preferences, the session baseline, and what the extension may access. */
+/** Settings page: four preferences, the session baseline, and what the extension may access. */
 import { normalizePreferences, readPreferences, writePreferences } from '../shared/preferences.js';
 import { LINKS, runLabel } from '../shared/urls.js';
 
@@ -18,6 +18,7 @@ document.getElementById('version').textContent = `Version ${api.runtime.getManif
 function show(preferences) {
   form.elements.showButton.checked = preferences.showButton;
   form.elements.expandDetails.checked = preferences.expandDetails;
+  form.elements.matrixCheck.checked = preferences.matrixCheck;
   for (const radio of form.querySelectorAll('input[name="defaultMode"]')) radio.checked = radio.value === preferences.defaultMode;
 }
 
@@ -25,6 +26,7 @@ form.addEventListener('change', async () => {
   const value = normalizePreferences({
     showButton: form.elements.showButton.checked,
     expandDetails: form.elements.expandDetails.checked,
+    matrixCheck: form.elements.matrixCheck.checked,
     defaultMode: form.querySelector('input[name="defaultMode"]:checked')?.value,
   });
   await writePreferences(api.storage.local, value);

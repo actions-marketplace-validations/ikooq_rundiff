@@ -6,13 +6,16 @@
  */
 import { PORT_NAME, validatePortMessage, validateRequest } from '../shared/messages.js';
 import { appHistoryUrl, appPairUrl, classifyPage } from '../shared/urls.js';
-import { createAnalysisCache, describeError, describeProgress, isPublicRepository, runAnalysis } from './analysis.js';
+import { createAnalysisCache, createMatrixFiles, describeError, describeProgress, isPublicRepository, runAnalysis } from './analysis.js';
+import { readPreferences } from '../shared/preferences.js';
 import { clearBaseline, readBaseline, saveBaseline } from './baseline.js';
 import { installMenus, handleMenuClick } from './menus.js';
 import { senderKind as kindOf } from './senders.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const cache = createAnalysisCache();
+/** Workflow files for the optional matrix check; read only while that setting is on. */
+const matrixFiles = createMatrixFiles();
 /** Repositories this worker saw answer anonymously; lost when the worker stops. */
 const publicRepositories = new Set();
 const MAX_KNOWN = 50;
@@ -72,7 +75,7 @@ function onConnect(port) {
     return;
   }
   // One active request per port: a new one replaces the previous. `latest` numbers the start messages,
-  // so a start that waited for the saved baseline gives way to any message that arrived meanwhile.
+  // so a start that waited for storage (settings, the saved baseline) gives way to any message that arrived meanwhile.
   let active = null;
   let latest = 0;
   let waiting = null;
@@ -100,16 +103,17 @@ function onConnect(port) {
     const sequence = ++latest;
     stop();
     const { requestId, url, mode, swap } = message;
-    let baseline = null;
-    if (mode === 'baseline') {
-      waiting = requestId;
-      baseline = await readBaseline(api.storage.session);
-      if (waiting === requestId) waiting = null;
-      if (sequence !== latest) return;
-    }
-    const key = `${mode}|${url}|${baseline?.url ?? ''}|${swap}`;
+    waiting = requestId;
+    const [baseline, preferences] = await Promise.all([
+      mode === 'baseline' ? readBaseline(api.storage.session) : null,
+      readPreferences(api.storage.local),
+    ]);
+    if (waiting === requestId) waiting = null;
+    if (sequence !== latest) return;
+    const matrix = preferences.matrixCheck;
+    const key = `${mode}|${url}|${baseline?.url ?? ''}|${swap}|${matrix}`;
     const listener = text => post({ type: 'progress', requestId, text });
-    const job = startJob(key, options => runAnalysis({ mode, url, baseline, swap }, { ...options, cache }));
+    const job = startJob(key, options => runAnalysis({ mode, url, baseline, swap }, { ...options, cache, matrixFiles: matrix ? matrixFiles : null }));
     job.listeners.add(listener);
     active = { key, job, listener, requestId };
     if (job.progress) listener(job.progress);
