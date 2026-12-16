@@ -39,7 +39,7 @@ function historySteps(candidateJob, candidateTimes, baselineTimes) {
   });
 }
 
-export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0, noBaselineReason = null, unavailable = [], rateLimit = null } = {}) {
+export function analyzeHistory(candidate, baselines, { branch = null, branchNote = null, excludedReruns = 0, noBaselineReason = null, unavailable = [], rateLimit = null, matrixWarning = null } = {}) {
   if (!Array.isArray(baselines) || (baselines.length < 1) !== Boolean(noBaselineReason) || baselines.length > HISTORY_SAMPLE_LIMIT) {
     throw new Error('History needs between one and five baseline runs.');
   }
@@ -131,6 +131,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   const differentJobs = stopped ? null : findDifferentJobs(deltaMs, candidate, candidateDurationMs,
     baselines.map((run, index) => ({ run, durationMs: sampleRuns[index].durationMs })).filter(item => item.durationMs !== null));
   if (differentJobs) warnings.push(differentJobsWarning(differentJobs));
+  // Only from live runs: it needs the workflow files, which snapshots do not hold.
+  if (matrixWarning && baselines.length) warnings.push(String(matrixWarning));
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);

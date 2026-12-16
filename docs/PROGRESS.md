@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.25.0 matrix values a job name hides ([PR 37](https://github.com/ikooq/rundiff/pull/37))
+
+- A matched job named from only some of its matrix values is checked against the workflow file at each run's commit, and a warning names the values that differ (AUDIT A21). The page now also connects to raw.githubusercontent.com.
+- Measured first on 692 workflow files in 52 public repositories, then on real rust-analyzer runs in the pair, history, and replay views. 307 tests pass; mutations caught 24 of 24. See [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-16 · growth research and launch drafts ([PR 34](https://github.com/ikooq/rundiff/pull/34)), docs only
 
 - `docs/growth/` holds the audience research, positioning, six cases on public runs with screenshots, metrics, and the publication package the owner approves item by item; `docs/launch/` holds the drafts and platform rules. README links the six cases beside the four verified ones. No code changed, so no release.

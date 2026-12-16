@@ -122,7 +122,15 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 - Fixed: `analyzeHistory` keeps, for each job, its matched steps against the median of their own earlier times, and a history line ends with the step that differs most: `…against its median, from 5 of 5 earlier runs; most in step "Build and export the image set" +4 h 24 m 10 s (+748%)`. When the step ran in fewer earlier runs than its job, the line says from how many.
 - Done when: `test/core/history.test.js`, `test/core/investigation.test.js`, and `test/ui/summary.test.js` cover step medians, the step chosen, and the text.
 
+### A21 · P2 · Jobs matched by name could have run with different matrix values — fixed in v0.25.0
+
+- Found by reading 692 workflow files in 52 public repositories: 65 of 423 matrix jobs are named from only some of their matrix values, so a value the name hides, such as the runner image, can change while the job keeps its name. RunDiff matched them as the same work. In rust-analyzer's release workflow, `dist (aarch64-apple-darwin)` moved from macos-14 to macos-15 under the same name.
+- Fixed: for runs whose head commit holds the file that ran, the workflow file at each commit is read, and a warning names the job and the values. No warning when a file cannot be read, or its matrix or names cannot be predicted.
+- Done when: `test/core/workflow-yaml.test.js`, `test/core/matrix.test.js`, and `test/integration/workflow-file.test.js` cover the reader, the expansion, the names, the request rules, and the text; `test/core/history.test.js` and `test/core/context.test.js` cover where the warning goes and its escaping in exports.
+
 ## Code risks
+
+- Open since v0.25.0: `src/core/workflow-yaml.js` is a YAML reader written for this check, because the project takes no dependencies. It refuses what it does not read instead of guessing, so a refused file gives no warning; it read all 692 surveyed files. A file it reads differently from GitHub could give a wrong warning or none; the tests cover the forms the survey found.
 
 - Fixed after v0.21.0: `src/ui/app.js` had grown to 1,628 lines with the pair, history, jobs, and replay views in one closure, so changes were hard to review and test in isolation (P2). The history, jobs, and replay views, the shared result sections, and the URL checks are now modules of their own, each tested without `mountApp`; `app.js` keeps the form, the actions, and the pair result in 796 lines.
 - Fixed in v0.22.4: the run cache was bounded by entries (90), not size (P3). Measured in [PERFORMANCE.md](PERFORMANCE.md): about 300 bytes per job or step, so 90 runs at the per-run limit held 483 MB. It now also keeps at most 140,000 jobs and steps, seven runs at the limit (36.7 MB), which still covers a history and the history of the next run.

@@ -64,6 +64,17 @@ test('rejects malformed, partial, foreign or uncompleted history inputs', () => 
   assert.throws(() => analyzeHistory(candidate, [baselines[0], { ...baselines[0] }]), /duplicate baseline/);
 });
 
+test('a matrix warning from the workflow files is listed with the other warnings about different work', () => {
+  const { candidate, baselines } = fixture();
+  const warning = 'The workflow file gives job "build" different matrix values in 2 of 5 earlier runs than in this run.';
+  const history = analyzeHistory(candidate, baselines, { matrixWarning: warning, excludedReruns: 1 });
+  assert.equal(history.warnings[0], warning);
+  assert.ok(history.warnings.indexOf(warning) < history.warnings.findIndex(item => /excluded/.test(item)));
+  assert.ok(!analyzeHistory(candidate, baselines).warnings.includes(warning));
+  // Without earlier runs there is nothing to mix into a median.
+  assert.ok(!analyzeHistory(candidate, [], { noBaselineReason: 'None found.', matrixWarning: warning }).warnings.includes(warning));
+});
+
 test('duplicate candidate job names remain ambiguous', () => {
   const { candidate, baselines } = fixture();
   candidate.jobs.push({ ...candidate.jobs[0], id: 999 });

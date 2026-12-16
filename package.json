@@ -1,6 +1,6 @@
 {
   "name": "rundiff",
-  "version": "0.24.1",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
   "description": "Analyze GitHub Actions run history in your browser",

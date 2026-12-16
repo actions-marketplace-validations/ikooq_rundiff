@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareRuns, contextWarnings, withSearchNote } from '../../src/core/compare.js';
+import { compareRuns, contextWarnings, withMatrixNote, withSearchNote } from '../../src/core/compare.js';
+import { matrixChanges, matrixJobNames, pairMatrixWarning } from '../../src/core/matrix.js';
 import { normalizeRun, validateSnapshot } from '../../src/github/snapshot.js';
 import { renderMarkdownSummary } from '../../src/io/markdown.js';
 import { renderReport } from '../../src/io/report.js';
@@ -10,14 +11,21 @@ const time = '2026-12-01T00:00:00Z';
 const job = { id: 1, name: 'build', status: 'completed', conclusion: 'success', started_at: time, completed_at: '2026-12-01T00:01:00Z', steps: [] };
 /** A run as GitHub returns it, with overrides. */
 const apiRun = (id, extra = {}) => ({ id, run_attempt: 1, workflow_id: 12, name: 'CI', status: 'completed', conclusion: 'success',
-  run_started_at: time, head_branch: 'main', event: 'push', head_repository: { full_name: 'owner/repo' }, ...extra });
+  run_started_at: time, head_branch: 'main', event: 'push', head_repository: { full_name: 'owner/repo' },
+  head_sha: 'a'.repeat(40), path: '.github/workflows/ci.yml', ...extra });
 const snapshot = (id, extra) => normalizeRun(apiRun(id, extra), [job], 'owner/repo');
 
-test('a loaded run keeps its workflow, branch, trigger, and source repository', () => {
-  assert.deepEqual(snapshot(1).context, { workflowId: 12, branch: 'main', event: 'push', headRepository: 'owner/repo' });
+test('a loaded run keeps its workflow and its file, branch, trigger, source repository, and commit', () => {
+  assert.deepEqual(snapshot(1).context, { workflowId: 12, branch: 'main', event: 'push', headRepository: 'owner/repo',
+    headSha: 'a'.repeat(40), workflowPath: '.github/workflows/ci.yml' });
   // Values that do not fit are dropped rather than rejected.
-  assert.deepEqual(snapshot(2, { workflow_id: -1, head_branch: 'a\nb', event: 'Push!', head_repository: { full_name: 'x' } }).context,
-    { workflowId: null, branch: null, event: null, headRepository: null });
+  assert.deepEqual(snapshot(2, { workflow_id: -1, head_branch: 'a\nb', event: 'Push!', head_repository: { full_name: 'x' },
+    head_sha: 'A'.repeat(40), path: 'dynamic/pages/pages-build-deployment' }).context,
+    { workflowId: null, branch: null, event: null, headRepository: null, headSha: null, workflowPath: null });
+  // Only files directly in .github/workflows define workflows.
+  for (const path of ['.github/workflows/a/b.yml', '.github/workflows/ci.json', '../.github/workflows/ci.yml', '.github/workflows/.yml']) {
+    assert.equal(snapshot(3, { path }).context.workflowPath, null, path);
+  }
 });
 
 test('older snapshots without context stay valid and produce no guessed warning', () => {
@@ -32,11 +40,11 @@ test('older snapshots without context stay valid and produce no guessed warning'
 test('an imported context is checked like any other field', () => {
   const base = snapshot(1);
   for (const context of [{ workflowId: 0 }, { branch: '' }, { branch: 'x'.repeat(256) }, { branch: 'a\u0007b' }, { event: 'PUSH' },
-    { headRepository: 'a/b/c' }, [], 'main']) {
+    { headRepository: 'a/b/c' }, { headSha: 'abc' }, { workflowPath: '.github/workflows/x/../../y.yml' }, [], 'main']) {
     assert.throws(() => validateSnapshot({ ...base, context }), /context/);
   }
   assert.deepEqual(validateSnapshot({ ...base, context: { branch: 'release/1.x' } }).context,
-    { workflowId: null, branch: 'release/1.x', event: null, headRepository: null });
+    { workflowId: null, branch: 'release/1.x', event: null, headRepository: null, headSha: null, workflowPath: null });
 });
 
 test('two runs from different places are labeled, whatever opened them', () => {
@@ -79,4 +87,21 @@ test('branch names are shortened and escaped in every export', () => {
   assert.ok(!renderReport(comparison).includes('<img'));
   const markdown = renderMarkdownSummary(comparison);
   assert.ok(!markdown.includes('<img') && !/[^\\]\|\*\*bold/.test(markdown));
+});
+
+test('a matrix warning comes first, after a search note, and its values from the workflow file are escaped in every export', () => {
+  const file = os => `jobs:\n  build:\n    name: Package \${{ matrix.target }}\n    strategy:\n      matrix:\n        include:\n          - { target: x, os: "${os}" }\n`;
+  const hostile = '<img src=x onerror=alert(1)>|**bold**|[link](https://example.com) @someone';
+  const warning = pairMatrixWarning(matrixChanges(matrixJobNames(file('ubuntu')), matrixJobNames(file(hostile)), ['Package x']));
+  assert.match(warning, /os: ubuntu → <img src=x/);
+  const comparison = compareRuns(snapshot(1), snapshot(2, { head_branch: 'feature/x' }));
+  const noted = withSearchNote(withMatrixNote(comparison, warning), 'Different branches: the baseline comes from main.');
+  assert.deepEqual(noted.warnings.slice(0, 2), ['Different branches: the baseline comes from main.', warning]);
+  assert.equal(noted.warnings.filter(item => item === warning).length, 1);
+  assert.equal(withMatrixNote(comparison, null), comparison);
+  assert.deepEqual(withMatrixNote({ warnings: ['a', 'w', 'b'] }, 'w').warnings, ['w', 'a', 'b']);
+  assert.ok(!renderReport(noted).includes('<img'));
+  const markdown = renderMarkdownSummary(noted);
+  assert.ok(markdown.includes('Package x'));
+  assert.ok(!markdown.includes('<img') && !/[^\\]\|\*\*bold/.test(markdown) && !/[^\\]\[link\]\(/.test(markdown));
 });

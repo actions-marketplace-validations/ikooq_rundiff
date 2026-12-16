@@ -3,12 +3,12 @@
  * header; GitHub Pages cannot set headers, so index.html carries the same policy in a
  * <meta> element (a test keeps the two equal).
  *
- * The page loads its own scripts and styles, talks only to api.github.com, and draws
- * images from data: URLs. Nothing inline runs: no 'unsafe-inline' and no 'unsafe-eval'.
+ * The page loads its own scripts and styles, reads run data from api.github.com and
+ * workflow files from raw.githubusercontent.com, and draws images from data: URLs. Nothing inline runs: no 'unsafe-inline' and no 'unsafe-eval'.
  */
 const DIRECTIVES = [
   ['default-src', "'self'"],
-  ['connect-src', 'https://api.github.com'],
+  ['connect-src', 'https://api.github.com https://raw.githubusercontent.com'],
   ['script-src', "'self'"],
   ['style-src', "'self'"],
   ['img-src', "'self' data:"],

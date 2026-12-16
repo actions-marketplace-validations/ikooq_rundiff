@@ -1,5 +1,12 @@
 # RunDiff release and launch materials
 
+## v0.25.0: matrix values a job name hides
+
+- **Same name, different work:** a job named from some of its matrix values, such as `dist (${{ matrix.target }})`, keeps its name when the others change, for example its runner. RunDiff now reads the workflow file at each run's commit and warns when they did: `"dist (aarch64-apple-darwin)" (os: macos-14 → macos-15)`. A history says in how many earlier runs, because the median may mix them.
+- **Where it applies:** push, scheduled, manual, and merge-queue runs, with a matrix written out in the file. Pull request runs, matrices computed when the run starts, and jobs that call reusable workflows get no check and no warning.
+- **A new connection:** the page now also connects to `raw.githubusercontent.com`, without credentials or referrer. Files are read by commit, kept for the page's life, and do not count against the 60 anonymous API requests an hour. Imports and offline examples read nothing.
+- The Action stays pinned to v0.20.1.
+
 ## v0.24.1: link preview and a clearer rate-limit error
 
 - **Link preview:** a link to RunDiff shared in chat or on social sites shows a card with a real history result, a title, and a description, where the site supports Open Graph or Twitter cards.
