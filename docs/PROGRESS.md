@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.24.0 cache step
+## 2026-12-16 · v0.24.0 cache step ([PR 33](https://github.com/ikooq/rundiff/pull/33))
 
 - **What stands out** notes a cache step that took almost no time on one side and a while on the other, as something to check in its log, not a cause.
 - Checked on 153 public runs in 17 repositories and against job logs: 43 notes, and in 42 of 42 readable logs the step had found no cache. 277 tests pass. See [VALIDATION.md](VALIDATION.md).
+- Merged as `9992e90`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49727810884) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49727810807) passed, and the elastic-agent history was opened on the public demo at desktop width and 390 px.
 
 ## 2026-12-16 · v0.23.0 history names the step ([PR 32](https://github.com/ikooq/rundiff/pull/32))
 
