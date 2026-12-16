@@ -19,10 +19,10 @@ Timing differences are observations. RunDiff never claims a cause.
 | | |
 | --- | --- |
 | Version | 0.25.0 (`package.json`); tag `v0.25.0` is on the commit that records its public check |
-| `main` | the v0.25.0 public check; Checks and Pages passed |
+| `main` | after v0.25.0: PR 36, the browser extension 0.4.0 in `extension/`, not published to any store; Checks and Pages passed. No app release for it: the web app and Pages are unchanged |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.25.0 shipped asset version `68e8b12abf06` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 307 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 371 with `npm test` (64 of them for the extension), on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -49,7 +49,8 @@ From AGENTS.md and the project owner. They take priority over speed.
 | `src/main.js` | Wires the UI to loaders and exports. |
 | `action/`, `action.yml` | The GitHub Action: `run.js` (logic, testable), `main.js` (entry). Imports `src/` directly; no build step. |
 | `scripts/` | `serve.js` (local server with CSP), `build.js` and `version-assets.js` (Pages build with `?v=` hashes), `check.js` (syntax), `snapshot.js`, `smoke-live.js`, `measure-history.js`, `metrics.js`, and `validate-public.js` (both analyses on recent public runs through `gh`; it builds the views with the test DOM from `test/ui/fake-dom.js`). |
-| `test/` | `core/`, `integration/`, `ui/`, `action/`. `npm test` runs `test/**/*.test.js`, so a helper such as `test/ui/fake-dom.js`, a small DOM for view tests, is not counted as a test. |
+| `extension/`, `docs/extension/` | The browser extension (Manifest V3, Chrome, Edge, Firefox), which reuses `src/` and builds with `node extension/scripts/build.js`; its own [HANDOFF](extension/HANDOFF.md), privacy policy, and store drafts. Pages does not publish it. |
+| `test/` | `core/`, `integration/`, `ui/`, `action/`, `extension/`. `npm test` runs `test/**/*.test.js`, so a helper such as `test/ui/fake-dom.js`, a small DOM for view tests, is not counted as a test. |
 | `.github/workflows/` | `ci.yml` (check, tests on Node 22 and 24, and an `action` job on a real runner), `pages.yml` (publish), `rundiff.yml` (this repository's own use of the Action after each Checks run). |
 | `docs/` | See the list below. |
 

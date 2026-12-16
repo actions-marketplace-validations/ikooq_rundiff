@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · browser extension 0.4.0 in the repository ([PR 36](https://github.com/ikooq/rundiff/pull/36)), not published
+
+- `extension/` holds a Manifest V3 extension for Chrome, Edge, and Firefox that adds **Analyze with RunDiff** to GitHub Actions run pages and reuses the web app's analysis in `src/`; `docs/extension/` holds its docs, privacy policy, and store drafts. Nothing is submitted to a store, and the web app is unchanged.
+- Reviewed before merge: a race on the worker port, where two quick requests could leave the panel loading, was fixed in the PR, with three tests that fail on the old worker. Merged with main, 371 tests pass, and the extension build is reproducible (80 files). This review did not run the extension in a browser; the checks its session ran are in [docs/extension/VALIDATION.md](extension/VALIDATION.md). It does not have the v0.25.0 matrix check.
+- Merged as `fbc55f0`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49772662440) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49772662380) passed; the public demo still serves asset version `68e8b12abf06`, without `extension/`.
+
 ## 2026-12-16 · v0.25.0 matrix values a job name hides ([PR 37](https://github.com/ikooq/rundiff/pull/37))
 
 - A matched job named from only some of its matrix values is checked against the workflow file at each run's commit, and a warning names the values that differ (AUDIT A21). The page now also connects to raw.githubusercontent.com.
