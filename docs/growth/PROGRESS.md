@@ -32,6 +32,16 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-16 (late): Package 2 approvals carried out
+
+The owner approved P15–P19.
+
+- **P19 published:** feedback issue [#40](https://github.com/ikooq/rundiff/issues/40) opened and pinned.
+- **P18 under moderation:** LibHunt already listed the repository ([libhunt.com/r/rundiff](https://www.libhunt.com/r/rundiff)); suggested the name RunDiff, the web app as website and the README as docs.
+- **P15:** LinkedIn post published with the real panel screenshot. X and Bluesky were signed out in the built-in browser; they wait for the owner to sign in. The X/Bluesky text now starts with "RunDiff extension preview:" to keep the rule that every post names RunDiff first (251/280 on X).
+- **P16 approved:** A4 waits for A2 (12-21) and A3; the issue link is filled in.
+- **P17 approved:** the launch date is still needed before the agent schedules the card.
+
 ## 2026-12-16 (evening): results check and the extension campaign
 
 - **Results:** 0 stars, 0 forks, 0 issues or PRs from others. GitHub traffic ends 12-13: 19 views from 5 unique visitors, all before the 12-16 publications. DEV: the 12-10 article has 5 reactions, the 12-16 article 0. Both awesome-list PRs are open without comments. No replies from console.dev or Changelog. **It is too early to judge any channel**; the first comparable data is due 12-19.

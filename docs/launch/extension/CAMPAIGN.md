@@ -63,13 +63,15 @@ Recording these needs the web app step scripted in the same browser. The page ca
 
 **X (≤280):**
 
-> A button on GitHub Actions run pages: compare this run with earlier successes without leaving GitHub. On rust-analyzer's release: +1m7s overall, yet Windows −9m and Linux +4m44s inside. No token, preview: https://github.com/ikooq/rundiff/tree/main/extension
+> RunDiff extension preview: a button on GitHub Actions run pages that compares the run with earlier successes, without leaving GitHub. On rust-analyzer's release: +1m7s overall, yet Windows −9m and Linux +4m44s inside. No token. https://github.com/ikooq/rundiff/tree/main/extension
+
+(Final text, 251/280 on X; also used on Bluesky, 280/300.)
 
 ## Beta testing (voluntary)
 
 The feedback goes into a pinned issue **in our own repository**: no DMs, no posts in other repositories.
 
-**Pinned issue (draft; the owner opens it):**
+**Pinned issue:** opened and pinned on 2026-12-16 as [#40](https://github.com/ikooq/rundiff/issues/40) (P19 approved).
 
 Title: `Extension preview: tell us where it gets in the way`
 

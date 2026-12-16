@@ -54,4 +54,4 @@ It also does not explain. The panel says these are observations, not causes. For
 
 ## Try it, and tell me where it gets in the way
 
-Source and install guide: [github.com/ikooq/rundiff/tree/main/extension](https://github.com/ikooq/rundiff/tree/main/extension). Web app: [ikooq.github.io/rundiff](https://ikooq.github.io/rundiff/). If the install was a pain, the button confused you, or the panel did not answer your question, I would like to know: LINK-TO-PINNED-FEEDBACK-ISSUE.
+Source and install guide: [github.com/ikooq/rundiff/tree/main/extension](https://github.com/ikooq/rundiff/tree/main/extension). Web app: [ikooq.github.io/rundiff](https://ikooq.github.io/rundiff/). If the install was a pain, the button confused you, or the panel did not answer your question, I would like to know: [issue #40](https://github.com/ikooq/rundiff/issues/40).
