@@ -71,7 +71,7 @@ async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) 
       try { secondaryLimit = /secondary rate limit|abuse detection/i.test((await response.json())?.message ?? ''); } catch { /* Status and headers still provide a useful fallback. */ }
       const limited = secondaryLimit || response.status === 429 || response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after');
       throw Object.assign(new Error(limited
-        ? `GitHub API rate limit reached. ${rateLimitGuidance(response.headers)} Try again later or use the built-in demo or local JSON snapshots. Anonymous access is usually limited to 60 requests per hour per IP.`.replace(/\s+/g, ' ')
+        ? `GitHub API rate limit reached. ${rateLimitGuidance(response.headers)} Try again later or use the built-in demo or local JSON snapshots. Anonymous access is usually limited to 60 requests per hour per IP address, shared by everyone on the same network or VPN.`.replace(/\s+/g, ' ')
         : 'GitHub denied access. Check that the repository and its Actions runs are public.'),
         // Later requests would fail the same way until the limit resets.
         limited ? { kind: 'rate-limit' } : { status: response.status });

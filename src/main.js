@@ -60,7 +60,7 @@ async function compare(load) {
   } catch (error) {
     if (currentRequest === requestNumber) {
       controller.abort();
-      ui.setError(error instanceof Error ? error.message : 'Comparison failed. Please try again.');
+      ui.setError(error instanceof Error ? error.message : 'Comparison failed. Please try again.', { kind: error?.kind });
     }
   } finally {
     if (currentRequest === requestNumber) ui.setLoading(false);
@@ -87,7 +87,7 @@ async function compareHistory(load) {
   } catch (error) {
     if (currentRequest === requestNumber) {
       controller.abort();
-      ui.setError(error instanceof Error ? error.message : 'Could not analyze run history.');
+      ui.setError(error instanceof Error ? error.message : 'Could not analyze run history.', { kind: error?.kind });
     }
   } finally {
     if (currentRequest === requestNumber) ui.setLoading(false);

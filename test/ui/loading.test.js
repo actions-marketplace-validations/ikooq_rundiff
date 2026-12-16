@@ -130,8 +130,15 @@ test('loading shows its stage, can be cancelled, and the last request can be ret
     ui.setLoading(true);
     assert.doesNotMatch(status.textContent, /Cancelled/);
     ui.setLoading(false);
-    ui.setError('GitHub API rate limit reached.');
+    ui.setError('GitHub did not answer in time.');
+    assert.equal(offline.className, 'secondary');
+    // After a rate limit, retrying soon fails the same way: the offline example becomes the main action.
+    ui.setError('GitHub API rate limit reached.', { kind: 'rate-limit' });
+    assert.equal(offline.className, 'primary');
     assert.equal(retry.hidden, false);
+    ui.setError(null);
+    assert.equal(offline.className, 'secondary');
+    ui.setError('GitHub API rate limit reached.', { kind: 'rate-limit' });
     offline.click();
     assert.deepEqual(calls.at(-1), ['demo']);
     // An example is not a request to repeat, and clears an earlier notice.

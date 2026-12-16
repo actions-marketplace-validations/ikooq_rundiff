@@ -113,6 +113,12 @@ test('focus stays with the reader through loading, a result, an error, and a can
     ui.setLoading(false);
     assert.equal(focusedNode(), button('Retry'));
     ui.setError(null);
+    // After a rate limit, retrying soon fails again: focus goes to the offline example instead.
+    start();
+    ui.setError('GitHub API rate limit reached.', { kind: 'rate-limit' });
+    ui.setLoading(false);
+    assert.equal(focusedNode(), button('Try the offline example'));
+    ui.setError(null);
     start();
     ui.setLoading(false);
     assert.equal(focusedNode(), analyze);
