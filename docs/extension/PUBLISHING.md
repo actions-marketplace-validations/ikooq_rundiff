@@ -23,9 +23,9 @@
 2. Upload the same Chrome ZIP; fill in the same listing text and privacy URL.
 3. Test in Edge first: `node extension/scripts/browser-qa.js --browser edge`.
 
-## Firefox Add-ons (owner, after a real Firefox test)
+## Firefox Add-ons (owner)
 
-1. Install Firefox and test `extension/dist/firefox` with `about:debugging` → Load Temporary Add-on, or `web-ext run` (not a project dependency). Record the result in VALIDATION.md; until then do not list Firefox as supported.
+1. Check the build again in Firefox: `node extension/scripts/firefox-qa.js --firefox <path to firefox.exe>` (Firefox 162 passed 12 of 12; see VALIDATION.md).
 2. Account at https://addons.mozilla.org/developers/ and accept the agreement.
 3. Upload `rundiff-extension-firefox-<version>.zip`; upload the source ZIP and build steps (STORE-LISTING.md, Firefox section).
 4. The add-on ID is `rundiff-extension@ikooq.github.io`; keep it for every later version.

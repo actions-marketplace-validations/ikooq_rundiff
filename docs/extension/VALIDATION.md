@@ -6,6 +6,7 @@ What was checked, how, and what was not. Date: 2026-12-16. Extension 0.4.0 built
 
 - **Unit tests**: `node --test "test/extension/*.test.js"` — 61 tests (URL rules, message schemas, view model, panel, worker, navigation and GitHub markup helpers, build and package). Whole suite with the app: `npm test`, 334 pass.
 - **Static checks**: `node extension/scripts/check.js` — both manifests, permissions, packaged files, forbidden patterns, icons, privacy policy coverage.
+- **Firefox**: `node extension/scripts/firefox-qa.js --firefox <path>` (see [Firefox](#firefox) below).
 - **Real browsers**: `node extension/scripts/browser-qa.js` (Chrome) and `--browser edge`. Each run starts the browser with a new temporary profile (the person's own profile is never opened), loads `extension/dist/chromium` unpacked, and drives real github.com pages, signed out, with real mouse and keyboard events.
   - The extension's API requests are intercepted in its service worker. By default they are answered with the same GET made through the GitHub CLI (`gh api`), cached on disk, so repeated runs do not spend the anonymous quota. The request headers the extension sent are logged: any cookie or Authorization header would be reported.
   - Error modes are produced by the same interception: `ratelimit` (GitHub's 403 with `x-ratelimit-remaining: 0`), `offline` (network failure).
@@ -17,7 +18,7 @@ What was checked, how, and what was not. Date: 2026-12-16. Extension 0.4.0 built
 | --- | --- | --- | --- | --- |
 | Chrome | 159.0.8154.59, headless, Windows 11 | 33 | 0 | 2 |
 | Microsoft Edge | 159.0.4402.55, headless, Windows 11 | 33 | 0 | 2 |
-| Firefox | — | — | — | not installed on this machine; **not tested** |
+| Firefox | 162.0.1, headless, Windows 11 | 12 of 12 (own list, below) | 0 | the Chrome list was not repeated in full |
 
 Requests in each full run: 106, all GET to `api.github.com`, 0 with credentials, 0 to any other host.
 
@@ -102,9 +103,37 @@ From the final Chrome run (real public runs, signed out): [`images/`](images/)
 - `chrome-34-width-390.png` — narrow window
 - `edge-06-history-light.png` — the same panel in Edge
 
+## Firefox
+
+`node extension/scripts/firefox-qa.js` checks `extension/dist/firefox` in Firefox 162.0.1 (the official build from mozilla.org, signature checked, unpacked into a scratch folder; not installed). Firefox starts headless with a new temporary profile, deleted afterwards. The build is installed as a temporary add-on, so it was not signed. Pages are driven over WebDriver BiDi with real mouse and keyboard events. The popup and settings pages are opened in a second temporary Firefox over Marionette, because BiDi cannot open `moz-extension://` pages. Neither browser is the person's own profile.
+
+Unlike the Chrome run, the add-on's API requests could not be intercepted, so they went to the live GitHub API, anonymously (about 25 requests per full run).
+
+| # | Scenario | Result |
+| --- | --- | --- |
+| 1 | Firefox build installs as a temporary add-on (ID `rundiff-extension@ikooq.github.io`) | pass |
+| 2 | Non-GitHub page (example.com): nothing added | pass |
+| 3 | Run page: one button in the run header, before GitHub's actions | pass |
+| 4 | Analyze: history panel from the live API (ikooq/rundiff run 49722476415: 15 s vs median 17 s, −11.8%) | pass |
+| 5 | Escape closes the panel; focus returns to the button | pass |
+| 6 | Failed run (nodejs/node 49684144908): "What failed first" names job test-internet, step "Test Internet" | pass |
+| 7 | Set as baseline, then Clear, from the panel | pass |
+| 8 | Leaving the run page removes the button and panel | pass |
+| 9 | No errors from the add-on in the console | pass |
+| 10 | Popup page and settings page open and render | pass |
+| 11 | A pasted run that does not exist: "Run not found or not public" | pass |
+| 12 | Background script keeps the baseline in `storage.session` and clears it (no API requests) | pass |
+
+How the result was reached, honestly:
+- The last full run passed 11 of 12. Scenario 7 failed because the test clicked while GitHub's smooth scrolling was still moving the page. After the test was changed to scroll instantly, scenarios 6 and 7 were run again (`--skip 4,11`, to save API quota) and passed; the pointer was on the button.
+- One run in between hit the anonymous limit (60 requests an hour), spent by repeated runs. The panel showed "GitHub API limit reached" with the reset time, which is the intended behavior in Firefox too.
+- No change to the extension was needed for Firefox.
+
+Not checked in Firefox: copy to clipboard, the context menu and keyboard shortcut, Turbo navigation between runs, narrow widths, and the other Chrome scenarios not listed above.
+
 ## Known limitations of the checks
 
-- Headless browsers on one Windows machine; no macOS or Linux run.
+- Headless browsers on one Windows machine; no macOS or Linux run. Firefox was run headless only, as a temporary add-on (not signed by Mozilla).
 - Signed-out GitHub only. Signed-in pages may differ in markup; the extension does not use the sign-in either way.
 - Most data came through the `gh` replay; only scenarios 1, 5, 6 were run against the live anonymous API.
 - Screen readers were not run; the panel's roles, labels, `aria-live` messages, and the chart's text summary are checked in unit tests only.

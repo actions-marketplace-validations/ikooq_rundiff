@@ -15,7 +15,7 @@ RunDiff — GitHub Actions Inspector: press one button on a GitHub Actions run p
 
 ## What must not be claimed
 
-- Firefox support (not tested in a real Firefox yet).
+- Full Firefox parity with Chrome: Firefox 162 passed a shorter list of 12 scenarios; the clipboard, context menu, shortcut, and narrow widths were not checked there.
 - Availability in any store (not submitted).
 - Private repositories, GitHub Enterprise, or "root cause" detection: the extension shows the first observed failure, not a cause.
 - Any affiliation with GitHub. Use "for GitHub Actions" or "on GitHub run pages", never GitHub's logo.

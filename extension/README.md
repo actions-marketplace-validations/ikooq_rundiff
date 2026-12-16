@@ -43,7 +43,7 @@ The extension is not in any store yet. Install it unpacked from a build:
 
 1. `node extension/scripts/build.js` (Node.js 20 or newer; no dependencies).
 2. **Chrome or Edge:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked**, and select the folder `extension/dist/chromium`. Chrome loads a folder, not a ZIP file.
-3. **Firefox (not yet tested in a real browser):** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `extension/dist/firefox/manifest.json`. A temporary add-on is removed when Firefox closes.
+3. **Firefox (checked in Firefox 162, see docs/extension/VALIDATION.md):** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `extension/dist/firefox/manifest.json`. A temporary add-on is removed when Firefox closes.
 
 Store packages (`node extension/scripts/package.js`) are for store upload; they are not for installing by hand.
 
@@ -106,7 +106,7 @@ See [PRIVACY.md](PRIVACY.md). In short: no analytics, no accounts, no data sent 
 - The anonymous GitHub API allows 60 requests an hour per IP address, shared with everything else on your network. One analysis uses about 10. When the limit is reached, the panel says when it resets.
 - Timing comes from GitHub's job and step times. Queued time and runner start-up are not separated.
 - The page button depends on GitHub's run header markup. When GitHub changes it, the button may be missing until the extension is updated; the popup keeps working.
-- Firefox builds are produced and checked statically but have not been run in a real Firefox yet.
+- Firefox was checked in Firefox 162 on Windows with a shorter list of scenarios than Chrome and Edge (see docs/extension/VALIDATION.md). It is not signed by Mozilla yet, so it installs only as a temporary add-on.
 
 ## Troubleshooting
 
