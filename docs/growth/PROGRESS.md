@@ -32,6 +32,10 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-17: Product Hunt maker comment
+
+The owner approved the drafted maker comment as is. The launch edit form no longer offers a first-comment field after scheduling, so it was posted as the first comment on the launch page; Product Hunt shows it pinned with the Maker badge. It asks for feedback, not votes.
+
 ## 2026-12-16 (night): X, Bluesky and the Product Hunt schedule
 
 - **P15 complete:** [X](https://x.com/zlzllzzzllz/status/2133265252930203925) with the panel screenshot and [Bluesky](https://bsky.app/profile/ikooq.bsky.social/post/3n4sladosik2o) (text only) published after the owner signed in again.
