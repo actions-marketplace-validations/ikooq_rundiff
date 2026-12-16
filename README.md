@@ -4,7 +4,7 @@ Why did your GitHub Actions run change? Paste one public run link to compare it 
 
 Browser-native JavaScript. No backend, API keys, or installation to try the demo.
 
-**[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** and [six more with screenshots](docs/growth/CASES.md) · **[Follow the two-minute walkthrough](docs/DEMO.md)** · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
+**[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** and [six more with screenshots](docs/growth/CASES.md) · **[Follow the two-minute walkthrough](docs/DEMO.md)** · [Browser extension (preview)](#browser-extension-preview) · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
 
 For an immediate offline demonstration, choose **Five-run history**. The synthetic candidate takes 8:00 against a five-run median of 4:20 from 5 of 5 earlier successes. Six measurements are shown individually, and no API request is needed. **Slower run** opens the two-run replay, and **Failed run** shows a run that failed in its tests beside its last success. Synthetic run IDs are labels, not GitHub links.
 
@@ -206,6 +206,12 @@ jobs:
 ```
 
 It needs only `actions: read` and the job's own token, never checks out or runs code from the analyzed run, does not comment on pull requests, and does not fail a workflow because a run was slower. It works in private repositories too; their summaries have no link to the web app. It is not in the GitHub Marketplace and has no `v1` tag yet: pin a full commit SHA, such as the one above, which this repository's own [RunDiff workflow](.github/workflows/rundiff.yml) uses. Inputs, outputs, and limits: [docs/ACTION.md](docs/ACTION.md).
+
+## Browser extension (preview)
+
+The [browser extension](extension/README.md) adds an **Analyze with RunDiff** button to GitHub Actions run pages and shows the comparison in a panel on the page: against earlier runs, the previous success, or a saved baseline. It uses the same analysis code, reads public runs from `api.github.com` anonymously and only after you ask, and keeps nothing but its settings and a baseline for the browser session ([privacy policy](extension/PRIVACY.md)). It does not have the v0.25.0 matrix warning, which needs the workflow file.
+
+It is not in any store yet. Build it with `node extension/scripts/build.js`, then load `extension/dist/chromium` unpacked in Chrome or Edge, or `extension/dist/firefox/manifest.json` as a temporary add-on in Firefox.
 
 ## How comparisons work
 
