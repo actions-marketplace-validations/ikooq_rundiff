@@ -3,7 +3,8 @@
 | Draft | Angle | First site | Then |
 | --- | --- | --- | --- |
 | [why-your-workflow-got-slower.md](why-your-workflow-got-slower.md) | Problem-first: find where a slow run spent its time; real cases; where RunDiff does not help | DEV (canonical) | Hashnode / Medium with `canonical_url` → DEV |
-| [reading-github-actions-timing.md](reading-github-actions-timing.md) | Four timing mistakes with public runs; tool only at the end | Hashnode or DEV, a week later | — |
+| [same-job-name-different-work.md](same-job-name-different-work.md) | Matrix jobs that keep their name while the runner changes; rust-analyzer before/after | DEV, a week after P1 | — |
+| ~~[reading-github-actions-timing.md](reading-github-actions-timing.md)~~ | Superseded: repeats P1 | — | — |
 | [no-backend-ci-tool.md](no-backend-ci-tool.md) | Architecture: no backend, CSP, null-not-zero, anonymous API limit | DEV | Habr: a Russian version written for Habr readers, not a machine translation |
 
 ## Before publishing — required

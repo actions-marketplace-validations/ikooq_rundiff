@@ -42,7 +42,7 @@ Still open: P3, P5, P13, P14 (P4 withdrawn).
 | P10 | Repository description and 7 topics | repo settings | [REPO-AND-SEO-AUDIT.md](REPO-AND-SEO-AUDIT.md) | I can set via `gh repo edit` after approval | yes |
 | P11 | Proposals to the main developer: og:image + meta tags, static intro in `index.html`, README GIF, feedback issue template, rate-limit fallback | main developer | [PROGRESS.md](PROGRESS.md) | main developer | your OK to send |
 | P12 | Push branch `growth/launch-kit` and open a PR with `docs/growth/` and `docs/launch/` | GitHub | this branch | me | yes |
-| P13 | Second and third articles | DEV/Hashnode, Habr (ru, later) | [drafts](../launch/articles/) | owner | later |
+| P13 | Second and third articles | DEV (Habr ru later, separate) | [P13-READY.md](../launch/articles/P13-READY.md): A2 matrix trap (new data, rust-analyzer), A3 no-backend architecture; old "Four ways" draft withdrawn (repeats P1) | agent publishes on DEV like P1 (owner signed in) | yes |
 | P14 | Marketplace listing of the Action | Marketplace | [MARKETPLACE.md](../launch/marketplace/MARKETPLACE.md) | owner (2FA, agreement, release) | blocked until the main developer confirms the Action is ready; name "RunDiff" alone is likely refused (user `Rundiff` exists) |
 
 ## Not proposed
