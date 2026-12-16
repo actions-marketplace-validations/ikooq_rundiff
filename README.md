@@ -146,6 +146,8 @@ An analysis with five baselines and one-page job lists usually takes 8–9 API r
 
 Enter two public GitHub Actions run URLs, then choose **Copy share link**. The link opens RunDiff with those URLs filled in. After a result loads, the link pins the attempts shown on screen, even if the original input omitted `/attempts/N`. It does not start a GitHub API request, and says so under the field; the visitor chooses **Compare runs** to fetch and compare them. A hint under the buttons says why **Copy share link** is disabled, or what the link holds. Clipboard access requires a secure context and browser permission. If the browser blocks it, RunDiff displays the link for manual copying.
 
+A link to the page itself shows a preview card with the title, a short description, and an image of a real history result where the sharing site supports it (Open Graph and Twitter card tags).
+
 Pair links contain only two normalized run URLs in `baseline` and `candidate` query parameters. In history mode, **Copy share link** contains only `mode=history` and one normalized `candidate` URL. Neither link contains snapshots, comparison results, or credentials. The repository names and run IDs are visible in the link, browser history, and any place you paste it, so share only public runs you are comfortable disclosing. Invalid or unsupported parameters are ignored with a message. Links use the current site path, including `/rundiff/` on GitHub Pages. Clipboard failure shows the link for manual copying.
 
 A link can also open one of the offline examples directly, without any API request: [slower run](https://ikooq.github.io/rundiff/?demo=slowdown), [failed run](https://ikooq.github.io/rundiff/?demo=failure), and [five-run history](https://ikooq.github.io/rundiff/?demo=history). While an example is on screen and no run URL is typed, **Copy share link** copies that link. A `demo` parameter next to run URLs is ignored as ambiguous.
@@ -222,7 +224,7 @@ It needs only `actions: read` and the job's own token, never checks out or runs 
 
 - Live fetching supports public repositories on **github.com**. Private repositories and GitHub Enterprise hosts are outside the current release.
 - Live requests go from your browser directly to `api.github.com`, without credentials. No backend, analytics, or token storage is used.
-- Anonymous GitHub REST access is usually limited to **60 requests per hour per IP**. Each two-URL comparison needs metadata plus every page of jobs for each run (100 jobs per page). Previous-success and history searches also request candidate metadata and workflow-run listings, up to 24 listing requests for busy or sparse histories. History then loads the candidate and up to five baselines, so it uses more of that quota. Errors explain quota and network failures.
+- Anonymous GitHub REST access is usually limited to **60 requests per hour per IP address**, shared by everyone on the same network or VPN, so the first analysis of a visit can find it spent. Then the error makes the offline example the main action. Each two-URL comparison needs metadata plus every page of jobs for each run (100 jobs per page). Previous-success and history searches also request candidate metadata and workflow-run listings, up to 24 listing requests for busy or sparse histories. History then loads the candidate and up to five baselines, so it uses more of that quota. Errors explain quota and network failures.
 - Imported files are processed locally. The demo works after the app has loaded, even when the network is disabled. First loading the hosted application still requires access to the host; there is no service-worker installation.
 - Live fetching has a 10,000-job cap per attempt and stops at 20,000 jobs and steps together. Snapshots have the same 20,000 combined job/step cap per file. Run names, steps and imported text are displayed as text, never executed.
 - The page may connect only to `api.github.com`, loads only its own scripts and styles, and runs nothing inline. A Content-Security-Policy in `index.html` enforces this on GitHub Pages, which cannot send one as a header; the local server sends the same policy. Pages cannot forbid other sites from framing the page; the local server does.
@@ -266,7 +268,7 @@ npm run validate:public -- owner/repo other/repo
 - Demo publishing instructions and release drafts: [docs/RELEASE.md](docs/RELEASE.md)
 - Technical launch and short-post drafts: [docs/LAUNCH.md](docs/LAUNCH.md)
 - Repository metrics, how to read them, and `npm run metrics`: [docs/METRICS.md](docs/METRICS.md)
-- Bug reports and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Bug reports and pull requests: [CONTRIBUTING.md](CONTRIBUTING.md). To tell us how a real investigation went, helpful or not, open an issue with the **Investigation feedback** template.
 
 ## Positioning
 
