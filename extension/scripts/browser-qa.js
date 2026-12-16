@@ -372,18 +372,23 @@ async function main() {
       expect(/not found or not public/i.test(text), 'Unclear message.');
     });
 
-    await scenario(24, 'Popup on a non-run page: purpose, URL check, offline example, links', async note => {
+    await scenario(24, 'Popup on a non-run page: purpose, URL check, first-use guide (closed until asked), links', async note => {
       const popup = await newPage(browser, { width: 400, height: 700 });
       await popup.goto(`chrome-extension://${browser.extensionId}/popup/popup.html`, { waitMs: 600 });
       await popup.evaluate(`(() => { const input = document.getElementById('run-url'); input.value = 'https://example.com/not-a-run'; document.querySelector('form').requestSubmit(); })()`);
       await sleep(200);
+      const closed = await popup.evaluate('document.body.innerText');
+      const summary = await popup.evaluate(`(() => { const s = document.querySelector('details.rd-guide > summary'); const r = s.getBoundingClientRect(); return { x: r.x + 20, y: r.y + r.height / 2 }; })()`);
+      for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await popup.call('Input.dispatchMouseEvent', { type, x: summary.x, y: summary.y, button: 'left', clickCount: 1 });
+      await sleep(200);
       const text = await popup.evaluate('document.body.innerText');
+      note(`guide closed at first: ${!/Pull request Checks tab/.test(closed)}; after a click it lists ${['Run and job pages', 'Actions run lists', 'Pull request Checks tab', 'Anywhere'].filter(term => text.includes(term)).length} of 4 places`);
       const width = await popup.evaluate('document.documentElement.getBoundingClientRect().width');
       note(text.split('\n').filter(Boolean).slice(0, 8).join(' / ').slice(0, 400));
       await popup.call('Emulation.setDeviceMetricsOverride', { width: 380, height: 640, deviceScaleFactor: 1, mobile: false });
       await popup.screenshot(path.join(OUT, '24-popup-other.png'), { clip: { x: 0, y: 0, width: 380, height: Math.min(640, await popup.evaluate('document.body.scrollHeight')) } });
       await popup.close();
-      expect(/Enter a GitHub Actions run link/.test(text) && /offline example/.test(text), 'Popup text missing.');
+      expect(/Enter a GitHub Actions run link/.test(text) && /offline example/.test(text) && /example run/.test(text) && !/Pull request Checks tab/.test(closed), 'Popup text missing.');
     });
 
     await scenario(25, 'Popup on a run tab: run card; "Analyze this run" opens the in-page panel', async note => {

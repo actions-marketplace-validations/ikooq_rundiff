@@ -11,11 +11,15 @@
 <body>
   <main id="options" class="rd-root options">
     <h1>RunDiff settings</h1>
+    <section class="options-card" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">How to use RunDiff</h2>
+      <div id="guide"></div>
+    </section>
     <form id="settings" class="options-card">
       <fieldset>
-        <legend>On GitHub run pages</legend>
-        <label class="options-check"><input type="checkbox" name="showButton"> Show the “Analyze with RunDiff” button in the run header</label>
-        <p class="options-help">Without it, use the toolbar button. The extension still adds nothing else to GitHub.</p>
+        <legend>On GitHub</legend>
+        <label class="options-check"><input type="checkbox" name="showButton"> Show RunDiff on GitHub: the “Analyze with RunDiff” button on run pages, and the select toggles on run lists and pull request Checks tabs</label>
+        <p class="options-help">Without it, RunDiff adds nothing to GitHub's pages; the toolbar button and the context menu still work.</p>
         <label class="options-check"><input type="checkbox" name="expandDetails"> Open “What stands out” in the panel by default</label>
       </fieldset>
       <fieldset>

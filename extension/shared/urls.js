@@ -14,6 +14,8 @@ export const LINKS = Object.freeze({
   issues: `${REPOSITORY_URL}/issues/new?labels=extension`,
   privacy: `${REPOSITORY_URL}/blob/main/extension/PRIVACY.md`,
   app: APP_URL,
+  /** A public run of RunDiff's own checks, to try the extension on. */
+  example: 'https://github.com/ikooq/rundiff/actions/runs/49722476415',
 });
 
 /** Longer addresses are never run pages and are not parsed. */

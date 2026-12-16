@@ -192,6 +192,41 @@ export function renderError(doc, error, { onRetry = null, extra = null } = {}) {
   ]);
 }
 
+/** Where RunDiff appears on GitHub, for the first-use guide. */
+export const GUIDE = Object.freeze([
+  ['Run and job pages', '“Analyze with RunDiff” in the run header opens the panel above the run.'],
+  ['Actions run lists', 'A small RunDiff toggle beside each run: select one run for its actions, or two to compare them.'],
+  ['Pull request Checks tab', 'The same toggle on each GitHub Actions run. Checks from other CI services get none.'],
+  ['Anywhere', 'The toolbar button takes a pasted run link; right-click a run link to save it as a baseline or open it in RunDiff.'],
+]);
+
+/**
+ * How to use the extension: where it appears, when it reads data, how to try
+ * it, and where the baseline and source are. Shown on request, never opened
+ * on its own. `collapsible` puts it in a closed <details> (the popup).
+ */
+export function renderGuide(doc, { collapsible = false } = {}) {
+  const body = [
+    el(doc, 'dl', { className: 'rd-guide-list' }, GUIDE.flatMap(([term, text]) => [el(doc, 'dt', { text: term }), el(doc, 'dd', { text })])),
+    el(doc, 'p', { text: 'Nothing is read from GitHub until you choose an action. Then public run data comes from the GitHub API, anonymously: no token, no cookies. GitHub allows 60 such requests an hour per network address. “Earlier runs” needs more of them than “Previous success”; the panel says when the limit is reached and when it resets.' }),
+    el(doc, 'p', {}, [
+      el(doc, 'span', { text: 'Try it: ' }),
+      externalLink(doc, LINKS.example, 'open an example run', { label: 'Open an example run on GitHub (opens a new tab)' }),
+      el(doc, 'span', { text: ' and choose “Analyze with RunDiff”, or ' }),
+      externalLink(doc, `${LINKS.app}?demo=slowdown`, 'see an offline example', { label: 'See an offline example in the RunDiff web app (opens a new tab)' }),
+      el(doc, 'span', { text: ' that makes no request.' }),
+    ]),
+    el(doc, 'p', {}, [
+      el(doc, 'span', { text: 'A saved baseline lasts until the browser closes; clear it in the panel or in Settings. ' }),
+      externalLink(doc, LINKS.source, 'Source code'),
+      el(doc, 'span', { text: ' · ' }),
+      externalLink(doc, LINKS.documentation, 'Documentation'),
+    ]),
+  ];
+  if (!collapsible) return el(doc, 'div', { className: 'rd-guide' }, body);
+  return el(doc, 'details', { className: 'rd-guide rd-details' }, [el(doc, 'summary', { text: 'Where RunDiff works and how to try it' }), ...body]);
+}
+
 /** Documentation, source, issues, and privacy links; no request for stars. */
 export function renderFooter(doc) {
   return el(doc, 'footer', { className: 'rd-foot' }, [

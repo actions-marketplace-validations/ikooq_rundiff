@@ -1,6 +1,7 @@
 /** Settings page: four preferences, the session baseline, and what the extension may access. */
 import { normalizePreferences, readPreferences, writePreferences } from '../shared/preferences.js';
 import { LINKS, runLabel } from '../shared/urls.js';
+import { renderGuide } from '../shared/render.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const form = document.getElementById('settings');
@@ -10,6 +11,7 @@ const applyTheme = () => document.getElementById('options').setAttribute('data-r
 applyTheme();
 media.addEventListener('change', applyTheme);
 
+document.getElementById('guide').append(renderGuide(document));
 document.getElementById('privacy-link').href = LINKS.privacy;
 document.getElementById('source-link').href = LINKS.source;
 document.getElementById('issues-link').href = LINKS.issues;

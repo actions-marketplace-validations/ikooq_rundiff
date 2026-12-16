@@ -7,7 +7,7 @@
 import { createPanel } from '../shared/panel.js';
 import { PORT_NAME } from '../shared/messages.js';
 import { readPreferences } from '../shared/preferences.js';
-import { el, externalLink, logo } from '../shared/render.js';
+import { el, externalLink, logo, renderGuide } from '../shared/render.js';
 import { APP_URL, LINKS, classifyPage, runLabel } from '../shared/urls.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
@@ -127,11 +127,7 @@ function otherView(message) {
   content.replaceChildren(
     el(doc, 'p', { text: message }),
     form,
-    el(doc, 'p', { className: 'popup-hint' }, [
-      el(doc, 'span', { text: 'No run at hand? ' }),
-      externalLink(doc, `${APP_URL}?demo=slowdown`, 'See an offline example', { label: 'See an offline example in the RunDiff web app' }),
-      el(doc, 'span', { text: ' in the web app; it makes no API request.' }),
-    ]),
+    renderGuide(doc, { collapsible: true }),
     links(),
   );
 }
