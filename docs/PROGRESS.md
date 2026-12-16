@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.24.1 link preview and a clearer rate-limit error
+## 2026-12-16 · v0.24.1 link preview and a clearer rate-limit error ([PR 35](https://github.com/ikooq/rundiff/pull/35))
 
 - From the growth review: a shared link shows a card, the page says what it is without JavaScript, and an **Investigation feedback** issue template asks what people still opened GitHub for.
 - A spent anonymous quota now says it is shared on the network, and makes the offline example the main action (AUDIT UX). 279 tests pass; see [VALIDATION.md](VALIDATION.md).
+- Merged as `5f3bec0`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49730792947) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49730792911) passed, and the public demo was checked at desktop width and 390 px.
 
 ## 2026-12-16 · v0.24.0 cache step ([PR 33](https://github.com/ikooq/rundiff/pull/33))
 

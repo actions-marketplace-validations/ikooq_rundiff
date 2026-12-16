@@ -8,6 +8,8 @@
 - **Investigation feedback** issue template: what you tried to find out, whether the first result answered it, and what you still opened GitHub for.
 - The Action stays pinned to v0.20.1.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49730792947) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49730792911) passed on merge commit `5f3bec0`. On the public demo the page served `RunDiff: compare GitHub Actions runs and find slow jobs and steps`, the canonical and card tags, and the card itself (`image/png`, 51,906 bytes); with JavaScript on it showed one `h1` and no `noscript` text; with GitHub's answer replaced in the page by a spent quota (simulated, no request left the page), the error said the quota is shared on the network and **Try the offline example** was the primary button and had focus. No horizontal overflow at 390 px.
+
 ## v0.24.0: a cache step to check
 
 - **Cache step:** **What stands out** now notes a step whose name says it restores a cache when it took 2 seconds or less in one run and 10 seconds or more in the other, or against its median in a history: `"Cache Rust" took 1 s, against 1 m in the baseline. It may have found nothing to restore; its log says whether it did.`
