@@ -25,6 +25,8 @@ const DIST = path.join(HERE, '..', 'dist', 'chromium');
 
 const ALL_RUNS = 'https://github.com/ikooq/rundiff/actions';
 const WORKFLOW_LIST = 'https://github.com/ikooq/rundiff/actions/workflows/ci.yml';
+const PR_CHECKS = 'https://github.com/prettier/prettier/pull/20779/checks';
+const OWN_PR = 'https://github.com/ikooq/rundiff/pull/38';
 const DONE = /Open full investigation|Retry|could not|not available|interrupted/i;
 
 const results = [];
@@ -264,8 +266,73 @@ async function main() {
       note(`syncs ${after.syncs - before.syncs}, mutation batches ${after.mutationBatches - before.mutationBatches} in 10 s; page heap ${heap ? Math.round(heap.usedSize / 1048576) : '?'} MiB`);
     });
 
+    const suites = page => page.evaluate(String.raw`[...document.querySelectorAll('aside[aria-label="Check suites"] details')].map(details => ({
+      open: details.open, actions: /\/actions\/runs\/\d+$/.test(details.querySelector('summary a[href]')?.getAttribute('href') ?? ''),
+      toggle: Boolean(details.querySelector('summary [data-rundiff="select"]')), name: details.querySelector('summary').textContent.trim().replace(/\s+/g, ' ').slice(0, 40) }))`);
+
+    await scenario(15, 'PR Checks tab: a toggle on each GitHub Actions run, none on other CI (Netlify, Codecov, pkg.pr.new); no requests', async note => {
+      const before = apiCalls();
+      await page.goto(PR_CHECKS);
+      await waitFor(async () => (await state(page)).select > 0, { message: 'No toggles on the Checks tab.' });
+      await sleep(2000);
+      const list = await suites(page);
+      const actions = list.filter(s => s.actions), others = list.filter(s => !s.actions);
+      note(`suites ${list.length}: Actions ${actions.length} with toggle ${actions.filter(s => s.toggle).length}; other CI ${others.length} (${others.map(s => s.name).join(', ')}) with toggle ${others.filter(s => s.toggle).length}; API requests ${apiCalls() - before}`);
+      expect(actions.length && actions.every(s => s.toggle) && others.every(s => !s.toggle), 'Toggles on the wrong suites.');
+      expect(apiCalls() === before, 'Requests before any action.');
+    });
+
+    await scenario(16, 'PR Checks: the toggle selects without opening or closing the suite; the failed Lint run shows its failed job', async note => {
+      const openBefore = (await suites(page)).map(s => s.open);
+      const lint = (await toggles(page)).find(t => /Lint/.test(t.label));
+      expect(lint, 'No Lint toggle.');
+      await scrollToNode(page, lint.node);
+      await clickNode(page, lint.node);
+      await waitFor(async () => (await state(page)).listbar === 1, { message: 'No bar.' });
+      const openAfter = (await suites(page)).map(s => s.open);
+      note(`suites open/closed unchanged: ${JSON.stringify(openBefore) === JSON.stringify(openAfter)}; bar: ${((await extensionText(page)).listbar ?? '').split('\n')[0]}`);
+      expect(JSON.stringify(openBefore) === JSON.stringify(openAfter), 'The click opened or closed a suite.');
+      await click(page, { text: 'Previous success' });
+      const text = await panelWait(page, t => DONE.test(t));
+      note(text.panel.split('\n').slice(0, 16).join(' / ').slice(0, 500));
+      expect(/fail/i.test(text.panel), 'No failure shown for the failed run.');
+      await shot(page, '16-pr-checks-failed.png', { role: 'panel', above: 120, below: 20 });
+    });
+
+    await scenario(17, 'PR Checks: two runs, then Compare', async note => {
+      await click(page, { label: 'Clear the RunDiff selection' });
+      const list = await toggles(page);
+      await clickNode(page, list.find(t => /Dev/.test(t.label)).node);
+      await clickNode(page, list.find(t => /Prod/.test(t.label)).node);
+      await waitFor(async () => /Compare/.test((await extensionText(page)).listbar ?? ''), { message: 'No Compare.' });
+      await click(page, { text: 'Compare' });
+      const text = await panelWait(page, t => DONE.test(t));
+      note(text.panel.split('\n').slice(0, 10).join(' / ').slice(0, 300));
+      expect(/Baseline run/.test(text.panel), 'No pair result.');
+      await click(page, { label: 'Clear the RunDiff selection' });
+    });
+
+    await scenario(18, 'Own PR: Conversation, then the Checks tab by SPA navigation adds toggles; leaving removes them', async note => {
+      await page.goto(OWN_PR);
+      await sleep(1500);
+      let s = await state(page);
+      note(`Conversation tab: toggles ${s.select}, bar ${s.listbar} (the Conversation tab is not decorated)`);
+      await clickPageLink(page, 'a[href$="/pull/38/checks"]');
+      await waitFor(async () => (await page.evaluate('location.pathname')).endsWith('/checks'), { message: 'Did not reach Checks.' });
+      await waitFor(async () => (await state(page)).select > 0, { message: 'No toggles after SPA navigation.' });
+      s = await state(page);
+      note(`Checks tab: toggles ${s.select}`);
+      await clickPageLink(page, 'a[href$="/pull/38/commits"]');
+      await waitFor(async () => !(await page.evaluate('location.pathname')).endsWith('/checks'), { message: 'Did not leave Checks.' });
+      await sleep(1500);
+      s = await state(page);
+      note(`Commits tab: toggles ${s.select}, bar ${s.listbar}, panel ${s.panel}`);
+      expect(!s.select && !s.listbar && !s.panel, 'UI left behind.');
+    });
+
     await scenario(14, 'No console errors from the extension', async note => {
-      const own = browser.consoleErrors.filter(line => /rundiff|chrome-extension|service worker|replay|attach/i.test(line));
+      // GitHub's own page logs (the repository is also called rundiff) are not the extension's.
+      const own = browser.consoleErrors.filter(line => line.includes(browser.extensionId) || /chrome-extension:|service worker|replay:|attach:/i.test(line));
       note(own.length ? own.join(' | ').slice(0, 400) : 'none');
       expect(!own.length, 'Extension errors.');
     });

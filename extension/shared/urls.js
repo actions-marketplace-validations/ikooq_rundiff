@@ -20,6 +20,7 @@ export const LINKS = Object.freeze({
 export const MAX_PAGE_URL = 2048;
 const NAME = /^[A-Za-z0-9_.-]+$/;
 const ACTIONS_PATH = /^\/([^/]+)\/([^/]+)\/actions(?:\/workflows\/[^/]+)?\/?$/;
+const CHECKS_PATH = /^\/([^/]+)\/([^/]+)\/pull\/([1-9]\d{0,8})\/checks\/?$/;
 
 function parseGithubUrl(href) {
   if (typeof href !== 'string' || !href || href.length > MAX_PAGE_URL) return null;
@@ -34,7 +35,8 @@ const validName = name => NAME.test(name) && name !== '.' && name !== '..';
 
 /**
  * `{ kind: 'run', repository, runId, attempt, jobId, page, runUrl }` for a run,
- * `{ kind: 'actions', repository }` for an Actions run list, `{ kind: 'other' }`
+ * `{ kind: 'actions', repository }` for an Actions run list, `{ kind: 'checks', repository, pull }`
+ * for a pull request's Checks tab, `{ kind: 'other' }`
  * for any other github.com page, and `{ kind: 'foreign' }` elsewhere. Query
  * strings and fragments never change the result.
  */
@@ -54,6 +56,8 @@ export function classifyPage(href) {
   }
   const list = url.pathname.match(ACTIONS_PATH);
   if (list && validName(list[1]) && validName(list[2])) return { kind: 'actions', repository: `${list[1]}/${list[2]}` };
+  const checks = url.pathname.match(CHECKS_PATH);
+  if (checks && validName(checks[1]) && validName(checks[2])) return { kind: 'checks', repository: `${checks[1]}/${checks[2]}`, pull: Number(checks[3]) };
   return { kind: 'other' };
 }
 

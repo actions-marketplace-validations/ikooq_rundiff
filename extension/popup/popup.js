@@ -145,6 +145,8 @@ async function start() {
     runView(page, tab.id, await pageState(tab.id));
   } else if (page.kind === 'actions') {
     otherView(`Select a run in the list with the RunDiff toggle beside it to analyze it, or select two runs to compare them. You can also open a run of ${page.repository}, or paste a run link.`);
+  } else if (page.kind === 'checks') {
+    otherView(`On this pull request's Checks tab, select a GitHub Actions run with the RunDiff toggle beside its name to analyze it, or select two to compare them. Checks from other CI services are not GitHub Actions runs and get no toggle.`);
   } else if (page.kind === 'other') {
     otherView('RunDiff compares GitHub Actions runs on their run pages. Open a workflow run, or paste a link to one.');
   } else {

@@ -14,7 +14,7 @@ import { el, logo } from '../shared/render.js';
 import { classifyPage } from '../shared/urls.js';
 import { HOST_ATTRIBUTE, detectTheme, findButtonSlot, findObservedRoot, findPanelSlot } from './github.js';
 import { watchNavigation, watchSubtree } from './navigation.js';
-import { createRunList, findListSlot } from './run-list.js';
+import { createRunList } from './run-list.js';
 
 const api = globalThis.browser ?? globalThis.chrome;
 const win = globalThis.window;
@@ -88,7 +88,7 @@ function closePanel({ restoreFocus = false } = {}) {
 
 function placePanel() {
   const part = current.panelHost;
-  const slot = current.kind === 'list' ? findListSlot(doc) : findPanelSlot(doc);
+  const slot = current.kind === 'list' ? current.list.panelSlot() : findPanelSlot(doc);
   if (slot) {
     part.host.classList.remove('rundiff-floating');
     part.inner.classList.remove('rd-floating');
@@ -202,13 +202,13 @@ function sync() {
   if (orphaned()) return;
   stats.syncs++;
   const page = classifyPage(win.location.href);
-  const kind = page.kind === 'run' ? 'run' : page.kind === 'actions' && preferences.showButton ? 'list' : null;
-  // A list keeps its selection across its pages and filters (the query string), not across repositories.
-  const key = kind === 'run' ? page.runUrl : kind === 'list' ? `list:${page.repository.toLowerCase()}` : null;
+  const kind = page.kind === 'run' ? 'run' : (page.kind === 'actions' || page.kind === 'checks') && preferences.showButton ? 'list' : null;
+  // A list keeps its selection across its pages and filters (the query string), not across repositories or pull requests.
+  const key = kind === 'run' ? page.runUrl : kind === 'list' ? `${page.kind}:${page.repository.toLowerCase()}${page.pull ? `#${page.pull}` : ''}` : null;
   if (current && current.key !== key) teardown();
   if (key) {
     current ??= { key, kind, page: kind === 'run' ? page : null, button: null, panelHost: null, panel: null, panelKey: null, observer: null,
-      list: kind === 'list' ? createRunList({ doc, hooks: listHooks }) : null };
+      list: kind === 'list' ? createRunList({ doc, hooks: listHooks, kind: page.kind, repository: page.repository }) : null };
     if (kind === 'run') ensureButton();
     else current.list.sync();
     if (current.panel && current.panelHost && !current.panelHost.host.isConnected) placePanel();

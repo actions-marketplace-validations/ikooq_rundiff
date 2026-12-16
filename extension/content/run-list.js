@@ -1,5 +1,7 @@
 /**
- * Run lists: /OWNER/REPO/actions and its workflow pages. Each run row gets one
+ * Run lists: /OWNER/REPO/actions, its workflow pages, and the Checks tab of a
+ * pull request (one entry per GitHub Actions run; checks from other CI
+ * services have no Actions run link and are left alone). Each run gets one
  * small toggle, "Select for RunDiff". Nothing else appears until a run is
  * selected; then one compact bar, floating at the bottom of the window so the
  * list never moves under the pointer, offers the actions for the
@@ -7,8 +9,9 @@
  * the saved baseline) or two runs (Compare). Nothing is requested from GitHub
  * until an action is chosen, and no run is analyzed in the background.
  *
- * Only `findRunRows` and `findListSlot` know GitHub's markup. A row that does
- * not match is skipped; when the list itself is not found, nothing is added.
+ * Only the `find…` functions know GitHub's markup. A row that does not match
+ * is skipped; when the list itself is not found, nothing is added. Run IDs come
+ * only from the href of GitHub's own run link in that row, never from text.
  */
 import { el, logo } from '../shared/render.js';
 import { classifyPage } from '../shared/urls.js';
@@ -55,8 +58,44 @@ export function findListSlot(doc) {
 }
 
 
-/** "CI #136": run numbers count per workflow, so the name keeps them apart. */
-const nameOf = item => `${item.workflow ? `${item.workflow} ` : ''}${item.number ?? `run ${item.page.runId}`}`;
+const CHECK_SUITES = 'aside[aria-label="Check suites"]';
+const clean = (value, max) => String(value ?? '').trim().replace(/\s+/g, ' ').slice(0, max) || null;
+
+/**
+ * The Actions runs on a pull request's Checks tab: one per check suite whose
+ * title links to a run of this repository. The toggle goes at the end of the
+ * suite's title row; its clicks never open or close the suite.
+ */
+export function findCheckSuites(doc, { isOwn = () => false, repository = '' } = {}) {
+  const rows = [];
+  for (const summary of doc.querySelectorAll(`${CHECK_SUITES} details > summary`)) {
+    if (rows.length >= MAX_ROWS) break;
+    const titleRow = summary.firstElementChild;
+    const link = [...(titleRow?.querySelectorAll('a[href]') ?? [])].find(a => !isOwn(a));
+    const page = link ? classifyPage(link.href) : null;
+    if (page?.kind !== 'run' || page.page !== 'summary' || page.repository.toLowerCase() !== repository.toLowerCase()) continue;
+    const parts = [...link.children].map(child => clean(child.textContent, 60));
+    rows.push({ row: summary, page, number: null, workflow: parts[0] ?? clean(link.textContent, 60), detail: parts[1] ?? null,
+      title: clean(link.textContent, 120), slot: { parent: titleRow, before: null } });
+  }
+  return rows;
+}
+
+/** Above the Checks tab's two columns, full width. */
+export function findChecksSlot(doc) {
+  const grid = doc.querySelector(CHECK_SUITES)?.parentElement;
+  return grid?.parentElement ? { parent: grid.parentElement, before: grid } : null;
+}
+
+/** Where each kind of list is: its rows, the panel's place, and the element the bar follows in keyboard order. */
+export const SOURCES = Object.freeze({
+  actions: { findRows: findRunRows, panelSlot: findListSlot, barAfter: doc => doc.querySelector(LIST)?.parentElement ?? null },
+  checks: { findRows: findCheckSuites, panelSlot: findChecksSlot, barAfter: doc => doc.querySelector(CHECK_SUITES)?.parentElement ?? null },
+});
+
+/** "CI #136": run numbers count per workflow, so the name keeps them apart. Without one, "CI (on: push)". */
+const nameOf = item => (item.number ? `${item.workflow ? `${item.workflow} ` : ''}${item.number}`
+  : item.workflow ? `${item.workflow}${item.detail ? ` (${item.detail})` : ''}` : `run ${item.page.runId}`);
 const byRunId = (a, b) => (BigInt(a.page.runId) < BigInt(b.page.runId) ? -1 : 1);
 
 /**
@@ -64,7 +103,8 @@ const byRunId = (a, b) => (BigInt(a.page.runId) < BigInt(b.page.runId) ? -1 : 1)
  * `analyze({ page, mode, pairWith })`, `onSelection()` after any change,
  * `preferences()`, and `orphaned()`.
  */
-export function createRunList({ doc, hooks }) {
+export function createRunList({ doc, hooks, kind = 'actions', repository = '' }) {
+  const source = SOURCES[kind];
   /** runUrl → { page, number, title }, oldest selection first. */
   const selected = new Map();
   /** runUrl → toggle part, for rows GitHub currently shows. */
@@ -86,7 +126,8 @@ export function createRunList({ doc, hooks }) {
     part.host.style.marginRight = '4px';
     part.control = el(doc, 'button', {
       className: 'rd-select', attrs: { type: 'button', 'aria-pressed': 'false' },
-      on: { click: () => { if (!hooks.orphaned()) toggle(part.item); } },
+      // Inside a check suite's <summary>, a click would also open or close the suite: only the toggle acts.
+      on: { click: event => { event.preventDefault(); event.stopPropagation(); if (!hooks.orphaned()) toggle(part.item); } },
     }, [logo(doc, 16), el(doc, 'span', { className: 'rd-select-check', attrs: { 'aria-hidden': 'true' } })]);
     part.inner.append(part.control);
     part.item = item;
@@ -106,7 +147,7 @@ export function createRunList({ doc, hooks }) {
     notice = null;
     if (selected.has(url)) selected.delete(url);
     else {
-      selected.set(url, { page: item.page, number: item.number, workflow: item.workflow, title: item.title });
+      selected.set(url, { page: item.page, number: item.number, workflow: item.workflow, detail: item.detail ?? null, title: item.title });
       // A third selection replaces the oldest, so two runs are always the last two chosen.
       while (selected.size > MAX_SELECTED) selected.delete(selected.keys().next().value);
     }
@@ -236,7 +277,7 @@ export function createRunList({ doc, hooks }) {
 
   function placeBar() {
     if (!bar) return;
-    const container = doc.querySelector(LIST)?.parentElement;
+    const container = source.barAfter(doc);
     if (!container?.parentElement) { bar.host.remove(); return; }
     if (bar.host.previousElementSibling !== container) container.parentElement.insertBefore(bar.host, container.nextSibling);
   }
@@ -245,7 +286,7 @@ export function createRunList({ doc, hooks }) {
   function sync() {
     if (destroyed) return;
     const seen = new Set();
-    for (const item of findRunRows(doc, { isOwn })) {
+    for (const item of source.findRows(doc, { isOwn, repository })) {
       const url = item.page.runUrl;
       if (seen.has(url)) continue;
       seen.add(url);
@@ -268,6 +309,7 @@ export function createRunList({ doc, hooks }) {
   return {
     sync,
     clear,
+    panelSlot: () => source.panelSlot(doc),
     refreshBaseline,
     get size() { return selected.size; },
     hosts() { return [...[...toggles.values()].map(part => part.host), bar?.host, spacer].filter(Boolean); },
