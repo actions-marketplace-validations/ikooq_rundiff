@@ -15,6 +15,8 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P2** post in r/githubactions — approved 2026-12-16. Not posted by the agent: reddit.com is blocked for the agent's browser, so neither the rules nor the submit form can be opened. The owner posts by hand from [DRAFTS.md §1](../launch/reddit/DRAFTS.md) after reading the sidebar rules; then the URL goes into EXPERIMENTS (E4).
 
+- **P6** social posts — owner has LinkedIn, X, Bluesky. Post 1 published on LinkedIn 2026-12-16: https://www.linkedin.com/feed/update/urn:li:activity:7538856064927105024/ . X and Bluesky need sign-in in the built-in browser. Posts 2, 4, 10 follow every 2–3 days.
+
 Still open: P3, P5–P9, P13, P14 (P4 withdrawn).
 
 ## Decisions
