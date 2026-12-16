@@ -23,7 +23,9 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P9** awesome-list PRs — approved and opened 2026-12-16 from `ikooq`: https://github.com/SquadcastHub/awesome-sre-tools/pull/330 and https://github.com/moimikey/awesome-devtools/pull/570 (one line each, author disclosed; forks `ikooq/awesome-sre-tools` and `ikooq/awesome-devtools` can be deleted once the PRs close). No follow-ups.
 
-Still open: P3, P5, P13, P14 (P4 withdrawn).
+- **P13** articles on DEV — approved 2026-12-16: A2 "Same job name, different work" from 2026-12-21, A3 "no backend" about a week later, both with the DEV AI label and the disclosure line; links and version re-checked on the day. Habr is not included.
+
+Still open: P3, P5, P14 (P4 withdrawn).
 
 ## Decisions
 
