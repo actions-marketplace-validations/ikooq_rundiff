@@ -125,7 +125,7 @@ function makeButton() {
   part.host.style.flex = 'none';
   part.control = el(doc, 'button', {
     className: 'rd-launch', attrs: { type: 'button', 'aria-expanded': 'false', 'aria-label': 'Analyze with RunDiff' },
-    on: { click: () => (current?.panel ? closePanel() : openPanel()) },
+    on: { click: () => { if (orphaned()) return; if (current?.panel) closePanel(); else openPanel(); } },
   }, [logo(doc, 16), el(doc, 'span', { className: 'rd-launch-text', text: 'Analyze with RunDiff' })]);
   part.inner.append(part.control);
   return part;
@@ -156,26 +156,43 @@ function teardown() {
   current = null;
 }
 
+let navigation = null;
+
+/**
+ * After the extension is reloaded, updated, or removed, this copy of the
+ * script loses its connection (`runtime.id` is gone). It then removes what it
+ * added and stops listening, so it never competes with a newer copy.
+ */
+function orphaned() {
+  try { if (api.runtime?.id) return false; } catch { /* Context invalidated. */ }
+  teardown();
+  navigation?.stop();
+  navigation = null;
+  return true;
+}
+
 /** Bring the page and the extension's elements into agreement. */
 function sync() {
+  if (orphaned()) return;
   stats.syncs++;
   const page = classifyPage(win.location.href);
   const key = page.kind === 'run' ? page.runUrl : null;
   if (current && current.key !== key) teardown();
-  if (!key) return;
-  current ??= { key, page, button: null, panelHost: null, panel: null, observer: null };
-  ensureButton();
-  if (current.panel && current.panelHost && !current.panelHost.host.isConnected) placePanel();
-  const root = findObservedRoot(doc);
-  if (current.observer?.target !== root) {
-    current.observer?.stop();
-    current.observer = watchSubtree({ win, target: root, onChange: sync, stats });
+  if (key) {
+    current ??= { key, page, button: null, panelHost: null, panel: null, observer: null };
+    ensureButton();
+    if (current.panel && current.panelHost && !current.panelHost.host.isConnected) placePanel();
+    const root = findObservedRoot(doc);
+    if (current.observer?.target !== root) {
+      current.observer?.stop();
+      current.observer = watchSubtree({ win, target: root, onChange: sync, stats });
+    }
   }
-  // Stray copies, for example from a page GitHub restored from its cache.
+  // Stray copies on any page, for example from a snapshot GitHub's Turbo cache restored.
   for (const node of doc.querySelectorAll(`[${HOST_ATTRIBUTE}]`)) {
-    if (node !== current.button?.host && node !== current.panelHost?.host) node.remove();
+    if (node !== current?.button?.host && node !== current?.panelHost?.host) node.remove();
   }
-  applyTheme();
+  if (current) applyTheme();
 }
 
 api.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -203,7 +220,7 @@ api.storage.onChanged.addListener((changes, area) => {
   if (current) ensureButton();
 });
 
-win.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
-watchNavigation({ win, doc, onChange: sync });
+win.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!orphaned()) applyTheme(); });
+navigation = watchNavigation({ win, doc, onChange: sync });
 readPreferences(api.storage.local).then(value => { preferences = value; sync(); });
 sync();

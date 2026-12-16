@@ -126,8 +126,13 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
     render();
   }
 
+  /** The result's main run, when it is this page's run (not after Swap, where it is the saved run). */
+  function pageRun() {
+    return state.mode === 'baseline' && state.swap ? null : state.view?.run ?? null;
+  }
+
   async function saveBaseline() {
-    const answer = await request({ type: 'baseline:set', url: state.view?.run?.url ?? page.runUrl });
+    const answer = await request({ type: 'baseline:set', url: pageRun()?.url ?? page.runUrl });
     if (destroyed) return;
     if (answer?.ok) { state.baseline = answer.baseline; state.notice = 'Saved as the baseline for this browser session. Open another run and choose Saved baseline.'; }
     else state.notice = answer?.error?.message ?? 'Could not save the baseline.';
@@ -173,8 +178,8 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
 
   function baselineBar() {
     const saved = state.baseline;
-    const run = state.view?.run;
-    const isThis = saved && run && saved.runId === run.runId && saved.repository.toLowerCase() === run.repository.toLowerCase();
+    const run = pageRun();
+    const isThis = Boolean(saved) && String(saved.runId) === String(page.runId) && saved.repository.toLowerCase() === page.repository.toLowerCase();
     if (!saved) {
       return state.status === 'result' ? el(doc, 'div', { className: 'rd-baseline' }, [
         el(doc, 'span', { className: 'rd-baseline-text', text: 'No baseline saved. Save this run, then compare other runs with it.' }),
@@ -236,7 +241,8 @@ export function createPanel({ doc, container, page, transport, copyText, prefere
     }
     const bar = baselineBar();
     if (bar) children.push(bar);
-    if (state.view?.run) subtitle.textContent = `${runLabel(state.view.run)} · ${state.view.run.workflowName}${state.view.run.branch ? ` · ${state.view.run.branch}` : ''}`;
+    const shown = pageRun();
+    if (shown) subtitle.textContent = `${runLabel(shown)} · ${shown.workflowName}${shown.branch ? ` · ${shown.branch}` : ''}`;
     body.replaceChildren(...children);
   }
 

@@ -235,4 +235,6 @@
   .rd-bar-unknown { background: Canvas; }
   .rd-mode.is-active, .rd-button-primary { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .rd-headline, .rd-figure, .rd-panel { border-color: CanvasText; }
+  .rd-bar-current, .rd-bar-current.rd-tone-slower, .rd-bar-current.rd-tone-faster { background: Highlight; border-color: Highlight; }
+  .rd-warnings, .rd-failure { border: 1px solid CanvasText; }
 }

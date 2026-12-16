@@ -159,6 +159,23 @@ test('a saved baseline from another run offers compare and swap', async () => {
   assert.deepEqual({ mode: port.sent.at(-1).mode, swap: port.sent.at(-1).swap }, { mode: 'baseline', swap: true });
 });
 
+test('after Swap the result shows the saved run, but the page run stays the subject', async () => {
+  const other = { url: 'https://github.com/octo/demo/actions/runs/90/attempts/1', repository: 'octo/demo', runId: 90, attempt: 1, workflowName: 'CI', branch: 'main', savedAt: 1 };
+  const { transport, panel, container } = mount({ baseline: other });
+  await tick();
+  panel.analyze('baseline', { swap: true });
+  const [port] = transport.ports;
+  const swapped = view();
+  swapped.run = { ...swapped.run, runId: 90, url: other.url };
+  port.reply({ type: 'result', requestId: port.sent.at(-1).requestId, view: swapped });
+  const text = textOf(container);
+  assert.doesNotMatch(text, /This run is the baseline/);
+  assert.match(text, /octo\/demo · run 102/, 'the subtitle names the page run');
+  findAll(container, node => node.getAttribute?.('aria-label') === 'Save this run as the baseline instead')[0].click();
+  await tick();
+  assert.equal(transport.requests.at(-1).url, RUN, 'Replace saves the page run, not the saved one');
+});
+
 test('destroy cancels the request and removes the panel', () => {
   const { transport, panel, container } = mount();
   panel.analyze('history');
