@@ -24,7 +24,7 @@ node extension/scripts/browser-qa.js --browser edge
 ## State
 
 - Stages 0.1–0.4 done ([PLAN.md](PLAN.md)). Browser results: [VALIDATION.md](VALIDATION.md).
-- Not done: real Firefox test; promo tile 440×280 (store screenshots are ready in `docs/extension/store/`); stage 0.5 (run lists, pull request Checks tab).
+- Not done: real Firefox test; optional 1400×560 marquee (screenshots and the 440×280 promo tile are ready in `docs/extension/store/`); stage 0.5 (run lists, pull request Checks tab).
 - Nothing published, no store account created, no tag made.
 
 ## Known limitations

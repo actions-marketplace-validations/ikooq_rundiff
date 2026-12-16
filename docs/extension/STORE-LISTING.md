@@ -66,7 +66,7 @@ Analyze GitHub Actions runs of public repositories on their GitHub run pages: co
 | --- | --- | --- |
 | Icon | 128×128 (artwork about 96×96 on a transparent margin) | `extension/icons/icon-128.png` |
 | Screenshots | 1280×800, 5 | ready in [`store/`](store/), made by `node extension/scripts/store-screenshots.js` from real public runs (Chrome 159, signed out, 1600×1000 page captured at 0.8 scale; nothing edited) |
-| Small promo tile | 440×280 | not made yet |
+| Small promo tile | 440×280 | ready: [`store/promo-440x280.png`](store/promo-440x280.png), made by `node extension/scripts/promo-tile.js` (HTML and CSS rendered in headless Chrome; the chart is decorative, with no numbers; no GitHub logo) |
 | Marquee | 1400×560 | optional; not made |
 
 Upload order and captions (captions are for the listing text, not drawn on the images):
