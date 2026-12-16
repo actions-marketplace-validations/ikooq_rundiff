@@ -1,0 +1,110 @@
+# Extension validation
+
+What was checked, how, and what was not. Date: 2026-12-16. Extension 0.4.0 built from branch `feat/browser-extension`.
+
+## How
+
+- **Unit tests**: `node --test "test/extension/*.test.js"` — 61 tests (URL rules, message schemas, view model, panel, worker, navigation and GitHub markup helpers, build and package). Whole suite with the app: `npm test`, 334 pass.
+- **Static checks**: `node extension/scripts/check.js` — both manifests, permissions, packaged files, forbidden patterns, icons, privacy policy coverage.
+- **Real browsers**: `node extension/scripts/browser-qa.js` (Chrome) and `--browser edge`. Each run starts the browser with a new temporary profile (the person's own profile is never opened), loads `extension/dist/chromium` unpacked, and drives real github.com pages, signed out, with real mouse and keyboard events.
+  - The extension's API requests are intercepted in its service worker. By default they are answered with the same GET made through the GitHub CLI (`gh api`), cached on disk, so repeated runs do not spend the anonymous quota. The request headers the extension sent are logged: any cookie or Authorization header would be reported.
+  - Error modes are produced by the same interception: `ratelimit` (GitHub's 403 with `x-ratelimit-remaining: 0`), `offline` (network failure).
+  - One short **live** run (`--mode live`, scenarios 1, 5, 6) sent the extension's own requests to GitHub unchanged: the analysis finished, and GitHub's anonymous quota for this IP went from 60 to 50, matching the 10 requests the extension made. No credentials were sent.
+
+## Results
+
+| Browser | Version | Pass | Fail | Not checked |
+| --- | --- | --- | --- | --- |
+| Chrome | 159.0.8154.59, headless, Windows 11 | 33 | 0 | 2 |
+| Microsoft Edge | 159.0.4402.55, headless, Windows 11 | 33 | 0 | 2 |
+| Firefox | — | — | — | not installed on this machine; **not tested** |
+
+Requests in each full run: 106, all GET to `api.github.com`, 0 with credentials, 0 to any other host.
+
+### Scenarios
+
+| # | Scenario | Chrome | Edge |
+| --- | --- | --- | --- |
+| 1 | Extension installs; worker starts without errors | pass | pass |
+| 2 | Non-GitHub page (example.com): no content script, nothing added | pass | pass |
+| 3 | Repository code page: no button | pass | pass |
+| 4 | Actions workflow list: no button | pass | pass |
+| 5 | Run page: one button before GitHub's actions, **0 API requests** while idle | pass | pass |
+| 6 | Analyze: history panel with real data (ikooq/rundiff run 49722476415: 15 s vs median 17 s, −11.8%, 5 of 5 runs); 10 requests, all anonymous | pass | pass |
+| 7 | Open full investigation / share link point to `ikooq.github.io/rundiff`, `noopener noreferrer` | pass | pass |
+| 8 | Copy Markdown and Copy share link (clipboard read back) | pass | pass |
+| 9 | Close button removes the panel, focus returns to the button | pass | pass |
+| 10 | Keyboard: Enter opens, Escape closes, focus restored | pass | pass |
+| 11 | Compare with previous success | pass | pass |
+| 12 | Set as baseline: one key in `storage.session`, nothing in `storage.local` | pass | pass |
+| 13 | From the run list to another run: one button, no requests | pass | pass |
+| 14 | Compare with saved baseline, Swap (page run stays the subject), Clear | pass | pass |
+| 15 | Job page: button, panel at the top of the job page | pass | pass |
+| 16 | Back and Forward: no duplicates; UI matches each page | pass | pass |
+| 17 | Failed public run (nodejs/node 49684144908): "What failed first: test-internet · step Test Internet", labelled as not a proven cause | pass | pass |
+| 18 | Another repository (denoland/deno 49460152362): result with a "different jobs ran" note | pass | pass |
+| 19 | Dark theme follows GitHub | pass | pass |
+| 20 | Forced colors and reduced motion (screenshot inspected) | pass | pass |
+| 21 | Rate limit: message with reset time, Retry | pass | pass |
+| 22 | Offline: network message; Retry recovers | pass | pass |
+| 23 | Missing or non-public run (pasted in the popup): "Run not found or not public" | pass | pass |
+| 24 | Popup on a non-run page: purpose, URL validation, offline example, links | pass | pass |
+| 25 | Popup on a run tab: run card; "Analyze this run" opens the in-page panel | pass | pass |
+| 26 | Settings: hiding and showing the button applies live | pass | pass |
+| 27 | A web page cannot message the extension | pass | pass |
+| 28 | Service worker stopped during an analysis: "The analysis was interrupted", Retry finishes | pass | pass |
+| 29 | Extension reloaded: the old copy in an open tab removes itself when used | pass | pass |
+| 30 | Context menu items | not checked | not checked |
+| 31 | Keyboard command | not checked | not checked |
+| 32 | Leaving run pages (Turbo navigation to the Code tab) removes all UI | pass | pass |
+| 33 | Performance (below) | pass | pass |
+| 34 | 1000 px and 390 px wide: button present, panel inside the viewport | pass | pass |
+| 35 | No extension errors in the console for the whole session | pass | pass |
+
+Not checked, and why:
+- **30, 31**: the DevTools protocol cannot open native context menus or press extension shortcuts. Menu creation and click handling, and the command handler, are covered by `worker.test.js`; scenario 25 checks the `panel:analyze` message the command sends.
+- **29**, second half: after `runtime.reload()`, an unpacked build loaded through DevTools does not come back in that browser session, so "the new copy runs after a tab refresh" was not observed. Removing the old copy was observed.
+- Scenario 13 was a full page load in these runs (GitHub did not use Turbo for that click); Turbo navigation was observed in scenarios 16 and 32.
+
+### Performance (Chrome / Edge)
+
+| Measure | Chrome | Edge |
+| --- | --- | --- |
+| Unpacked size | 319 KiB | 319 KiB |
+| Store ZIP | 105.6 KiB | same package |
+| Content script | 95 KiB (one file) | same |
+| Button visible after navigation start (load event included) | 686 ms | 439 ms |
+| API requests before a click | 0 | 0 |
+| "Earlier runs" analysis | 10 requests | 10 requests |
+| Content script work while idle 5 s | 0 syncs, 0 mutation batches | same |
+| Page JS heap before → after 10 navigations (GitHub's own page included) | 33.7 → 46.1 MiB | 28.7 → 45.9 MiB |
+
+The heap figure is the whole GitHub tab, not the extension alone; GitHub's own scripts dominate it, so it is recorded only as a trend. No timers or polling run in the content script; work happens on navigation events and on mutations of one subtree, at most once per animation frame.
+
+## Fixed because of these checks
+
+- The button was inside GitHub's block-level actions container and stacked above "Sign in to view logs"; it now sits before that container.
+- After Swap, the panel treated the saved run as this page's run ("This run is the baseline" for the wrong run; Replace would have re-saved the saved run).
+- An old content script left after an extension reload kept its button; it now removes itself.
+- Stray copies of the extension's elements were removed only on run pages; now on every GitHub page.
+- Dark/light detection when Primer's variable is empty; a "successs" typo.
+
+## Screenshots
+
+From the final Chrome run (real public runs, signed out): [`images/`](images/)
+
+- `chrome-05-button.png` — the button in the run header
+- `chrome-06-history-light.png` — Earlier runs, light theme
+- `chrome-19-history-dark.png` — dark theme
+- `chrome-14-baseline.png` — saved baseline after Swap
+- `chrome-17-failed.png` — failed run, "What failed first"
+- `chrome-24-popup-other.png` — popup on a non-run page with a validation message
+- `chrome-34-width-390.png` — narrow window
+- `edge-06-history-light.png` — the same panel in Edge
+
+## Known limitations of the checks
+
+- Headless browsers on one Windows machine; no macOS or Linux run.
+- Signed-out GitHub only. Signed-in pages may differ in markup; the extension does not use the sign-in either way.
+- Most data came through the `gh` replay; only scenarios 1, 5, 6 were run against the live anonymous API.
+- Screen readers were not run; the panel's roles, labels, `aria-live` messages, and the chart's text summary are checked in unit tests only.

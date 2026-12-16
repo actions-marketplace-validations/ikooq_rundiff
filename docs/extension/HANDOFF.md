@@ -1,0 +1,45 @@
+# Extension hand-over
+
+For the next person working on the extension, and for the core developer (agent №1).
+
+## Where things are
+
+- Branch `feat/browser-extension`, based on `main` at `405a2b9` (v0.23.0).
+- Code: `extension/` (see [ARCHITECTURE.md](ARCHITECTURE.md)). Tests: `test/extension/`. Docs: `docs/extension/` and `extension/README.md`, `extension/PRIVACY.md`.
+- Shared code: the extension imports `src/core`, `src/github`, `src/io/markdown.js`, `src/ui/format.js`, `src/ui/share.js`, `src/ui/status.js`, `src/ui/summary.js`, and (through the share, status, and Markdown modules) `src/samples/demo.js` as they are. No file outside `extension/`, `test/extension/`, and `docs/extension/` was changed. A change to those `src/` modules changes the extension's package too; run the extension tests after it.
+
+## Commands
+
+```
+node extension/scripts/check.js             # static checks of both builds
+node --test "test/extension/*.test.js"      # extension unit tests (npm test runs them too)
+node extension/scripts/build.js             # extension/dist/chromium, extension/dist/firefox
+node extension/scripts/package.js           # store ZIPs + SHA256SUMS.txt in extension/dist
+node extension/scripts/browser-qa.js        # 35 browser scenarios, temporary Chrome profile
+node extension/scripts/browser-qa.js --browser edge
+```
+
+`extension/dist/` is ignored by git; never commit it or the ZIP files.
+
+## State
+
+- Stages 0.1–0.4 done ([PLAN.md](PLAN.md)). Browser results: [VALIDATION.md](VALIDATION.md).
+- Not done: real Firefox test; store screenshots at 1280×800 and promo tile; stage 0.5 (run lists, pull request Checks tab).
+- Nothing published, no store account created, no tag made.
+
+## Known limitations
+
+- Public repositories only, anonymous API (60 requests an hour per IP, shared).
+- The header button depends on GitHub's `PageHeader` markup; if GitHub changes it, the button disappears (the popup still works). `content/github.js` holds every selector.
+- Chrome does not inject the content script into tabs that were open before install or update; those tabs need a reload. The old copy removes itself when it notices.
+- The context menu and the keyboard command are covered by unit tests only.
+
+## For agent №1 (optional proposals, nothing required)
+
+1. Separate the rate-limit advice from the message in `src/github/client.js` (an `advice` field), so the extension does not strip "use the built-in demo" from the text.
+2. Keep the URL parsing and formatting helpers the content script needs free of the demo-sample imports; the content script (about 94 KiB) would shrink.
+3. When the branch is merged, a short "Browser extension" section in the main README could link to `extension/README.md` (owner's call; the main README was not changed).
+
+## For the growth work
+
+[GROWTH-KIT.md](GROWTH-KIT.md): what can and cannot be claimed, a demo script, screenshot sources.
