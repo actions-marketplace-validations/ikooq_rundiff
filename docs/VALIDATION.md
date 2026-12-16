@@ -12,6 +12,7 @@
 - Tests: 307 pass (28 new). Mutations caught: 24 of 24; of four that first survived, three led to new tests and one to removing a line that changed nothing. A check that fails for any reason but cancelling gives no warning and does not stop the analysis.
 - Speed: reading all 692 files and predicting their names took 86 ms in total, 6.6 ms for the slowest; a 354 KiB file with 2,000 matrix jobs took 37 ms.
 - Not checked on real runs: `workflow_dispatch` and `merge_group` triggers, which follow the same rule as `push`.
+- Merged as `cfe6c89` ([PR 37](https://github.com/ikooq/rundiff/pull/37)); [Checks](https://github.com/ikooq/rundiff/actions/runs/49742239547) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49742239579) passed. Public check, anonymous: all 36 scripts and styles carry version `68e8b12abf06`, the page's policy lists `https://raw.githubusercontent.com` under `connect-src`, and the published `matrix.js`, `workflow-yaml.js`, `workflow-file.js`, and `main.js` match the merge commit. The rust-analyzer pair link (41257001362 → 41367183126) requested nothing until **Compare runs**, then 4 API requests and 2 workflow files, and showed `The workflow file at each run's commit gives 2 jobs different matrix values…` (os: macos-14 → macos-15) as its only warning. The offline history example requested nothing. At 390 px no element wider than the page.
 
 ## Link preview and rate-limit error — 2026-12-16
 

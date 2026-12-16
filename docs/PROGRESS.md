@@ -6,6 +6,7 @@ Newest first. Each entry says what is verified, not what is planned.
 
 - A matched job named from only some of its matrix values is checked against the workflow file at each run's commit, and a warning names the values that differ (AUDIT A21). The page now also connects to raw.githubusercontent.com.
 - Measured first on 692 workflow files in 52 public repositories, then on real rust-analyzer runs in the pair, history, and replay views. 307 tests pass; mutations caught 24 of 24. See [VALIDATION.md](VALIDATION.md).
+- Merged as `cfe6c89`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49742239547) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49742239579) passed, and the rust-analyzer pair was opened on the public demo at desktop width and 390 px.
 
 ## 2026-12-16 · growth research and launch drafts ([PR 34](https://github.com/ikooq/rundiff/pull/34)), docs only
 

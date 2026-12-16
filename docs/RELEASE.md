@@ -7,6 +7,8 @@
 - **A new connection:** the page now also connects to `raw.githubusercontent.com`, without credentials or referrer. Files are read by commit, kept for the page's life, and do not count against the 60 anonymous API requests an hour. Imports and offline examples read nothing.
 - The Action stays pinned to v0.20.1.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49742239547) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49742239579) passed on merge commit `cfe6c89`. On the public demo, all 36 scripts and styles carry version `68e8b12abf06`, the page's policy lists `https://raw.githubusercontent.com` under `connect-src`, and the published `matrix.js`, `workflow-yaml.js`, `workflow-file.js`, and `main.js` match the merge commit. The rust-analyzer pair link (41257001362 → 41367183126) requested nothing until **Compare runs**, then 4 API requests and 2 workflow files, and showed `The workflow file at each run's commit gives 2 jobs different matrix values…` (os: macos-14 → macos-15) as its only warning. The offline history example requested nothing. At 390 px no element wider than the page.
+
 ## v0.24.1: link preview and a clearer rate-limit error
 
 - **Link preview:** a link to RunDiff shared in chat or on social sites shows a card with a real history result, a title, and a description, where the site supports Open Graph or Twitter cards.
