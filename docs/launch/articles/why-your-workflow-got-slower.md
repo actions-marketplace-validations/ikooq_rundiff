@@ -36,7 +36,7 @@ It works. In [projectbluefin/server#650](https://github.com/projectbluefin/serve
 
 **1. Adding up parallel jobs.** [This setup-python run](https://github.com/actions/setup-python/actions/runs/47980032370) has 306 jobs. Their durations add up to about 2 hours 50 minutes. The run itself took 4 minutes 28 seconds from start to finish, because up to 262 jobs ran at the same time. The sum is runner time; wall time is what people wait for. When you compare runs, compare wall time and per-job durations, never the sum.
 
-**2. Treating a rerun as a new run.** [Attempt 2 of this actions/runner run](https://github.com/actions/runner/actions/runs/47853886128/attempts/2) looks 11 seconds faster than attempt 1. But seven of its eight jobs have exactly the same durations as in attempt 1: they were carried over, not run again. Only one job was re-executed. A partial rerun is not comparable to a full run.
+**2. Treating a rerun as a new run.** [Attempt 2 of this actions/runner run](https://github.com/actions/runner/actions/runs/47853886128/attempts/2) looks 11 seconds faster than attempt 1. But seven of its eight jobs have exactly the same durations as in attempt 1: they were carried over from attempt 1, and RunDiff's replay marks them as finished before attempt 2 started. Only one job ran again. A partial rerun is not comparable to a full run.
 
 **3. Calling a failed run "faster".** A run that fails early is short. [This vite run](https://github.com/vitejs/vite/actions/runs/49494778937) failed and was 12 seconds shorter than the previous success. The interesting fact is which job and step failed first, not the 12 seconds.
 
@@ -70,7 +70,7 @@ So: outside the range of all five, one job, one step. That is the same step the 
 
 ## Where this does not help
 
-RunDiff was checked against five public slowdown issues to see whether it actually helps. In three, it pointed at the same job or step that people had found by hand. In none did it find the cause, and in two it was not useful:
+RunDiff was checked against five public slowdown issues to see whether it actually helps. In three, it pointed at the same job or step that people had found by hand. In none did it find the cause. In one noisy workflow it helped only partly: the useful signal (a cache step that suddenly took 1 s instead of 62 s) was visible in the step table but not highlighted. In one it did not help at all, for two reasons:
 
 - **Gradual growth.** A build that went from 2 to 20 minutes over several months looks normal against its last five runs.
 - **Renamed jobs.** When a job moves into a reusable workflow, its name changes and RunDiff reports "different jobs ran" instead of matching them.
@@ -82,3 +82,5 @@ Single-step jobs ("Run tests") also limit how far step timing can go. If you nee
 If you have a public run that surprised you, paste it into [RunDiff](https://ikooq.github.io/rundiff/) and tell me whether the first screen answered your question, or what you still had to open GitHub for. Issues are open at [github.com/ikooq/rundiff](https://github.com/ikooq/rundiff/issues). Code is MIT, plain JavaScript with no dependencies.
 
 *All numbers above were measured on 2026-12-16 from public runs; links go to the original runs on GitHub. Timing differences are observations, not causes.*
+
+*Disclosure: I build RunDiff. This article was drafted with help from an AI assistant; every number and link was checked against the public runs on the day of publishing.*
