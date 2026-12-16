@@ -34,11 +34,15 @@ function timing(value, path) {
 const BRANCH = /^[^\u0000-\u001f\u007f]{1,255}$/;
 const EVENT = /^[a-z_]{1,64}$/;
 const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const SHA = /^[0-9a-f]{40}$/;
+// GitHub reads workflows only from files directly in .github/workflows.
+export const WORKFLOW_PATH = /^\.github\/workflows\/[^/\u0000-\u001f\u007f]{1,200}\.ya?ml$/;
 
 /**
- * Where a run came from: its workflow, branch, trigger, and source repository.
- * Optional, so older snapshots stay valid; unknown fields are null. Comparisons
- * derive their warnings from it instead of trusting a link or a caller.
+ * Where a run came from: its workflow and the file that defines it, branch,
+ * trigger, source repository, and commit. Optional, so older snapshots stay
+ * valid; unknown fields are null. Comparisons derive their warnings from it
+ * instead of trusting a link or a caller.
  */
 function context(input) {
   if (input === undefined || input === null) return null;
@@ -53,6 +57,8 @@ function context(input) {
     branch: pick(input.branch, value => typeof value === 'string' && BRANCH.test(value), 'Snapshot.context.branch'),
     event: pick(input.event, value => typeof value === 'string' && EVENT.test(value), 'Snapshot.context.event'),
     headRepository: pick(input.headRepository, value => typeof value === 'string' && REPOSITORY.test(value), 'Snapshot.context.headRepository'),
+    headSha: pick(input.headSha, value => typeof value === 'string' && SHA.test(value), 'Snapshot.context.headSha'),
+    workflowPath: pick(input.workflowPath, value => typeof value === 'string' && WORKFLOW_PATH.test(value), 'Snapshot.context.workflowPath'),
   };
 }
 
@@ -114,6 +120,8 @@ export function normalizeRun(run, jobs, repository) {
       event: typeof run.event === 'string' && EVENT.test(run.event) ? run.event : null,
       headRepository: typeof run.head_repository?.full_name === 'string' && REPOSITORY.test(run.head_repository.full_name)
         ? run.head_repository.full_name : null,
+      headSha: typeof run.head_sha === 'string' && SHA.test(run.head_sha) ? run.head_sha : null,
+      workflowPath: typeof run.path === 'string' && WORKFLOW_PATH.test(run.path) ? run.path : null,
     },
     jobs: jobs.map(job => ({ id: job.id, name: job.name, ...common(job),
       steps: (job.steps ?? []).map(step => ({ number: step.number, name: step.name, ...common(step) })) }))

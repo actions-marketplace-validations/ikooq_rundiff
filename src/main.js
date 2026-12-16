@@ -1,10 +1,13 @@
-import { compareRuns, withSearchNote } from './core/compare.js';
+import { compareRuns, withMatrixNote, withSearchNote } from './core/compare.js';
 import { analyzeHistory } from './core/history.js';
 import { mountApp } from './ui/app.js';
 import { createJobPaging, createRunCache, fetchRun } from './github/client.js';
+import { createWorkflowFiles, historyMatrixCheck, pairMatrixCheck } from './github/workflow-file.js';
 
 // Completed runs do not change, so the analyses of one visit share what they read.
 const runCache = createRunCache();
+// Workflow files at a commit never change; they are read from raw.githubusercontent.com, outside the API quota.
+const workflowFiles = createWorkflowFiles();
 import { loadHistory, loadPrevious } from './github/load.js';
 import { importSnapshot } from './github/snapshot.js';
 import { createDemo, createFailureDemo, createHistoryDemo, isSyntheticDemoUrl } from './samples/demo.js';
@@ -27,6 +30,7 @@ function describeProgress({ stage, done, total } = {}) {
   if (stage === 'discovery') return 'Finding earlier successful runs.';
   if (stage === 'history') return done < total ? `Loading earlier runs: ${done} of ${total} done.` : 'Analyzing timing data.';
   if (stage === 'pair') return 'Loading the jobs of both runs.';
+  if (stage === 'workflow') return 'Reading the workflow file.';
   return 'Comparing runs.';
 }
 
@@ -35,8 +39,15 @@ function progressFor(currentRequest) {
   return progress => { if (currentRequest === requestNumber) ui.setProgress(describeProgress(progress)); };
 }
 
-function comparePair(baseline, candidate, branchNote) {
-  return withSearchNote(compareRuns(baseline, candidate), branchNote);
+function comparePair(baseline, candidate, branchNote, matrixWarning = null) {
+  return withSearchNote(withMatrixNote(compareRuns(baseline, candidate), matrixWarning), branchNote);
+}
+
+/** Live runs only: imported snapshots and examples are compared without a request. */
+async function withMatrixCheck([baseline, candidate, resolvedUrls = null, branchNote = null], signal, onProgress) {
+  onProgress({ stage: 'workflow' });
+  const matrixWarning = await pairMatrixCheck(baseline, candidate, { files: workflowFiles, signal });
+  return [baseline, candidate, resolvedUrls, branchNote, matrixWarning];
 }
 
 async function compare(load) {
@@ -52,10 +63,10 @@ async function compare(load) {
   historySession = null;
   ui.setResult(null);
   try {
-    const [baseline, candidate, resolvedUrls, branchNote] = await load(controller.signal, progressFor(currentRequest));
+    const [baseline, candidate, resolvedUrls, branchNote, matrixWarning] = await load(controller.signal, progressFor(currentRequest));
     if (currentRequest !== requestNumber) return;
     if (resolvedUrls) ui.setResolvedUrls(resolvedUrls);
-    result = comparePair(baseline, candidate, branchNote);
+    result = comparePair(baseline, candidate, branchNote, matrixWarning);
     ui.setResult(result);
   } catch (error) {
     if (currentRequest === requestNumber) {
@@ -79,10 +90,10 @@ async function compareHistory(load) {
   ui.setHistoryResult(null);
   ui.setLoading(true);
   try {
-    const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit } = await load(controller.signal, progressFor(currentRequest));
+    const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit, matrix = null } = await load(controller.signal, progressFor(currentRequest));
     if (currentRequest !== requestNumber) return;
-    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit });
-    historySession = { history: historyResult, candidate, baselines };
+    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit, matrixWarning: matrix?.warning ?? null });
+    historySession = { history: historyResult, candidate, baselines, pairWarnings: matrix?.pairWarnings ?? [] };
     ui.setHistoryResult(historyResult);
   } catch (error) {
     if (currentRequest === requestNumber) {
@@ -95,16 +106,22 @@ async function compareHistory(load) {
 }
 
 const ui = mountApp(document.querySelector('#app'), {
-  onCompare: ({ baselineUrl, candidateUrl }) => compare((signal, onProgress) => {
+  onCompare: ({ baselineUrl, candidateUrl }) => compare(async (signal, onProgress) => {
     const paging = createJobPaging();
     onProgress({ stage: 'pair' });
-    return Promise.all([fetchRun(baselineUrl, { signal, paging, cache: runCache }), fetchRun(candidateUrl, { signal, paging, cache: runCache })]);
+    const runs = await Promise.all([fetchRun(baselineUrl, { signal, paging, cache: runCache }), fetchRun(candidateUrl, { signal, paging, cache: runCache })]);
+    return withMatrixCheck(runs, signal, onProgress);
   }),
   onComparePrevious: ({ candidateUrl }) => compare(async (signal, onProgress) => {
     const { baseline, candidate, branchNote, ...resolvedUrls } = await loadPrevious(candidateUrl, { signal, cache: runCache, onProgress });
-    return [baseline, candidate, resolvedUrls, branchNote];
+    return withMatrixCheck([baseline, candidate, resolvedUrls, branchNote], signal, onProgress);
   }),
-  onCompareHistory: ({ candidateUrl }) => compareHistory((signal, onProgress) => loadHistory(candidateUrl, { signal, cache: runCache, onProgress })),
+  onCompareHistory: ({ candidateUrl }) => compareHistory(async (signal, onProgress) => {
+    const loaded = await loadHistory(candidateUrl, { signal, cache: runCache, onProgress });
+    if (!loaded.baselines.length) return loaded;
+    onProgress({ stage: 'workflow' });
+    return { ...loaded, matrix: await historyMatrixCheck(loaded.candidate, loaded.baselines, { files: workflowFiles, signal }) };
+  }),
   onCancel: () => {
     if (!activeController) return;
     // A newer request number makes any late answer of the cancelled one ignored.
@@ -117,8 +134,8 @@ const ui = mountApp(document.querySelector('#app'), {
   onReplayBaseline: ({ runId }) => {
     const baseline = historySession?.baselines.find(run => run.runId === runId);
     if (!baseline) return;
-    const { candidate, history } = historySession;
-    result = comparePair(baseline, candidate, history.branchNote);
+    const { candidate, history, pairWarnings } = historySession;
+    result = comparePair(baseline, candidate, history.branchNote, pairWarnings[historySession.baselines.indexOf(baseline)] ?? null);
     historyResult = null;
     if (!isSyntheticDemoUrl(candidate.url)) {
       ui.setResolvedUrls({ baselineUrl: baseline.url, candidateUrl: candidate.url });

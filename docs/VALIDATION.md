@@ -1,5 +1,18 @@
 # RunDiff validation record
 
+## Matrix values a job name hides — 2026-12-16
+
+- Asked for after the public-run checks: jobs match by full name, and a name made from some matrix values hides the rest.
+- How GitHub names matrix jobs, checked on public runs: a job with no name, or a name without a matrix expression, gets every matrix value appended in parentheses, keys from `include` too (`Test setup-python (ubuntu-24.04-arm)`), so a change shows in the name. A name with `${{ matrix.… }}` gets nothing appended. A skipped job keeps the unexpanded name.
+- Survey, read-only `gh api`: 692 workflow files from 52 public repositories, all read by the new reader. Of 423 matrix jobs, 128 have no name and 76 a fixed one (every value appended), 130 are named from every value, 65 from only some (the case for this warning), 21 have a matrix computed when the run starts, and 3 are named from other expressions.
+- Predicted names against real runs: in 82 job definitions with a push or scheduled run, every predicted name was among the run's jobs; in 12, none was. Their causes are now left out (an expression in the matrix values, a job that calls a reusable workflow) or leave nothing to compare (a skipped job). No definition had some names right and others wrong. A second pass that also used pull request runs found 94 complete and 40 with none; three of those 40 (nushell, deno, elastic-agent) were checked again on their latest push run, which has every predicted name.
+- Hidden values that changed under the same name, from the files' history: rust-analyzer `dist (aarch64-apple-darwin)` os macos-14 → macos-15, and allocator system → jemalloc for its Linux targets; home-assistant wheels ubuntu-24.04-arm → ubuntu-26.04-arm; biome `Package darwin-arm64` depot-macos-14 → depot-macos-latest; prettier `Test with npm` node 20 → 22.
+- RunDiff's loaders on real runs, in Node: **Previous successful run** for [rust-analyzer 41367183126](https://github.com/rust-lang/rust-analyzer/actions/runs/41367183126) chose 41257001362 and warned `os: macos-14 → macos-15` for `dist (aarch64-apple-darwin)` and `dist (x86_64-apple-darwin)`, with 4 API requests and 2 files. The history of [41552608051](https://github.com/rust-lang/rust-analyzer/actions/runs/41552608051) named 5 jobs, `dist (aarch64-apple-darwin)` in 4 of 5 earlier runs and `dist (aarch64-unknown-linux-gnu)` (allocator) in 5 of 5, with 9 API requests and 5 files, because two earlier runs share a commit. Reading the files took 1.0 s.
+- Local server in the browser, anonymous: the same pair showed the warning first after 4 API and 2 file requests, the candidate's file first; the history showed it under **Read before sharing** after 9 and 5; **Replay** against 41367183126 showed its own warning (3 jobs) with no new request. Both offline examples made no request at all. At 390 px no element was wider than the page.
+- Tests: 307 pass (28 new). Mutations caught: 24 of 24; of four that first survived, three led to new tests and one to removing a line that changed nothing. A check that fails for any reason but cancelling gives no warning and does not stop the analysis.
+- Speed: reading all 692 files and predicting their names took 86 ms in total, 6.6 ms for the slowest; a 354 KiB file with 2,000 matrix jobs took 37 ms.
+- Not checked on real runs: `workflow_dispatch` and `merge_group` triggers, which follow the same rule as `push`.
+
 ## Link preview and rate-limit error — 2026-12-16
 
 - Proposed by the growth session after its repository and SEO audit, which the owner approved; the card image is its `og-card-1200x630.png`, checked here: its numbers match the projectbluefin/server history checked for v0.23.0 (+4 h 24 m in one step).

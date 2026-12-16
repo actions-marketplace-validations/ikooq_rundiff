@@ -13,10 +13,10 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = async file => (await readFile(path.join(root, file), 'utf8')).replaceAll('\r\n', '\n');
 const metaPolicies = html => [...html.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)">/gi)].map(match => match[1]);
 
-test('the policy allows only the page itself and api.github.com, and nothing inline', () => {
+test('the policy allows only the page itself, api.github.com, and raw.githubusercontent.com, and nothing inline', () => {
   assert.equal(HEADER_POLICY, `${META_POLICY}; frame-ancestors 'none'`);
   assert.doesNotMatch(HEADER_POLICY, /unsafe-|\*|http:/);
-  assert.match(META_POLICY, /(^|; )connect-src https:\/\/api\.github\.com(;|$)/);
+  assert.match(META_POLICY, /(^|; )connect-src https:\/\/api\.github\.com https:\/\/raw\.githubusercontent\.com(;|$)/);
   assert.match(META_POLICY, /(^|; )script-src 'self'(;|$)/);
   assert.match(META_POLICY, /(^|; )object-src 'none'(;|$)/);
   // A <meta> policy cannot forbid framing; browsers ignore the directive there and warn.

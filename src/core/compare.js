@@ -325,6 +325,15 @@ export function contextWarnings(baseline, candidate) {
 }
 
 /**
+ * Put a warning about matrix values a job name hides first: it says that some
+ * matched jobs may not have done the same work.
+ */
+export function withMatrixNote(comparison, warning) {
+  if (!warning) return comparison;
+  return { ...comparison, warnings: [warning, ...comparison.warnings.filter(item => item !== warning)] };
+}
+
+/**
  * Put a search note (why the baseline comes from another branch) first. It
  * explains the branch difference, so the generic branch warning is dropped.
  */

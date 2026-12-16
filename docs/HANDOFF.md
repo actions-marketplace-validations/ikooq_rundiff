@@ -22,7 +22,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | `main` | after the v0.24.1 public check: PR 34 (growth research, cases and launch drafts in `docs/growth/` and `docs/launch/`, docs only) and the README link to its cases; Checks and Pages passed. No release for these |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.24.1 shipped asset version `99383b6e750c` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 279 with `npm test`, on Node 22 and 24 in CI |
+| Tests | 307 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -31,7 +31,7 @@ From AGENTS.md and the project owner. They take priority over speed.
 
 - **No dependencies, no backend, no framework.** Browser ES modules, HTML, CSS, and Node 22+ built-ins only. Ask the owner before adding any of these.
 - **No tokens kept anywhere.** The web app is anonymous. The Action sends its token only to `https://api.github.com` and masks it.
-- **Untrusted text is data.** Render it with `textContent`. Markdown goes through `safeText`, HTML reports through `escapeHtml`, SVG through `escapeXml`. Never run workflow content.
+- **Untrusted text is data.** Render it with `textContent`. Markdown goes through `safeText`, HTML reports through `escapeHtml`, SVG through `escapeXml`. Never run workflow content: workflow files are only read as data, by `src/core/workflow-yaml.js`.
 - **Unknown is `null`, never zero.** A duration difference never establishes a cause.
 - **Git:** work on a branch, open a pull request, and merge only after the owner says yes. No force push, no moving or deleting tags, no rewriting history. Check that `gh api user -q .login` prints the owner's account before any push.
 - **Leave untracked files you did not create alone:** do not run, commit, or delete them.
@@ -43,7 +43,7 @@ From AGENTS.md and the project owner. They take priority over speed.
 | Path | What |
 | --- | --- |
 | `src/core/` | Pure calculations: comparison, history, coverage, investigation summary, timeline. No DOM, no network. |
-| `src/github/` | URL parsing, the REST client with pagination and limits, loaders for pair, previous, and history. |
+| `src/github/` | URL parsing, the REST client with pagination and limits, loaders for pair, previous, and history, and `workflow-file.js`, which reads workflow files from raw.githubusercontent.com. |
 | `src/io/` | Markdown, HTML report, PNG and SVG image. |
 | `src/ui/` | The page. `app.js` (about 800 lines) builds the form, the actions, and the pair result, and delegates to `history-view.js`, `jobs-view.js`, and `replay-view.js`; `sections.js` holds blocks both results use, `form-check.js` the URL checks. `dom.js`, `theme.js`, `player.js`, `zoom.js`, `share.js`, and others are helpers. |
 | `src/main.js` | Wires the UI to loaders and exports. |
@@ -87,7 +87,7 @@ npm run validate:public -- owner/repo ...   # both analyses on recent public run
 - **`workflow_run` workflows run only from the default branch**, so a changed `rundiff.yml` takes effect after merge.
 - **GitHub Markdown links issue numbers and mentions.** `safeText` breaks `@name`, `#123`, `GH-123`, issue and pull request paths, and emoji codes with a zero-width space. Test new Markdown through GitHub's renderer (`gh api -X POST markdown`).
 - **The anonymous quota runs out during browser checks.** A history cost 8–10 requests in the last check. Prefer the offline examples and snapshots.
-- **The page's Content-Security-Policy is a `<meta>` element**, because Pages cannot send headers (since v0.20.2; AUDIT A9). It comes from `scripts/csp.js`, and tests keep `index.html`, the build, and the local server's header equal. It also blocks a test script's `fetch` of anything but `api.github.com`, including `blob:` download URLs; BROWSER-CHECKLIST.md says how to work around it.
+- **The page's Content-Security-Policy is a `<meta>` element**, because Pages cannot send headers (since v0.20.2; AUDIT A9). It comes from `scripts/csp.js`, and tests keep `index.html`, the build, and the local server's header equal. It also blocks a test script's `fetch` of anything but `api.github.com` and `raw.githubusercontent.com`, including `blob:` download URLs; BROWSER-CHECKLIST.md says how to work around it.
 
 ## What comes next
 
