@@ -1,0 +1,44 @@
+# Publication package #1 — for the owner's approval
+
+Prepared 2026-12-16. Nothing here has been published. Approve, change or reject each item by its ID. After approval of an item, it is not asked again unless the text or the place changes.
+
+Everything posted under the owner's name must be **read, fact-checked and, where the platform requires it, rewritten in the owner's own words** (HN, Stack Overflow, many subreddits ban AI-written text; DEV requires AI-assistance disclosure). Third-party repositories named in cases: projectbluefin/server, vitejs/vite, astral-sh/ruff, actions/setup-python, actions/runner, pallets/flask — approve naming them (item P0).
+
+## Approved on 2026-12-16
+
+- **P0** naming the six public repositories as neutral observations — approved.
+- **P10** description and topics — approved and applied with `gh repo edit` (topics added: ci-cd, devops, devtools, performance, visualization, continuous-integration, github-api).
+- **P11** proposals sent to the main developer session — approved and sent; awaiting their answer.
+- **P12** push this branch and open a pull request — approved.
+
+- **P1** article on DEV — approved; published 2026-12-16 06:02 UTC from the owner's DEV account: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh . DEV AI disclosure set to "Fully Autonomous" (written by an AI agent, not edited by the owner), with the same statement at the end of the text. Facts updated before publishing: the cache-step feature of v0.24.0.
+
+Still open: P2–P9, P13, P14.
+
+## Decisions
+
+| ID | What | Where | Material | Who acts | Needs |
+| --- | --- | --- | --- | --- | --- |
+| P0 | Name the six public repositories in cases, as neutral observations | all posts | [CASES.md](CASES.md) | — | yes/no |
+| P1 | Publish article "Your GitHub Actions run got slower. Here is how to find where the time went." | DEV (canonical), with AI disclosure | [draft](../launch/articles/why-your-workflow-got-slower.md), cover [card](images/card-1200x630.png) | owner publishes from own DEV account | edit + yes |
+| P2 | Post in r/githubactions (after reading its sidebar) | Reddit | [DRAFTS.md §1](../launch/reddit/DRAFTS.md) | owner, rewritten in own words | yes |
+| P3 | Megathread entry in r/github | Reddit | [DRAFTS.md §2](../launch/reddit/DRAFTS.md) | owner | yes |
+| P4 | ~~Answer GitHub Community discussion #215482~~ — **withdrawn 2026-12-16**: the thread has an accepted answer and the asker shipped the fix ([drift#4](https://github.com/mopia123/drift/pull/4)); a reply now would be a late link drop | GitHub Community | [community/P4-215482.md](../launch/community/P4-215482.md) | — | no |
+| P5 | Answers without promotion: community #187614, #164672; Stack Overflow 79066332, 79747212 | GitHub Community, SO | outlines Q2, Q3, Q5, Q6 | owner writes (SO bans AI-drafted answers) | yes |
+| P6 | Social posts 1, 2, 4, 10 | LinkedIn / X / Bluesky — **which accounts do you have?** | [POSTS.md](../launch/linkedin/POSTS.md), video `rundiff-growth-private/videos/rundiff-15s-history.mp4` (local) | owner | accounts + yes |
+| P7 | Submit to console.dev and Changelog News | email / form | [DISTRIBUTION.md](DISTRIBUTION.md) cards | owner | yes |
+| P8 | Join DevHunt queue (~6 months) and create a Product Hunt account (1-week wait) | DevHunt, PH | — | owner signs up | yes |
+| P9 | Awesome-list PRs: SquadcastHub/awesome-sre-tools, moimikey/awesome-devtools (one each, disclosed) | GitHub | entries in [DISTRIBUTION.md](DISTRIBUTION.md) | I can open them from `ikooq` via `gh` after approval | yes |
+| P10 | Repository description and 7 topics | repo settings | [REPO-AND-SEO-AUDIT.md](REPO-AND-SEO-AUDIT.md) | I can set via `gh repo edit` after approval | yes |
+| P11 | Proposals to the main developer: og:image + meta tags, static intro in `index.html`, README GIF, feedback issue template, rate-limit fallback | main developer | [PROGRESS.md](PROGRESS.md) | main developer | your OK to send |
+| P12 | Push branch `growth/launch-kit` and open a PR with `docs/growth/` and `docs/launch/` | GitHub | this branch | me | yes |
+| P13 | Second and third articles | DEV/Hashnode, Habr (ru, later) | [drafts](../launch/articles/) | owner | later |
+| P14 | Marketplace listing of the Action | Marketplace | [MARKETPLACE.md](../launch/marketplace/MARKETPLACE.md) | owner (2FA, agreement, release) | blocked until the main developer confirms the Action is ready; name "RunDiff" alone is likely refused (user `Rundiff` exists) |
+
+## Not proposed
+
+Show HN (limit; no repeat), r/sideprojects (removed earlier), r/opensource (needs 1 year and 3+ contributors), r/programming, BetaList (paid), paid promotion of any kind, cold messages, comments in third-party issues to advertise.
+
+## Suggested order
+
+Day 1: P0, P10, P11, P12. Day 2: P1. Day 3: P4 and P2. Day 4–7: P5, P6, P3. Week 2: P7, P8, P9. Then measure per [METRICS.md](METRICS.md).
