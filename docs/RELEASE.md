@@ -7,6 +7,8 @@
 - **Also in this release:** the run cache size limit of v0.22.4, which was merged without a release.
 - The Action stays pinned to v0.20.1.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/49722101607) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49722101620) passed on merge commit `a8c9699`, and a history link was opened on the public demo: nothing was requested until **Analyze history**, then 4 requests, and **What stands out** ended the cancelled Windows job with `most in step "cargo test" +15 m 58 s (+840%)`. No horizontal overflow at 390 px.
+
 ## v0.22.4 (merged, not released): the run cache has a size limit
 
 - **Bounded memory:** the cache of finished runs kept up to 90 entries of any size; 90 runs at the per-run limit would hold about 483 MB in one tab. It now also keeps at most 140,000 jobs and steps, about 37 MB.

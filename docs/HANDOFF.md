@@ -18,9 +18,9 @@ Timing differences are observations. RunDiff never claims a cause.
 
 | | |
 | --- | --- |
-| Version | 0.22.4 (`package.json`), merged and public but not tagged; the latest release is `v0.22.3`, on the commit that records its public check |
-| `main` | the commit that records the v0.22.4 public check, after PR 31 (run cache bounded by size); Checks and Pages passed |
-| Pages | publishes `dist/` from every push to `main`; after PR 31 it served asset version `657627a1ef83` |
+| Version | 0.23.0 (`package.json`); tag `v0.23.0` is on the commit that records its public check. v0.22.4 was merged without a release and ships in v0.23.0 |
+| `main` | the commit that records the v0.23.0 public check, after PR 32 (history names the step); Checks and Pages passed |
+| Pages | publishes `dist/` from every push to `main`; v0.23.0 shipped asset version `1e9f57307482` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
 | Tests | 273 with `npm test`, on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |

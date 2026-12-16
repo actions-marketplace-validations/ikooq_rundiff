@@ -7,6 +7,7 @@
 - Real runs, read-only transport through `gh api`: four of those runs, from four repositories, now end their largest change with a step, for example `most in step "cargo test" +15 m 58 s (+840%)` for a cancelled Windows job and `most in step "Build and export the image set" +4 h 24 m 10 s (+748%)` for a cancelled image build. `npm run validate:public` on the same four runs, both modes: 8 results, nothing unexplained.
 - Speed: a history of five runs of 1,000 jobs × 19 steps took 660 to 870 ms with and without the change, within run-to-run noise.
 - Local server in the browser, anonymous: the history of the cancelled Windows run took 4 requests and listed `most in step "cargo test"` in **What stands out**; at 320 px no horizontal overflow.
+- Merged as `a8c9699` ([PR 32](https://github.com/ikooq/rundiff/pull/32)); [Checks](https://github.com/ikooq/rundiff/actions/runs/49722101607) and [Pages](https://github.com/ikooq/rundiff/actions/runs/49722101620) passed. Public check, anonymous: all 33 scripts and styles carry version `1e9f57307482`. The same history link requested nothing until **Analyze history**, then 4 requests, and showed the same three lines with their steps (`cargo test`, `Cache`, `npm test`). At 390 px no element wider than the page.
 
 ## Run cache bounded by size — 2026-12-16
 

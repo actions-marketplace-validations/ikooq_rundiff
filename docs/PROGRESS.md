@@ -2,10 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
-## 2026-12-16 · v0.23.0 history names the step
+## 2026-12-16 · v0.23.0 history names the step ([PR 32](https://github.com/ikooq/rundiff/pull/32))
 
 - A history's **What stands out** now names the step that differs most from its own median, as a two-run comparison did (AUDIT A20). Found by checking RunDiff on real slowdowns from public issues.
 - 273 tests pass. Checked on four real runs and in the browser; see [VALIDATION.md](VALIDATION.md).
+- Merged as `a8c9699`. [Checks](https://github.com/ikooq/rundiff/actions/runs/49722101607) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/49722101620) passed, and a history link was opened on the public demo at desktop width and 390 px.
 
 ## 2026-12-16 · v0.22.4 run cache bounded by size ([PR 31](https://github.com/ikooq/rundiff/pull/31), not released)
 
