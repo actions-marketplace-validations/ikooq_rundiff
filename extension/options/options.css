@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; }
+html, body { margin: 0; background: #f6f8fa; }
+@media (prefers-color-scheme: dark) { html, body { background: #010409; } }
+.options { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+.options h1 { margin: 0; font-size: 20px; line-height: 28px; }
+.options h2 { margin: 0 0 8px; font-size: 15px; line-height: 22px; }
+.options-card { padding: 16px; background: var(--rd-bg); border: 1px solid var(--rd-border); border-radius: var(--rd-radius); display: grid; gap: 8px; }
+.options fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 6px; }
+.options fieldset + fieldset { margin-top: 12px; }
+.options legend { margin-bottom: 6px; font-weight: 600; }
+.options-check { display: flex; gap: 8px; align-items: flex-start; }
+.options-check input { margin-top: 4px; accent-color: var(--rd-accent); }
+.options-check input:focus-visible { outline: 2px solid var(--rd-focus); outline-offset: 2px; }
+.options-help { margin: 0; color: var(--rd-muted); font-size: 12px; }
+.options-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.options #clear-baseline { justify-self: start; }

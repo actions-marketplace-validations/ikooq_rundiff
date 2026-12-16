@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunDiff settings</title>
+  <link rel="stylesheet" href="../styles/panel.css">
+  <link rel="stylesheet" href="options.css">
+  <script type="module" src="options.js"></script>
+</head>
+<body>
+  <main id="options" class="rd-root options">
+    <h1>RunDiff settings</h1>
+    <form id="settings" class="options-card">
+      <fieldset>
+        <legend>On GitHub run pages</legend>
+        <label class="options-check"><input type="checkbox" name="showButton"> Show the “Analyze with RunDiff” button in the run header</label>
+        <p class="options-help">Without it, use the toolbar button. The extension still adds nothing else to GitHub.</p>
+        <label class="options-check"><input type="checkbox" name="expandDetails"> Open “What stands out” in the panel by default</label>
+      </fieldset>
+      <fieldset>
+        <legend>Analyze first with</legend>
+        <label class="options-check"><input type="radio" name="defaultMode" value="history"> Earlier runs: up to five earlier successes of the same workflow and branch</label>
+        <label class="options-check"><input type="radio" name="defaultMode" value="previous"> Previous success: the nearest earlier success only (fewer API requests)</label>
+      </fieldset>
+      <p id="saved" class="options-help" role="status" aria-live="polite"></p>
+    </form>
+    <section class="options-card" aria-labelledby="baseline-heading">
+      <h2 id="baseline-heading">Saved baseline</h2>
+      <p id="baseline-text" class="options-help">No baseline saved.</p>
+      <button id="clear-baseline" class="rd-button" type="button" disabled>Clear baseline</button>
+      <p class="options-help">A baseline lasts until the browser closes. It is kept in session memory and never synced.</p>
+    </section>
+    <section class="options-card" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Privacy and permissions</h2>
+      <ul class="options-list">
+        <li><strong>github.com</strong>: to show the button and panel on run pages and to read the address of a GitHub tab for the popup.</li>
+        <li><strong>api.github.com</strong>: to read public run data, anonymously and only after you choose an action. No token, no cookies.</li>
+        <li><strong>Storage</strong>: these settings on this device, and the baseline for this browser session.</li>
+        <li><strong>Context menu</strong>: “Save run as RunDiff baseline” and “Open run in RunDiff” on links to runs.</li>
+      </ul>
+      <p class="options-help">No analytics, no tracking, no server of its own. Not affiliated with GitHub. <a class="rd-link" id="privacy-link" target="_blank" rel="noopener noreferrer">Privacy policy</a> · <a class="rd-link" id="source-link" target="_blank" rel="noopener noreferrer">Source code</a> · <a class="rd-link" id="issues-link" target="_blank" rel="noopener noreferrer">Report an issue</a></p>
+      <p class="options-help" id="version"></p>
+    </section>
+  </main>
+</body>
+</html>
