@@ -4,10 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-    <meta name="description" content="Why did your GitHub Actions run change? Compare a public run with five earlier successes, see what stands out, and replay two runs on one clock. No backend or token.">
+    <meta name="description" content="Compare a GitHub Actions run with earlier successful runs: see which jobs and steps got slower, what failed first, and replay two runs. Free, no sign-in.">
     <meta name="theme-color" content="#f1f4f9">
     <script src="./src/theme-init.js"></script>
-    <title>RunDiff | GitHub Actions timing investigation</title>
+    <title>RunDiff: compare GitHub Actions runs and find slow jobs and steps</title>
+    <link rel="canonical" href="https://ikooq.github.io/rundiff/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="RunDiff">
+    <meta property="og:title" content="RunDiff: compare GitHub Actions runs and find slow jobs and steps">
+    <meta property="og:description" content="Paste a public run URL. See which jobs and steps changed against earlier successful runs, what failed first, and replay two runs. Free, no sign-in.">
+    <meta property="og:url" content="https://ikooq.github.io/rundiff/">
+    <meta property="og:image" content="https://ikooq.github.io/rundiff/assets/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="RunDiff card: a cancelled run took 5 h 0 m 49 s against a 59 m 57 s median of five earlier runs, most of it in one step.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://ikooq.github.io/rundiff/assets/og-card.png">
+    <meta name="twitter:image:alt" content="RunDiff card: a cancelled run took 5 h 0 m 49 s against a 59 m 57 s median of five earlier runs, most of it in one step.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310192b'/%3E%3Cpath d='M7 11h12' stroke='%23c4b5fd' stroke-width='4'/%3E%3Cpath d='M7 21h18' stroke='%2355e5c0' stroke-width='4'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="./styles/app.css">
     <script type="module" src="./src/main.js"></script>
@@ -20,8 +33,14 @@
         <a class="source-link" href="https://github.com/ikooq/rundiff" target="_blank" rel="noopener noreferrer">Source <span aria-hidden="true">↗</span><span class="sr-only"> on GitHub (opens in a new tab)</span></a>
       </div>
     </nav>
-    <main id="app" tabindex="-1"></main>
-    <noscript><p class="noscript">RunDiff needs JavaScript to compare runs locally. Enable it and reload this page.</p></noscript>
+    <main id="app" tabindex="-1">
+      <!-- Read by visitors and crawlers without JavaScript; the app replaces the contents of main when it starts. -->
+      <noscript>
+        <h1>Why did your GitHub Actions run change?</h1>
+        <p>RunDiff compares a public GitHub Actions run with up to five earlier successful runs of the same workflow. It lists which jobs and steps changed most, what failed first, and replays two runs on one clock. It runs in your browser, with no sign-in and no backend.</p>
+        <p class="noscript">RunDiff needs JavaScript to compare runs. Enable it and reload this page, or read <a href="https://github.com/ikooq/rundiff#readme">how it works on GitHub</a>.</p>
+      </noscript>
+    </main>
     <footer class="site-footer"><span>RunDiff &middot; Open source</span><span>Observed timings describe what ran and when.</span></footer>
   </body>
 </html>

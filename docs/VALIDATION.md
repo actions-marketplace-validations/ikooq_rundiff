@@ -1,5 +1,12 @@
 # RunDiff validation record
 
+## Link preview and rate-limit error — 2026-12-16
+
+- Proposed by the growth session after its repository and SEO audit, which the owner approved; the card image is its `og-card-1200x630.png`, checked here: its numbers match the projectbluefin/server history checked for v0.23.0 (+4 h 24 m in one step).
+- Tests: 279 pass (2 new, 3 extended): tags, an absolute card URL to a 1200 × 630 PNG in the repository that the build copies, `main` holding only `noscript`, the rate-limit wording, the primary offline button and its focus. Mutations caught: 8 of 8.
+- `npm run build`: `dist/assets/og-card.png` (51,906 bytes) and the tags in `dist/index.html`; the local server serves the card as `image/png`.
+- Local server in the browser, with GitHub's answer replaced in the page by a 403 with no remaining quota (simulated, no request left the page): one request, then the error says the quota is `shared by everyone on the same network or VPN`, **Try the offline example** is the primary button and has focus, **Retry** is secondary. Choosing the example opens the five-run history and the button turns secondary again. With JavaScript on, the page shows one `h1` and no `noscript` text.
+
 ## Cache step — 2026-12-16
 
 - Asked for after the check of public slowdowns: in two of five, a cache that was not found was the real story, and people had counted cache hits by hand.

@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-16 · v0.24.1 link preview and a clearer rate-limit error
+
+- From the growth review: a shared link shows a card, the page says what it is without JavaScript, and an **Investigation feedback** issue template asks what people still opened GitHub for.
+- A spent anonymous quota now says it is shared on the network, and makes the offline example the main action (AUDIT UX). 279 tests pass; see [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-16 · v0.24.0 cache step ([PR 33](https://github.com/ikooq/rundiff/pull/33))
 
 - **What stands out** notes a cache step that took almost no time on one side and a while on the other, as something to check in its log, not a cause.

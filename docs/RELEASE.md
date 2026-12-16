@@ -1,5 +1,13 @@
 # RunDiff release and launch materials
 
+## v0.24.1: link preview and a clearer rate-limit error
+
+- **Link preview:** a link to RunDiff shared in chat or on social sites shows a card with a real history result, a title, and a description, where the site supports Open Graph or Twitter cards.
+- **When GitHub's anonymous limit is spent:** the error says the 60 requests an hour are shared by everyone on the same network or VPN, and the offline example becomes the main button.
+- **Without JavaScript**, the page says what RunDiff does and links to the README.
+- **Investigation feedback** issue template: what you tried to find out, whether the first result answered it, and what you still opened GitHub for.
+- The Action stays pinned to v0.20.1.
+
 ## v0.24.0: a cache step to check
 
 - **Cache step:** **What stands out** now notes a step whose name says it restores a cache when it took 2 seconds or less in one run and 10 seconds or more in the other, or against its median in a history: `"Cache Rust" took 1 s, against 1 m in the baseline. It may have found nothing to restore; its log says whether it did.`

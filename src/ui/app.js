@@ -421,15 +421,19 @@ export function mountApp(root, callbacks = {}) {
     if (!lost) return;
     const visible = (node) => node && !node.hidden && !node.disabled && !node.closest?.("[hidden]");
     const target = state.loading ? cancelButton
-      : state.error ? retryButton
+      : state.error ? (state.errorKind === "rate-limit" ? offlineButton : retryButton)
         : state.history ? results.querySelector(".history-intro")?.querySelector("h2")
           : state.comparison ? results.querySelector(".summary")?.querySelector("h2")
             : compareButton;
     if (visible(target)) target.focus();
   }
 
-  function showError(message) {
+  function showError(message, { kind = null } = {}) {
     const body = errorBody;
+    // Retrying soon after a rate limit fails the same way, so the offline example is the way on.
+    const limited = kind === "rate-limit" && typeof message === "string" && message.trim() !== "";
+    state.errorKind = limited ? kind : null;
+    offlineButton.className = limited ? "primary" : "secondary";
     if (typeof message === "string" && message.trim()) {
       state.error = message;
       body.textContent = message;
@@ -803,10 +807,10 @@ export function mountApp(root, callbacks = {}) {
       state.notice = typeof message === "string" ? message : "";
       syncActions();
     },
-    setError(message) {
+    setError(message, options) {
       if (state.destroyed) return;
       clearMarkdownFallback();
-      showError(message);
+      showError(message, options);
     },
     setResult(comparison, { fromHistory = false } = {}) {
       if (state.destroyed) return;

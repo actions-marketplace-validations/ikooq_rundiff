@@ -85,6 +85,9 @@ test('actionable HTTP and network errors', async () => {
   await assert.rejects(fetchRun(url, { fetchImpl: async () => { throw new TypeError('network'); } }), /connection/);
   await assert.rejects(fetchRun(url, { fetchImpl: async () => new Response('{') }), /invalid JSON/);
   await assert.rejects(fetchRun(url, { fetchImpl: async () => json({ message: 'You have exceeded a secondary rate limit.' }, 403, { 'x-ratelimit-remaining': '42' }) }), /rate limit reached/);
+  // The anonymous quota belongs to the address, so a visitor on a shared network may find it spent.
+  await assert.rejects(fetchRun(url, { fetchImpl: async () => json({}, 429) }),
+    error => error.kind === 'rate-limit' && /per IP address, shared by everyone on the same network or VPN\./.test(error.message));
 });
 test('rate limit errors include valid GitHub backoff guidance without trusting malformed headers', async () => {
   const reset = Math.floor(Date.now() / 1000) + 3600;

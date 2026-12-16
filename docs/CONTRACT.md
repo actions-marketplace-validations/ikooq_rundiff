@@ -254,6 +254,12 @@ Additive, except for the wording of the messages below.
 - `investigatePair` and `investigateHistory` return them as `cache` (empty for a run on its own).
 - `summaryFacts` shows up to two as **Cache step**, after the changes, with `may have found nothing to restore` and a pointer to the log, and counts the rest. It never says that a cache caused a change.
 
+## Link preview and rate-limit error (v0.24.1)
+
+- `index.html` has `<link rel="canonical">`, `og:*`, and `twitter:*` tags for `https://ikooq.github.io/rundiff/`. `og:image` and `twitter:image` are the absolute URL of `assets/og-card.png` (1200 × 630 PNG), which `npm run build` copies with `src/` and `styles/`. A sharing site fetches it, so the page's CSP is unchanged.
+- `<main id="app">` holds only a `<noscript>` with one `h1` and a short description; `mountApp` replaces the contents of `main`.
+- `ui.setError(message, { kind })`: with `kind: 'rate-limit'`, the offline example button is `primary` and takes focus after loading; otherwise it is `secondary` and focus goes to **Retry**. `main.js` passes the error's `kind`.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
