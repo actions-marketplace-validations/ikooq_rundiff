@@ -25,6 +25,8 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P13** articles on DEV — approved 2026-12-16: A2 "Same job name, different work" from 2026-12-21, A3 "no backend" about a week later, both with the DEV AI label and the disclosure line; links and version re-checked on the day. Habr is not included.
 
+- **2026-12-16, done at the owner's request ("do it yourself"):** console.dev email sent from the owner's Gmail to hello@console.dev (text as in P7-READY, v0.25.0). Product Hunt account https://www.producthunt.com/@ikooq created via GitHub, headline and X link set; earliest launch about 2026-12-23 (one-week wait for new accounts), launch day still the owner's choice. Reddit P2/P3 remain with the owner (reddit.com is closed to the agent).
+
 Still open: P3, P5, P14 (P4 withdrawn).
 
 ## Decisions

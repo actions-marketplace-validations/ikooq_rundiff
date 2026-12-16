@@ -19,7 +19,7 @@ Both rules re-read on 2026-12-16. RunDiff is at v0.24.1 (released 2026-12-16).
 | Dark mode, keyboard, accessibility? | Dark/light follows the system plus a **Theme** switch; reduced motion is respected; the replay status stays quiet for screen readers until playback stops (README) |
 | API / CLI? | No CLI; a preview GitHub Action writes the comparison to the job summary |
 | Multiple platforms, easy to install? | A static page in any modern browser; nothing to install |
-| Actively maintained? | 32 releases since 2026-12-08 |
+| Actively maintained? | 33 releases since 2026-12-08 (v0.25.0) |
 | Docs? | README, Action docs, cases with links to real runs |
 | Security and privacy? | No backend, no tracking; tokens are never stored or exported; a strict CSP lets the page connect only to api.github.com and, for workflow files at a run's commit, raw.githubusercontent.com, both without credentials |
 
@@ -31,7 +31,7 @@ Subject: `RunDiff (beta): see where a GitHub Actions run spent its time`
 >
 > RunDiff is a free, open-source (MIT) web page for GitHub Actions. You paste one public run URL, and it compares the run with up to five earlier successful runs of the same workflow and branch. It shows whether the run is outside their range, which jobs and steps changed most, the step that failed first, and a replay of two runs on one clock.
 >
-> It runs entirely in the browser: no sign-in, no backend, no tracking. The browser calls the GitHub API directly, so GitHub's anonymous limit of 60 requests an hour applies; offline examples need none. It is pre-1.0 (v0.24.1), and a preview GitHub Action writes the same comparison to a job summary.
+> It runs entirely in the browser: no sign-in, no backend, no tracking. The browser calls the GitHub API directly, so GitHub's anonymous limit of 60 requests an hour applies; offline examples need none. It is pre-1.0 (v0.25.0), and a preview GitHub Action writes the same comparison to a job summary.
 >
 > Try it: https://ikooq.github.io/rundiff/ (or the offline example: https://ikooq.github.io/rundiff/?demo=history)
 > Code: https://github.com/ikooq/rundiff
