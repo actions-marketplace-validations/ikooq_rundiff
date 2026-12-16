@@ -4,6 +4,15 @@ Prepared 2026-12-16. Nothing here has been published. Approve, change or reject 
 
 Everything posted under the owner's name must be **read, fact-checked and, where the platform requires it, rewritten in the owner's own words** (HN, Stack Overflow, many subreddits ban AI-written text; DEV requires AI-assistance disclosure). Third-party repositories named in cases: projectbluefin/server, vitejs/vite, astral-sh/ruff, actions/setup-python, actions/runner, pallets/flask — approve naming them (item P0).
 
+## Approved on 2026-12-16
+
+- **P0** naming the six public repositories as neutral observations — approved.
+- **P10** description and topics — approved and applied with `gh repo edit` (topics added: ci-cd, devops, devtools, performance, visualization, continuous-integration, github-api).
+- **P11** proposals sent to the main developer session — approved and sent; awaiting their answer.
+- **P12** push this branch and open a pull request — approved.
+
+Still open: P1–P9, P13, P14.
+
 ## Decisions
 
 | ID | What | Where | Material | Who acts | Needs |
