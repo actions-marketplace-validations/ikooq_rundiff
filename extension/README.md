@@ -1,6 +1,8 @@
 # RunDiff — GitHub Actions Inspector
 
-A browser extension that brings [RunDiff](https://ikooq.github.io/rundiff/) to GitHub run pages. Open a public GitHub Actions run, press **Analyze with RunDiff**, and see how this run compares with earlier successful runs of the same workflow and branch, without leaving GitHub.
+A browser extension that brings [RunDiff](https://ikooq.github.io/rundiff/) to GitHub. Open a public GitHub Actions run, press **Analyze with RunDiff**, and see how this run compares with earlier successful runs of the same workflow and branch, without leaving GitHub. On Actions run lists and on a pull request's Checks tab, select one run, or two to compare them.
+
+**Install:** [docs/extension/INSTALL.md](../docs/extension/INSTALL.md) (Chrome, Edge, Firefox; not in any store yet).
 
 Not affiliated with GitHub. GitHub is a trademark of GitHub, Inc.
 
@@ -9,7 +11,8 @@ Not affiliated with GitHub. GitHub is a trademark of GitHub, Inc.
 RunDiff compares GitHub Actions runs: total time, the jobs and steps that changed, and for a failed run the first failed job and step it observed. The web app does this from a pasted link. The extension does the same on the run page itself:
 
 - a button in the run header, added only on run, attempt, and job pages;
-- a panel above the run summary, filled only after you ask;
+- a small select toggle beside each run on Actions run lists, workflow pages, and a pull request's Checks tab, with one floating bar of actions once a run is selected;
+- a panel above the run summary (or above the list), filled only after you ask;
 - links to the full investigation in the web app, for public repositories only.
 
 It reads public data from the GitHub API anonymously. It never uses your GitHub sign-in, cookies, or tokens.
@@ -21,8 +24,10 @@ It reads public data from the GitHub API anonymously. It never uses your GitHub 
 - **Saved baseline.** Save any run as a baseline, then compare other runs with it; swap the two sides; clear it. Warnings appear when the workflow, branch, or repository differs. The baseline is kept only for the browser session.
 - **Failed runs.** The first failed job and step that GitHub reports, labelled as observed, never as a proven cause.
 - **Share.** Open the full investigation in the web app, copy a share link, or copy a Markdown summary for an issue or pull request.
+- **Run lists and pull request checks.** On `/owner/repo/actions`, a workflow's page, and `/owner/repo/pull/N/checks`: select one run for **Analyze**, **Previous success**, **Saved baseline**, or **Set as baseline**; select two for **Compare** (the older run is the baseline; **Swap** reverses it). Only GitHub Actions runs get a toggle; other CI services' checks are left alone. Selecting requests nothing, and no run is analyzed in the background.
+- **Matrix check (opt-in).** As in the web app, warn when a job name hides matrix values that changed, such as its runner. Off by default; when on, it reads each run's workflow file from raw.githubusercontent.com ([MATRIX-CHECK.md](../docs/extension/MATRIX-CHECK.md)).
 - **Popup.** On a run page: analyze, compare with the previous success, or open the run in the web app. Elsewhere: paste a public run link and see the result in the popup.
-- **Settings.** Show or hide the page button, choose the default comparison, expand details by default, and clear the saved baseline.
+- **Settings.** Show or hide RunDiff on GitHub's pages, choose the default comparison, expand details by default, turn on the matrix check, and clear the saved baseline. The settings page and the popup explain where RunDiff works and how to try it; nothing opens by itself after install.
 - **Context menu** on run links: save the run as the baseline, or open it in RunDiff.
 - **Keyboard.** Every control is reachable with Tab; Escape closes the panel and returns focus to the button. A shortcut for "Analyze the current run" can be set in the browser's extension shortcuts page.
 - Light and dark themes follow GitHub; high contrast (forced colors) and reduced motion are supported.
@@ -39,20 +44,14 @@ More, with dark theme, baseline, popup, and a narrow window: [docs/extension/VAL
 
 ## Installation
 
-The extension is not in any store yet. Install it unpacked from a build:
-
-1. `node extension/scripts/build.js` (Node.js 20 or newer; no dependencies).
-2. **Chrome or Edge:** open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked**, and select the folder `extension/dist/chromium`. Chrome loads a folder, not a ZIP file.
-3. **Firefox (checked in Firefox 162, see docs/extension/VALIDATION.md):** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `extension/dist/firefox/manifest.json`. A temporary add-on is removed when Firefox closes.
-
-Store packages (`node extension/scripts/package.js`) are for store upload; they are not for installing by hand.
+See [docs/extension/INSTALL.md](../docs/extension/INSTALL.md): Chrome, Edge, and Firefox, plus how to update, remove, and troubleshoot. In short: `node extension/scripts/build.js`, then load `extension/dist/chromium` with **Load unpacked** (Chrome, Edge) or `extension/dist/firefox/manifest.json` as a temporary add-on (Firefox).
 
 ### Установка без магазина (кратко, для владельца)
 
 1. В корне репозитория выполните `node extension/scripts/build.js`.
 2. Chrome: откройте `chrome://extensions`, включите «Режим разработчика», нажмите «Загрузить распакованное расширение» и выберите папку `extension\dist\chromium`. Указывайте именно папку: ZIP-файл Chrome так не устанавливает.
 3. Edge: то же самое на странице `edge://extensions` («Режим разработчика» → «Загрузить распакованное»).
-4. Откройте любой запуск публичного репозитория, например `https://github.com/ikooq/rundiff/actions`, затем запуск, и нажмите «Analyze with RunDiff» в шапке.
+4. Откройте любой запуск публичного репозитория, например `https://github.com/ikooq/rundiff/actions/runs/49722476415`, и нажмите «Analyze with RunDiff» в шапке. В списке `https://github.com/ikooq/rundiff/actions` выберите два запуска переключателями рядом с ними и нажмите «Compare».
 5. После `git pull` и новой сборки нажмите «Обновить» у расширения на странице расширений и перезагрузите вкладку GitHub.
 
 ## Build
@@ -80,7 +79,9 @@ The build copies only the files the manifest needs, bundles the content script i
 | `…/runs/<id>/attempts/<n>` | yes | above the run summary |
 | `…/runs/<id>/job/<id>` | yes | at the top of the job page |
 | `…/runs/<id>/workflow`, `…/usage` | yes | floating panel |
-| Actions lists, pull requests, other GitHub pages | no | popup only |
+| `…/actions`, `…/actions/workflows/<file>` (run lists) | a toggle per run | above the list |
+| `…/pull/<n>/checks` | a toggle per GitHub Actions run | above the checks |
+| Other pull request tabs, other GitHub pages | no | popup only |
 | Other sites | the extension does not run there | popup only |
 
 GitHub Enterprise Server and other hosts are not supported.
@@ -103,14 +104,15 @@ See [PRIVACY.md](PRIVACY.md). In short: no analytics, no accounts, no data sent 
 ## Limitations
 
 - Public repositories only. A private run, or one you can see only when signed in, is reported as not found or not public; the extension does not use your sign-in to get around that.
-- The anonymous GitHub API allows 60 requests an hour per IP address, shared with everything else on your network. One analysis uses about 10. When the limit is reached, the panel says when it resets.
+- The anonymous GitHub API allows 60 requests an hour per IP address, shared with everything else on your network. One "Earlier runs" analysis of a small workflow used 10 in the checks; larger workflows need more. When the limit is reached, the panel says when it resets.
 - Timing comes from GitHub's job and step times. Queued time and runner start-up are not separated.
-- The page button depends on GitHub's run header markup. When GitHub changes it, the button may be missing until the extension is updated; the popup keeps working.
+- The page button and the list toggles depend on GitHub's markup. When GitHub changes it, they may be missing until the extension is updated; the popup keeps working.
+- The pull request **Conversation** tab is not decorated; use the Checks tab.
 - Firefox was checked in Firefox 162 on Windows: 17 scenarios, including the clipboard, context menu, shortcut, in-page navigation, and narrow widths (see docs/extension/VALIDATION.md). It is not signed by Mozilla yet, so it installs only as a temporary add-on.
 
 ## Troubleshooting
 
-- **No button on a run page:** reload the tab after installing or updating the extension; check that **Show the button on run pages** is on in the settings; use the popup meanwhile.
+- **No button on a run page, or no toggles on a list:** reload the tab after installing or updating the extension; check that **Show RunDiff on GitHub** is on in the settings; use the popup meanwhile.
 - **"Rate limit reached":** wait until the reset time shown, or try from another network.
 - **"Run not found or not public":** the repository is private, the run was deleted, or the link is wrong.
 - **"The analysis was interrupted":** the browser stopped the extension's background worker; press **Retry**.
@@ -122,7 +124,7 @@ See [PRIVACY.md](PRIVACY.md). In short: no analytics, no accounts, no data sent 
 extension/
   manifest.json           Manifest V3 (Chromium); the Firefox manifest is generated
   background/             service worker: messages, analysis, baseline, menus
-  content/                content script: page detection, button, panel placement
+  content/                content script: page detection, button, run-list toggles, panel placement
   popup/, options/        toolbar popup and settings page
   shared/                 URL rules, message schemas, view model, rendering, panel
   styles/panel.css        panel styles (inlined into the content script)
@@ -138,6 +140,8 @@ node --test "test/extension/*.test.js"    # extension unit tests
 npm test                                  # all tests, app included
 node extension/scripts/browser-qa.js      # 35 browser scenarios in a temporary Chrome profile
 node extension/scripts/browser-qa.js --browser edge
+node extension/scripts/run-list-qa.js     # run lists and pull request Checks tab (add --browser edge)
+node extension/scripts/parity.js          # same runs through the web app's path and the extension's
 ```
 
 `browser-qa.js` starts Chrome or Edge with a new temporary profile, loads `extension/dist/chromium`, and drives real GitHub pages. The extension's API requests are answered with the same requests made through the GitHub CLI (`gh`) and cached, so repeated checks do not spend the anonymous quota; the requests the extension sends are still checked for cookies and tokens. Results go to `report.json` with screenshots.

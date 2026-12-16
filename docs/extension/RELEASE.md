@@ -6,9 +6,42 @@ Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the
 
 1. Raise `version` in `extension/manifest.json`.
 2. `node extension/scripts/check.js && npm test`
-3. `node extension/scripts/build.js && node extension/scripts/browser-qa.js && node extension/scripts/browser-qa.js --browser edge`
+3. `node extension/scripts/build.js && node extension/scripts/browser-qa.js && node extension/scripts/run-list-qa.js`, the same two with `--browser edge`, and `node extension/scripts/firefox-qa.js --firefox <path>` (live API, about 41 requests)
 4. `node extension/scripts/package.js` → `extension/dist/rundiff-extension-chrome-<v>.zip`, `rundiff-extension-firefox-<v>.zip`, `SHA256SUMS.txt`. Run it twice; the sums must match (the packages are reproducible).
 5. Add an entry below with the sums, then follow [PUBLISHING.md](PUBLISHING.md) with the owner's permission. Do not commit `dist/` or ZIP files.
+
+## 0.7.0 — release candidate (branch `feat/extension-next`, commit `28e8481`)
+
+Not tagged, not uploaded, not published. Built twice from `28e8481` (Node 22.22.2, Windows 11), with the same bytes both times:
+
+```
+34b477f817a33da7346bcb2ddde5856c468b35437df05ee58d39244695a0f294  rundiff-extension-chrome-0.7.0.zip   (128.8 KiB, 43 files)
+a393a77d0f622d1cb0338b37c3b3e12af16d9721b22058db16f81fb3424bcae1  rundiff-extension-firefox-0.7.0.zip  (128.9 KiB, 43 files)
+```
+
+Later commits on the branch change only docs and test scripts. Those files are not packaged, so the sums stay the same; `package.js` prints them again to confirm.
+
+What changed since 0.4.0:
+- **0.5.0** — toggles on Actions run lists and workflow pages: select one run (Analyze, Previous success, Saved baseline, Set as baseline) or two (Compare, Swap). Opt-in matrix check (Settings), reading workflow files from raw.githubusercontent.com as data.
+- **0.6.0** — the same toggles on a pull request's Checks tab, on GitHub Actions runs only.
+- **0.7.0** — a first-use guide in the popup (closed until asked) and the settings page; a settings label that names everything it controls; a contrast fix for the toggle; no horizontal scrolling in the popup.
+
+0.5.0 and 0.6.0 were steps on the branch. Each was built and checked but never published, and no package carries those numbers outside this branch. 0.7.0 is the first candidate after 0.4.0, which is not to be published ([below](#040-after-the-merge--why-main-gives-different-bytes)).
+
+### GitHub Release (draft, for the owner)
+
+The tag goes on the commit that is merged into `main`, not on this branch. If the merge changes `src/`, the packaged bytes change too. Then rebuild, record the new sums here, and raise the version if 0.7.0 was already handed out.
+
+- Tag: `extension-v0.7.0` (separate from the app's `vX.Y.Z` tags; existing tags are never moved).
+- Title: `RunDiff extension 0.7.0`
+- Files: the two ZIPs and `SHA256SUMS.txt` from `node extension/scripts/package.js`.
+- Notes:
+
+> Browser extension for GitHub Actions run pages, run lists, and a pull request's Checks tab. Not in any store yet: install it unpacked ([docs/extension/INSTALL.md](INSTALL.md)). Chrome and Edge: unzip `rundiff-extension-chrome-0.7.0.zip` and choose **Load unpacked**. Firefox: `about:debugging` → **Load Temporary Add-on** (unsigned, removed when Firefox closes).
+>
+> Public repositories only; anonymous GitHub API (60 requests an hour per IP); no sign-in, cookies, tokens, or analytics. Checked in Chrome 159 and Firefox 162 (see VALIDATION.md); Edge 159 was last checked with 0.4.0.
+>
+> SHA-256: see `SHA256SUMS.txt`.
 
 ## 0.4.0 after the merge — why main gives different bytes
 

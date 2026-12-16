@@ -8,7 +8,10 @@ Versions of the extension are independent of the web app's versions.
 | 0.2 In-page analysis | panel after an explicit click: this run, median, difference and %, coverage, largest changes, failure facts, warnings; Open full investigation, Compare with previous, Copy Markdown, Copy share link, Retry, Close; chart of up to 5 earlier runs + this run + median with a screen-reader summary | done, checked in Chrome |
 | 0.3 Baseline | Set as baseline, Compare with saved baseline, Swap, Clear; warnings for a different repository, workflow, or branch; `storage.session` only | done, checked in Chrome |
 | 0.4 Convenience | context menu on run links; command "Analyze the current run" (no default key); Escape closes the panel; settings page | done; menu and command are unit-tested only (native menus and shortcuts cannot be driven by the browser checks) |
-| 0.5 Next (not started) | buttons on Actions run lists; RunDiff in the pull request Checks tab (experimental, behind a setting). Done meanwhile: a Firefox check of 17 scenarios; store screenshots and promo images | proposed |
+| 0.5 Run lists | a select toggle beside each run on Actions run lists and workflow pages; one run: Analyze, Previous success, Saved baseline, Set as baseline; two: Compare, Swap. Opt-in matrix check | done, checked in Chrome and Firefox |
+| 0.6 Pull request Checks | the same toggles on the Checks tab, GitHub Actions runs only; other CI services untouched; no run ID guessed from text. Shown with the same "Show RunDiff on GitHub" setting, not a separate one | done, checked in Chrome and Firefox |
+| 0.7 First use and design | a guide in the popup (closed until asked) and settings; label, contrast, popup width fixes | done; release candidate |
+| Next | store submission (owner); a screenshot of the run-list toggles; Edge check of 0.7.0 | proposed |
 
 ## Not planned
 

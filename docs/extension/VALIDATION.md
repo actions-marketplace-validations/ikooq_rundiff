@@ -1,6 +1,65 @@
 # Extension validation
 
-What was checked, how, and what was not. Date: 2026-12-16. Extension 0.4.0 built from branch `feat/browser-extension`.
+What was checked, how, and what was not. The newest round is first; the sections after it are the 0.4.0 round.
+
+## Release candidate 0.7.0 (2026-12-16)
+
+Build: `extension/dist` from branch `feat/extension-next`, version 0.7.0. Each kind of evidence below is labelled with what it actually proves.
+
+### What kind of check each result is
+
+| Kind | What it proves | What it does not |
+| --- | --- | --- |
+| **Real browser, live API** | The add-on in a real browser, on real github.com pages, sending its own anonymous requests to the real GitHub API | Nothing about other browsers or versions |
+| **Real browser, recorded API answers** | The add-on in a real browser on real github.com pages. Its API requests are intercepted and answered with the same GET made through `gh api` and cached (real GitHub data, not invented). Headers it sent are checked | That the live API accepts those requests from the browser (covered by the live runs) |
+| **Controlled fault** | The add-on's handling of a rate limit (GitHub's 403 with `x-ratelimit-remaining: 0`) or a network failure, produced by the same interception | GitHub's exact live error bodies at that moment |
+| **Unit test** | Logic in Node with fakes (URL rules, messages, worker, panel, view model, build) | Anything about a browser |
+| **Not checked** | — | — |
+
+### Results
+
+| Area | Chrome 159 | Edge 159 | Firefox 162 | Kind |
+| --- | --- | --- | --- | --- |
+| Install, worker start, no console errors | pass | not checked this round | pass | real browser |
+| Run page button, panel, Escape, focus | pass | not checked this round | pass | real browser (Chrome: recorded answers; Firefox: live API) |
+| Earlier runs, Previous success, Saved baseline, Swap, Clear | pass | not checked this round | pass (Swap not in the Firefox list) | as above |
+| Failed run: first failed job and step | pass | not checked this round | pass | as above |
+| Run list: toggles, one/two selected, Compare, Swap, Clear, keyboard selection | pass (18 of 18 in `run-list-qa.js`) | not checked this round | pass (scenario 18) | Chrome: recorded answers; Firefox: live API |
+| PR Checks tab: toggles only on Actions runs (6 of 9 suites; Netlify, Codecov, pkg.pr.new none), failed Lint step | pass | not checked this round | pass (scenario 19) | as above |
+| SPA navigation (Turbo), Back and Forward, list page 2 | pass | not checked this round | pass | real browser |
+| Popup: first-use guide closed until asked, validation of a pasted link | pass (scenario 24) | not checked this round | pass (scenario 10) | real browser |
+| Settings: hide and restore live (button and toggles) | pass | not checked this round | not in the Firefox list | real browser |
+| Clipboard (Copy Markdown, share link) | pass | not checked this round | pass, read back | real browser |
+| Context menu items | not checked (DevTools cannot open native menus); unit tests | not checked | pass (native menu read over Marionette) | Firefox: real browser |
+| Keyboard command | not checked; unit tests | not checked | pass (Alt+Shift+Y assigned as a user would) | Firefox: real browser |
+| Extension reload or update while tabs are open: old copy removes itself | pass | not checked this round | not checked | real browser |
+| Worker restart during an analysis ("interrupted", Retry) | pass | not checked this round | not checked | real browser |
+| Rate limit, network failure | pass | not checked this round | rate limit seen once live (earlier round) | controlled fault |
+| Concurrency: a new request replaces the old (Swap, mode switch); Clear while an analysis runs | pass (run-list 5, 6; browser-qa 11, 14) | not checked this round | not checked | real browser + unit tests |
+| Messages posted by a web page are ignored (scenario 27) | pass | not checked this round | not checked | real browser + unit tests |
+| Unsupported URLs (other sites, non-run GitHub pages, pasted bad links) | pass | not checked this round | pass | real browser + unit tests |
+| GitHub markup change (renamed list marker): skipped safely | pass | not checked this round | not checked | real browser, page altered by the test |
+| Large pages (25-row list, 9-suite Checks tab); performance | pass (below) | not checked this round | not checked | real browser |
+| 1000 px and 390 px wide; dark theme | pass | not checked this round | pass (widths) | real browser |
+
+Totals: Chrome `browser-qa.js` 33 pass, 0 fail, 2 not checked (30, 31); `run-list-qa.js` 18 of 18; 113 API requests, 0 with credentials, 0 to other hosts. Firefox `firefox-qa.js` 19 of 19, live API, about 41 anonymous requests. Unit tests: 70 extension, 377 in the whole suite.
+
+**Edge, not checked this round:** on this machine Edge 159 exits at once, with no output, when started with a temporary profile, even from its versioned folder. A browser update is staged (folders 158 and 159 side by side). The person's running Edge was not touched. The last Edge result is for 0.4.0: 33 pass, 0 fail, 2 not checked. Edge uses the same Chromium package as Chrome; rerun `node extension/scripts/browser-qa.js --browser edge` and `run-list-qa.js --browser edge` once Edge restarts after its update.
+
+### Performance (Chrome 159, `node extension/scripts/perf.js`, 5 rounds, median)
+
+CPU time spent in the extension's own code (V8 sampling profiler, 0.1 ms interval, self time of the extension's scripts), from navigation start to 2.5 s after load:
+
+| Page | 0.4.0 | 0.7.0 |
+| --- | --- | --- |
+| Run page (button) | 2.16 ms | 2.30 ms |
+| Run list, 25 rows (25 toggles) | 0.61 ms (adds nothing) | 3.37 ms |
+| PR Checks tab, 9 suites (6 toggles) | 0.55 ms (adds nothing) | 1.77 ms |
+| Run list, rows replaced 10 times (as GitHub's refresh does) | 0.56 ms | 13.34 ms in all, about 1.3 ms a refresh |
+
+Sizes: content script 120 KiB (0.4.0: 95 KiB), store ZIP 128.8 KiB. No API request on page load; no timers; work only on navigation and on mutations of one subtree, at most once per animation frame. Toggles are reused across refreshes, so a refresh only re-reads rows. These figures did not call for an optimization; the measurement is kept as a script so a later change can be compared.
+
+## 0.4.0 round (branch `feat/browser-extension`)
 
 ## How
 
