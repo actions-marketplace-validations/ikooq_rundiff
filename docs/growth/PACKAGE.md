@@ -23,7 +23,7 @@ Still open: P2–P9, P13, P14.
 | P1 | Publish article "Your GitHub Actions run got slower. Here is how to find where the time went." | DEV (canonical), with AI disclosure | [draft](../launch/articles/why-your-workflow-got-slower.md), cover [card](images/card-1200x630.png) | owner publishes from own DEV account | edit + yes |
 | P2 | Post in r/githubactions (after reading its sidebar) | Reddit | [DRAFTS.md §1](../launch/reddit/DRAFTS.md) | owner, rewritten in own words | yes |
 | P3 | Megathread entry in r/github | Reddit | [DRAFTS.md §2](../launch/reddit/DRAFTS.md) | owner | yes |
-| P4 | Answer GitHub Community discussion #215482 (matching matrix jobs across runs) — directly relevant, disclosed | GitHub Community | outline Q1 in [AUDIENCE-RESEARCH.md §4](AUDIENCE-RESEARCH.md) | owner writes | yes |
+| P4 | ~~Answer GitHub Community discussion #215482~~ — **withdrawn 2026-12-16**: the thread has an accepted answer and the asker shipped the fix ([drift#4](https://github.com/mopia123/drift/pull/4)); a reply now would be a late link drop | GitHub Community | [community/P4-215482.md](../launch/community/P4-215482.md) | — | no |
 | P5 | Answers without promotion: community #187614, #164672; Stack Overflow 79066332, 79747212 | GitHub Community, SO | outlines Q2, Q3, Q5, Q6 | owner writes (SO bans AI-drafted answers) | yes |
 | P6 | Social posts 1, 2, 4, 10 | LinkedIn / X / Bluesky — **which accounts do you have?** | [POSTS.md](../launch/linkedin/POSTS.md), video `rundiff-growth-private/videos/rundiff-15s-history.mp4` (local) | owner | accounts + yes |
 | P7 | Submit to console.dev and Changelog News | email / form | [DISTRIBUTION.md](DISTRIBUTION.md) cards | owner | yes |
