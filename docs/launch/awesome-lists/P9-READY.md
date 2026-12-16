@@ -2,6 +2,11 @@
 
 Re-checked on 2026-12-16 with `gh`. There is one PR per list, the author is disclosed, and the descriptions avoid marketing language.
 
+## Opened on 2026-12-16
+
+- https://github.com/SquadcastHub/awesome-sre-tools/pull/330
+- https://github.com/moimikey/awesome-devtools/pull/570
+
 ## Honest odds
 
 Both lists accept outside entries, but the maintainers merge rarely and in batches:

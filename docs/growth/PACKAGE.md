@@ -21,7 +21,9 @@ Everything posted under the owner's name must be **read, fact-checked and, where
 
 - **P8** Product Hunt + DevHunt — approved 2026-12-16 ([P8-READY.md](../launch/product-hunt/P8-READY.md)). Owner creates the Product Hunt personal account and signs in to DevHunt with GitHub in the built-in browser; the agent then fills the DevHunt free listing (no paid launch) and, after PH's one-week wait and a launch day chosen by the owner, the PH page. DevHunt done 2026-12-16: free page https://devhunt.org/tool/rundiff (logo, 3 screenshots, DevOps, Free) and the free launch queue (10,642 tools ahead; DevHunt's own estimate is a launch on 2031-12-09, so in practice a permanent nofollow page). Turned off DevHunt's default "answer questions with AI" under the owner's name and cleared its auto-drafted maker comment. Not done: paid launch, and DevHunt's offer to jump the queue by posting about DevHunt on X/LinkedIn (owner's call). Product Hunt: owner still to create the account.
 
-Still open: P3, P5, P9, P13, P14 (P4 withdrawn).
+- **P9** awesome-list PRs — approved and opened 2026-12-16 from `ikooq`: https://github.com/SquadcastHub/awesome-sre-tools/pull/330 and https://github.com/moimikey/awesome-devtools/pull/570 (one line each, author disclosed; forks `ikooq/awesome-sre-tools` and `ikooq/awesome-devtools` can be deleted once the PRs close). No follow-ups.
+
+Still open: P3, P5, P13, P14 (P4 withdrawn).
 
 ## Decisions
 
