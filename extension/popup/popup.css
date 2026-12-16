@@ -1,0 +1,27 @@
+/* Popup frame; the result itself uses panel.css. */
+:root { color-scheme: light dark; }
+html, body { margin: 0; background: #ffffff; }
+@media (prefers-color-scheme: dark) { html, body { background: #0d1117; } }
+.popup { width: 380px; min-height: 120px; background: var(--rd-bg); }
+.popup-head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--rd-border-muted); }
+.popup-head-text { flex: 1; min-width: 0; }
+.popup-head h1 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+.popup-tagline { margin: 0; color: var(--rd-muted); font-size: 12px; line-height: 16px; }
+.popup-content { padding: 14px 16px 16px; display: grid; gap: 12px; }
+.popup-content > p { margin: 0; color: var(--rd-muted); }
+.popup-run { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--rd-border-muted); border-radius: var(--rd-radius); background: var(--rd-subtle); }
+.popup-run-repo { font-weight: 600; overflow-wrap: anywhere; }
+.popup-run-meta { color: var(--rd-muted); font-size: 12px; }
+.popup-stack { display: grid; gap: 8px; }
+.popup-stack .rd-button { width: 100%; }
+.popup-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.popup-row .rd-button { flex: 1; }
+.popup-form { display: grid; gap: 6px; }
+.popup-form label { font-weight: 600; font-size: 13px; }
+.rd-input { width: 100%; min-height: 32px; padding: 5px 10px; font: 14px/20px var(--rd-font); color: var(--rd-fg); background: var(--rd-bg); border: 1px solid var(--rd-border); border-radius: var(--rd-radius); }
+.popup-hint { margin: 0; font-size: 12px; color: var(--rd-muted); }
+.popup-hint[data-tone="error"] { color: var(--rd-danger); }
+.popup-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.popup-links .rd-link { color: var(--rd-muted); }
+.popup-panel .rd-panel { border: 0; border-radius: 0; margin: -14px -16px -16px; }
+.popup-panel .rd-head { display: none; }
