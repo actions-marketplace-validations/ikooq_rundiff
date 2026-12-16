@@ -11,11 +11,13 @@ Final texts for the four posts in [PACKAGE.md](../../growth/PACKAGE.md) P6, upda
 - No hashtag spam. At most `#GitHubActions` on LinkedIn and X.
 - Do not ask for stars, likes or reposts. Reply to comments yourself.
 
+**Rule since 2026-12-16:** every post names RunDiff and puts its link first. LinkedIn, X and Bluesky build the link card from the first link, and a card for someone else's repository makes the post look like it is about that project.
+
 **Order:** one post every 2–3 days, so each gets its own replies.
 
 | Day | Post | Why first |
 | --- | --- | --- |
-| 1 | 1: elapsed vs sum | Pure fact; no product in the post, so it earns trust |
+| 1 | 1: elapsed vs sum | Published on LinkedIn 2026-12-16 |
 | 3 | 2: partial reruns | Same style; a second useful fact |
 | 5 | 4: the 15-s video | First post that shows the product |
 | 8 | 10: asking for runs where it did not help | Needs some readers first |
@@ -37,36 +39,38 @@ Final texts for the four posts in [PACKAGE.md](../../growth/PACKAGE.md) P6, upda
 >
 > Longer write-up with more real runs: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh
 
-**X / Bluesky** (X 211, Bluesky 252)
+**X / Bluesky** (X 252, Bluesky 261)
 
 ```
-306 jobs in one GitHub Actions run. Sum of their durations: ~2h50m. Wall time: 4m28s, because up to 262 ran at once.
+306 jobs in one GitHub Actions run add up to ~2h50m, but the run took 4m28s: up to 262 ran at once. The sum is runner time; wall time is what a PR waits for.
 
-When someone says "CI got slower", ask: runner time or waiting time?
-
-https://github.com/actions/setup-python/actions/runs/47980032370
+RunDiff compares wall time and shows the overlap, for any public run: https://ikooq.github.io/rundiff/
 ```
 
-Likely question: "How was the sum computed?" From the jobs API, `completed_at − started_at` per job, summed. Billable minutes are different again: rounded up per job, with multipliers for Windows and macOS.
+Likely question: "How was the sum computed?" From the jobs API, `completed_at − started_at` per job, summed; RunDiff itself does not show this sum. Billable minutes are different again: rounded up per job, with multipliers for Windows and macOS.
 
 ## Post 2: partial reruns
 
 **LinkedIn**
 
-> Attempt 2 of a GitHub Actions run looked 11 seconds faster than attempt 1.
-> Seven of its eight jobs had exactly the same durations, to the second.
+> RunDiff compares a GitHub Actions run with earlier runs and shows which jobs and steps changed. Free and open source, runs in the browser:
+> https://ikooq.github.io/rundiff/
 >
-> "Re-run failed jobs" runs only some jobs again; the others are carried over with their earlier timing. Compare attempt 2 of one run with attempt 1 of another, and you are mixing old and new data. Put /attempts/N in the URL when you compare.
+> One trap it warns about: reruns. Attempt 2 of an actions/runner run finished 11 seconds sooner than attempt 1. But seven of its eight jobs had exactly the same durations, to the second. Only one job ran again; the other seven were carried over from attempt 1. And attempt 2 ended cancelled, so it was not faster at all.
+>
+> When you compare the two attempts in RunDiff, it says that a rerun may contain only selected jobs and that a cancelled run's shorter time is not a speedup, and its replay marks the carried-over jobs as finished before the attempt started.
 >
 > The run: https://github.com/actions/runner/actions/runs/47853886128/attempts/2
 
-**X / Bluesky** (X 197, Bluesky 197)
+**X / Bluesky** (X 227, Bluesky 236)
 
 ```
-A rerun of a GitHub Actions run looked 11 s faster. But 7 of its 8 jobs had the same durations to the second: carried over from attempt 1, not rerun.
+A GitHub Actions rerun looked 11 s faster. But 7 of its 8 jobs had the same durations to the second: carried over, not rerun.
 
-Comparing timings? Pin /attempts/N in the URL.
+RunDiff warns about partial reruns when you compare runs. Free, open source: https://ikooq.github.io/rundiff/
 ```
+
+RunDiff's own warnings, as quoted in [CASES.md §5](../../growth/CASES.md): "Rerun attempts may contain only selected jobs …" and "The candidate run did not succeed (cancelled), so its shorter time is not a speedup."
 
 ## Post 4: the 15-second video
 
@@ -99,18 +103,20 @@ The first-person line from the old draft ("I paste its URL…") is gone: it desc
 
 ## Post 10: asking for runs where it did not help
 
+Already names RunDiff with its link first, so the card shows RunDiff. Only the opening line changed.
+
 **LinkedIn**
 
-> I'm looking for GitHub Actions runs where RunDiff did *not* help.
+> RunDiff (https://ikooq.github.io/rundiff/) shows where a GitHub Actions run spent its time, compared with earlier runs. I'm looking for runs where it did *not* help.
 >
-> If you have a public run that surprised you (slow, flaky, failed), paste it into https://ikooq.github.io/rundiff/ and tell me what you still had to open GitHub for. There is a short form for that: https://github.com/ikooq/rundiff/issues/new?template=investigation-feedback.md
+> If you have a public run that surprised you (slow, flaky, failed), paste it in and tell me what you still had to open GitHub for. There is a short form for that: https://github.com/ikooq/rundiff/issues/new?template=investigation-feedback.md
 >
 > Honest "it didn't help" reports are the most useful ones.
 
-**X / Bluesky** (X 186, Bluesky 250)
+**X / Bluesky** (X 182, Bluesky 246)
 
 ```
-I'm looking for GitHub Actions runs where RunDiff did NOT help. Paste a public run into https://ikooq.github.io/rundiff/ and tell me what you still had to open GitHub for: https://github.com/ikooq/rundiff/issues/new?template=investigation-feedback.md
+Looking for GitHub Actions runs where RunDiff did NOT help. Paste a public run into https://ikooq.github.io/rundiff/ and tell me what you still had to open GitHub for: https://github.com/ikooq/rundiff/issues/new?template=investigation-feedback.md
 ```
 
 ---
