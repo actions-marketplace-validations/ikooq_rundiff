@@ -65,11 +65,19 @@ Analyze GitHub Actions runs of public repositories on their GitHub run pages: co
 | Asset | Size | Status |
 | --- | --- | --- |
 | Icon | 128×128 (artwork about 96×96 on a transparent margin) | `extension/icons/icon-128.png` |
-| Screenshots | 1280×800, 1–5 | to make from the browser checks: (1) history panel on a run, light; (2) failed run with "What failed first"; (3) saved baseline comparison; (4) dark theme; (5) popup with a pasted link. Crop at 1280×800; no fake data. |
+| Screenshots | 1280×800, 5 | ready in [`store/`](store/), made by `node extension/scripts/store-screenshots.js` from real public runs (Chrome 159, signed out, 1600×1000 page captured at 0.8 scale; nothing edited) |
 | Small promo tile | 440×280 | not made yet |
 | Marquee | 1400×560 | optional; not made |
 
-Screenshots must show real public runs; do not show GitHub's logo larger than it appears on the page, and do not add text implying GitHub endorsement.
+Upload order and captions (captions are for the listing text, not drawn on the images):
+
+1. `1-earlier-runs.png` — This run against the median of earlier successful runs, with the largest job and step changes.
+2. `2-failed-run.png` — A failed run: the first observed failed job and step, next to the timing change.
+3. `3-saved-baseline.png` — Save one run as a baseline and compare any other run with it.
+4. `4-previous-success-dark.png` — Compare with the previous successful run; follows GitHub's dark theme.
+5. `5-failed-run-dark.png` — The failed-run view in the dark theme.
+
+Regenerate them after UI changes: `node extension/scripts/build.js && node extension/scripts/store-screenshots.js`. Screenshots must show real public runs; do not show GitHub's logo larger than it appears on the page, and do not add text implying GitHub endorsement.
 
 ## Support and links
 

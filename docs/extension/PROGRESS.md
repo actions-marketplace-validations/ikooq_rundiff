@@ -14,6 +14,6 @@
 ## Open
 
 - Real Firefox test (not installed here).
-- Store screenshots at 1280×800 and a 440×280 promo tile.
+- A 440×280 promo tile (store screenshots at 1280×800 are in `store/`).
 - Stage 0.5 (run lists, pull request Checks tab).
 - Owner decisions: merge, store accounts, publication.
