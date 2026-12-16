@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { compareRuns } from '../../src/core/compare.js';
 import { analyzeHistory } from '../../src/core/history.js';
 import {
-  countOutcomes, describeParallelism, describeSpread, investigateHistory, investigatePair, rankChanges, rankHistoryChanges,
+  countOutcomes, describeCacheSteps, describeHistoryCacheSteps, describeParallelism, describeSpread, investigateHistory, investigatePair,
+  isCacheStep, rankChanges, rankHistoryChanges,
 } from '../../src/core/investigation.js';
 
 const at = seconds => new Date(Date.UTC(2026, 11, 1) + seconds * 1000).toISOString();
@@ -137,4 +138,35 @@ test('a history names the step that differs most from its own median', () => {
   // Older history results without steps still rank their jobs.
   const old = { ...history, jobs: history.jobs.map(({ steps: _, ...rest }) => rest) };
   assert.deepEqual(rankHistoryChanges(old).items.map(item => item.largestStep), [null, null, null]);
+});
+
+test('a cache step is noted when it took almost no time on one side and a while on the other', () => {
+  const steps = (cache, restore, small, saved, post, failed, partial) => [step('Cache deps', 0, cache), step('Restore cache', 0, restore),
+    step('Cache docs', 0, small), step('Save cache', 0, saved), step('Post Cache deps', 0, post),
+    step('Cache tools', 0, failed[0], failed[1]), step('Cache wheels', 0, partial)];
+  const baseline = run(1, [job('build', 0, 300, { steps: steps(80, 1, 5, 60, 0, [80, 'success'], 80) }), job('dup', 0, 9), job('dup', 0, 9)]);
+  const candidate = run(2, [job('build', 0, 300, { steps: steps(0, 40, 0, 0, 90, [0, 'failure'], 3) }), job('dup', 0, 9), job('dup', 0, 9)]);
+  // Noted either way; not when the long side is short, the step saves or runs after the job, it failed, or it still took 3 s.
+  assert.deepEqual(describeCacheSteps(compareRuns(baseline, candidate)).map(item => [item.job, item.name, item.baselineMs, item.candidateMs, item.empty]), [
+    ['build', 'Cache deps', 80000, 0, 'candidate'], ['build', 'Restore cache', 1000, 40000, 'baseline'],
+  ]);
+  assert.equal(investigatePair(compareRuns(baseline, candidate)).cache.length, 2);
+  assert.deepEqual(describeCacheSteps(compareRuns(baseline, baseline)), []);
+});
+
+test('only step names that restore a cache count; the workflow is never read', () => {
+  // Names seen in public workflows: steps that restore a cache, and steps that build, save, clean, or report on one.
+  for (const name of ['Cache', 'Rust Cache', 'Restore Go build cache on pull requests', 'Cache Go build outputs on release branches',
+    'Run Swatinem/rust-cache@v2', 'Run actions/cache/restore@v4', 'Get mitmproxy cache', 'Setup Gradle caches']) assert.ok(isCacheStep(name), name);
+  for (const name of ['Post Cache', 'Save cache', 'Run actions/cache/save@v4', 'Clean up cache', 'Remove wheels from cache', 'Build dev cache',
+    'Generate Python cache key', 'Pre-cache Playwright MCP server in the background (Linux)', 'Run ./golangci-lint cache status', 'Run tests']) assert.ok(!isCacheStep(name), name);
+});
+
+test('a history notes a cache step against its median in earlier runs', () => {
+  const build = (cache, conclusion = 'success') => job('build', 0, 300, { steps: [step('Cache deps', 0, cache, conclusion)] });
+  const earlier = [run(5, [build(80)]), run(6, [build(70)])];
+  const [item] = describeHistoryCacheSteps(analyzeHistory(run(10, [build(0)]), earlier));
+  assert.deepEqual(item, { job: 'build', name: 'Cache deps', baselineMs: 75000, candidateMs: 0, empty: 'candidate', coverage: 2, sampleCount: 2 });
+  assert.deepEqual(describeHistoryCacheSteps(analyzeHistory(run(10, [build(0, 'failure')]), earlier)), [], 'a failed step is not read');
+  assert.deepEqual(investigateHistory(analyzeHistory(run(10, [build(0)]), [], { noBaselineReason: 'None.' })).cache, []);
 });

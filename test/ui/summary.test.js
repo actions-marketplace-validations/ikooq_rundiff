@@ -98,3 +98,28 @@ test('a spread under a second is described in words, never as milliseconds (AUDI
     'Compared with earlier runs: Shorter than the one timed earlier run. With so few runs, the range says little about normal variation.');
   for (const fact of [first(earlier([10, 18, 18, 18, 18])), first(earlier([18, 18, 18]))]) assert.doesNotMatch(fact, /\bms\b/);
 });
+
+test('a cache step that took almost no time is a possibility to check in its log, never a cause', () => {
+  const steps = (deps, restore, tools) => [step('Cache deps', 0, deps), step('Restore cache', 0, restore), step('Cache tools', 0, tools)];
+  const baseline = run(1, [job('build', 0, 100, { steps: steps(80, 1, 30) })]);
+  const candidate = run(2, [job('build', 0, 100, { steps: steps(0, 40, 1) })]);
+  const facts = text(summaryFacts(investigatePair(compareRuns(baseline, candidate)))).filter(fact => fact.startsWith('Cache step'));
+  assert.deepEqual(facts, [
+    'Cache step: build: "Cache deps" took under a second, against 1 m 20 s in the baseline. It may have found nothing to restore; its log says whether it did.',
+    'Cache step: build: "Restore cache" took 40 s, against 1 s in the baseline. In the baseline it may have found nothing to restore; that log says whether it did. 1 more cache step like this.',
+  ]);
+  const history = analyzeHistory(run(10, [job('build', 0, 300, { steps: [step('Cache deps', 0, 0)] })]),
+    [run(5, [job('build', 0, 100, { steps: [step('Cache deps', 0, 80)] })]), run(6, [job('build', 0, 100, { steps: [step('Cache deps', 0, 70)] })])]);
+  assert.ok(text(summaryFacts(investigateHistory(history))).includes(
+    'Cache step: build: "Cache deps" took under a second, against its median of 1 m 15 s from 2 of 2 earlier runs. It may have found nothing to restore; its log says whether it did.'));
+  const hits = analyzeHistory(run(10, [job('build', 0, 100, { steps: [step('Cache deps', 0, 80)] })]),
+    [run(5, [job('build', 0, 100, { steps: [step('Cache deps', 0, 1)] })])]);
+  assert.match(text(summaryFacts(investigateHistory(hits))).join('\n'), /against its median of 1 s from 1 of 1 earlier runs\. In at least half of those runs it may have found nothing to restore\.$/m);
+  assert.match(renderHistoryMarkdownSummary(history), /- \*\*Cache step:\*\* build: "Cache deps" took under a second/);
+
+  const hostile = '<img src=x onerror=alert(1)> cache';
+  const evil = (seconds) => run(seconds + 1, [job('build', 0, 100, { steps: [step(hostile, 0, seconds)] })]);
+  const comparison = compareRuns(evil(80), evil(0));
+  assert.match(renderMarkdownSummary(comparison), /Cache step/);
+  assert.ok(!renderMarkdownSummary(comparison).includes('<img') && !renderReport(comparison).includes('<img'));
+});
