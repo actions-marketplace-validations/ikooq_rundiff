@@ -2,6 +2,10 @@
 
 Rules re-read on 2026-12-16. Images are in [../../growth/images/](../../growth/images/).
 
+## Done on 2026-12-16
+
+- **DevHunt:** page https://devhunt.org/tool/rundiff and the free queue. The free queue does exist, but 10,642 tools are ahead, and DevHunt estimates the launch on 2031-12-09. Two default settings were changed: "Answer questions with AI while I'm away" (replies under the owner's name) is **off**, and the maker comment DevHunt drafted is cleared. It claimed people would "switch", which nobody said. DevHunt also offers to move the tool up the queue if the owner posts about DevHunt on X or LinkedIn. That is the owner's choice; the agent did not do it.
+
 ## What changed since the plan
 
 **DevHunt no longer has a free launch queue.** Its [FAQ](https://devhunt.org/faq) says listing a tool is free, and every tool gets a permanent page with a nofollow link. A *launch* (a week on the home page, a place in the newsletter, voting) costs $49, and "super boosts" cost $99–199. We do not pay for promotion, so on DevHunt RunDiff gets only the **free listing**. The earlier note ("~6-month free queue") is out of date.
