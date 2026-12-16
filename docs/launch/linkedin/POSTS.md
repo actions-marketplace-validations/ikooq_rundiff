@@ -1,6 +1,6 @@
 # Social posts — LinkedIn, X, Bluesky, Mastodon
 
-Drafts for the owner. Which accounts the owner has is not known yet; each post fits LinkedIn as written, and the **X/Bluesky** line is a ≤280-character version. Real runs are marked **[real]**, synthetic demos **[demo]**. Never ask for stars or reposts. Images are in [../../growth/images/](../../growth/images/) and [../videos/](../videos/).
+Drafts for the owner. Final texts of posts 1, 2, 4 and 10 (package item P6) are in [P6-READY.md](P6-READY.md). Which accounts the owner has is not known yet; each post fits LinkedIn as written, and the **X/Bluesky** line is a ≤280-character version. Real runs are marked **[real]**, synthetic demos **[demo]**. Never ask for stars or reposts. Images are in [../../growth/images/](../../growth/images/) and [../videos/](../videos/).
 
 All numbers measured 2026-12-16. Naming a third-party repository needs the owner's OK (marked ⚠).
 
@@ -41,7 +41,7 @@ All numbers measured 2026-12-16. Naming a third-party repository needs the owner
 
 **Audience:** anyone with GitHub Actions. **Hypothesis:** seeing paste → answer in 15 s converts better than text. **Media (local folder rundiff-growth-private/videos):** `rundiff-15s-history.mp4` (LinkedIn/X), `rundiff-15s-history.gif` (Bluesky/README).
 
-> When a GitHub Actions run suddenly takes much longer, I paste its URL into RunDiff. It finds the last five successful runs of the same workflow, shows whether this one is outside their range, and names the job and the step where the time went.
+> When a GitHub Actions run suddenly takes much longer, paste its URL into RunDiff. It finds the last five successful runs of the same workflow, shows whether this one is outside their range, and names the job and the step where the time went.
 >
 > Here: a nightly build that usually takes ~1 h ran for 5 h and was cancelled. One step accounts for +4 h 24 m. (It shows where, not why.)
 >
