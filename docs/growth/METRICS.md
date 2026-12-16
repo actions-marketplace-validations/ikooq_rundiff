@@ -19,6 +19,22 @@ Rules for reading this table:
 | 2026-12-30 | 14 | | | | | | | | | | | | | |
 | 2027-01-15 | 30 | | | | | | | | | | | | | |
 
+**Re-checked 2026-12-16, evening (`npm run metrics`):** same numbers. GitHub traffic still ends on **2026-12-13**, so it contains nothing from the publications of 12-16. The first data that can show their effect will come around 12-18/12-19.
+
+## Submissions and external pull requests (status 2026-12-16)
+
+| Item | Status | Result so far |
+| --- | --- | --- |
+| [awesome-sre-tools#330](https://github.com/SquadcastHub/awesome-sre-tools/pull/330) | open, 0 comments | — |
+| [awesome-devtools#570](https://github.com/moimikey/awesome-devtools/pull/570) | open, 0 comments | — |
+| [DevHunt page](https://devhunt.org/tool/rundiff) | listed, free queue (DevHunt estimates 2031) | no visible stats |
+| Changelog News | submitted (12-16), not in the feed yet | — |
+| console.dev | email sent (12-16, 15:33) | no reply yet |
+| Product Hunt | account @ikooq; nothing submitted | — |
+| LinkedIn / X / Bluesky post 1 | published 12-16 | post statistics need the owner's sign-in; not collected |
+
+**Name collisions seen in GitHub search:** `rundiff-hq/rundiff` (0 stars, created 2026-09) and `aman-abeb/rundiff` (an unrelated experiment tracker). Searching "rundiff" alone is ambiguous; posts should always say "RunDiff for GitHub Actions" and link the repository.
+
 ## Publications
 
 | Date checked | Publication | Views (if shown) | Reactions | Comments | Referrer visits in GitHub traffic | Notes |

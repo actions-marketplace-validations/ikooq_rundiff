@@ -30,3 +30,13 @@ Newest first. "Published" only after it is live with the owner's permission.
 5. Issue template "Investigation feedback" ([FEEDBACK.md](FEEDBACK.md)).
 
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
+
+
+## 2026-12-16 (evening): results check and the extension campaign
+
+- **Results:** 0 stars, 0 forks, 0 issues or PRs from others. GitHub traffic ends 12-13: 19 views from 5 unique visitors, all before the 12-16 publications. DEV: the 12-10 article has 5 reactions, the 12-16 article 0. Both awesome-list PRs are open without comments. No replies from console.dev or Changelog. **It is too early to judge any channel**; the first comparable data is due 12-19.
+- **Extension demo:** recorded on a real run (rust-analyzer 41367183126) in a temporary Chrome with the built extension. Outputs: a 15 s MP4, a vertical version, a GIF, a cover and screenshots. The recorder is [demo/record-extension.mjs](demo/record-extension.mjs).
+- **Matrix example re-checked in the public web app:** the pair 41257001362 → 41367183126 warns "2 jobs different matrix values … os: macos-14 → macos-15". The extension does not show this warning; only the web app does.
+- **Product Hunt:** the current launch guide does not state a waiting period for new accounts (the older help page did). Launches can be scheduled from tomorrow up to 30 days ahead. Nothing is submitted.
+- **New channels:** [CHANNELS-2.md](CHANNELS-2.md); materials in [channels-2/MATERIALS.md](../launch/channels-2/MATERIALS.md).
+- **Biggest barrier found:** the extension can only be installed by building from source. Proposal for the main developer: a release with the built folder as a ZIP.
