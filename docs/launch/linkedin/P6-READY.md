@@ -24,16 +24,18 @@ Final texts for the four posts in [PACKAGE.md](../../growth/PACKAGE.md) P6, upda
 
 ## Post 1: elapsed time vs the sum of jobs
 
-**LinkedIn**
+**Published on LinkedIn 2026-12-16** (https://www.linkedin.com/feed/update/urn:li:activity:7538857200824401920/). Lesson: a post with no product name left readers with a card for someone else's repository (LinkedIn previews the first link). Every post now names RunDiff and puts its link first, so the card shows RunDiff.
 
-> A GitHub Actions run in actions/setup-python has 306 jobs.
-> Add up their durations: about 2 h 50 min.
-> Wall time of the run: 4 min 28 s.
+**LinkedIn** (as published)
+
+> I build RunDiff, a free open-source page for GitHub Actions: paste a run URL and see which jobs and steps got slower than earlier runs. No sign-in, runs in the browser.
+> https://ikooq.github.io/rundiff/
 >
-> Up to 262 jobs ran at the same time. The sum is runner time; wall time is what a pull request waits for. When someone says "CI got slower", it is worth asking which of the two they mean.
+> One thing it keeps people from getting wrong: a run in actions/setup-python has 306 jobs. Their durations add up to about 2 h 50 min, but the run took 4 min 28 s from start to finish, because up to 262 jobs ran at the same time.
 >
-> The run: https://github.com/actions/setup-python/actions/runs/47980032370
-> Longer write-up on reading Actions timing: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh
+> The sum is runner time; wall time is what a pull request waits for. RunDiff never adds parallel jobs together: it compares wall time and shows how many jobs overlapped.
+>
+> Longer write-up with more real runs: https://dev.to/ikooq/your-github-actions-run-got-slower-here-is-how-to-find-where-the-time-went-9jh
 
 **X / Bluesky** (X 211, Bluesky 252)
 
