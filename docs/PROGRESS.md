@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · RunDiff Action 1.0.0 on the Marketplace
+
+- The owner published the `v1.0.0` release (tag on `0e4169d`) to the GitHub Marketplace. The release is no longer a draft and is marked Latest. The listing [RunDiff timing summary](https://github.com/marketplace/actions/rundiff-timing-summary) loads, and a Marketplace search for "rundiff" finds it.
+
 ## 2026-12-18 · docs follow the v1.0.0 tag
 
 - The owner tagged `v1.0.0` on `0e4169d` and recorded the three-repository check (PR 53). The pins in README, ACTION.md, INSTALL.md, the examples, and this repository's RunDiff workflow moved from `ac7578d` (v0.26.1) to `0e4169d`, the commit the three repositories ran. "Preview" was dropped for the Action, and `package.json` reads 1.0.0. The tag itself was not moved, so the files inside it still say 0.28.0 and preview. The Marketplace listing is the owner's step.

@@ -35,4 +35,4 @@ Action candidate checked on 2026-12-18 at `0e4169d` (web app v0.28.0).
 
 ## Publication
 
-The owner authorized Marketplace publication after validation. Confirm the agreement in GitHub and publish the tested commit as `v1.0.0`. Keep existing tags unchanged.
+Done on 2026-12-18. The owner published the `v1.0.0` release at 15:01 UTC, with the tag on `0e4169d`, to the GitHub Marketplace. The listing [RunDiff timing summary](https://github.com/marketplace/actions/rundiff-timing-summary) answers, and a Marketplace search for "rundiff" finds it. The listing shows the default branch's README, which starts with the web app; the Action is described further down and in [ACTION.md](ACTION.md).
