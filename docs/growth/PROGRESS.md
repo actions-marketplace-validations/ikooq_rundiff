@@ -30,3 +30,41 @@ Newest first. "Published" only after it is live with the owner's permission.
 5. Issue template "Investigation feedback" ([FEEDBACK.md](FEEDBACK.md)).
 
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
+
+
+## 2026-12-18: Product Hunt result and the extension ZIP
+
+- **Product Hunt (12-17):** 1 upvote, 2 followers, no comments besides the maker's, not featured. GitHub traffic shows 3 views from 3 visitors on 12-17 and no producthunt.com referrer. Verdict: a launch with no existing audience brings almost nothing; do not repeat it.
+- **GitHub:** first star (1). No forks, no outside issues or PRs. Most of the 12-16 views were RunDiff's own Actions run pages, likely our own checks.
+- **Bluesky:** 1 like on each post. DEV E1: 0 reactions. LinkedIn/X not checked (signed out).
+- **Extension ZIPs:** the main developer published [extension-v0.7.0](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0) with Chrome/Edge and Firefox ZIPs. Issue [#40](https://github.com/ikooq/rundiff/issues/40) now has the ZIP install steps; CAMPAIGN.md and A4 were updated (no build needed; the matrix check exists since 0.5 but is opt-in and off by default; run toggles on run lists and the Checks tab).
+- **Next:** 12-19 measurement, A2 on DEV 12-21, a new extension post about the ZIP (needs approval), and the owner's own answers in help threads (P20/P21), which reach people already asking.
+
+## 2026-12-17: Product Hunt maker comment
+
+The owner approved the drafted maker comment as is. The launch edit form no longer offers a first-comment field after scheduling, so it was posted as the first comment on the launch page; Product Hunt shows it pinned with the Maker badge. It asks for feedback, not votes.
+
+## 2026-12-16 (night): X, Bluesky and the Product Hunt schedule
+
+- **P15 complete:** [X](https://x.com/zlzllzzzllz/status/2133265252930203925) with the panel screenshot and [Bluesky](https://bsky.app/profile/ikooq.bsky.social/post/3n4sladosik2o) (text only) published after the owner signed in again.
+- **P17 scheduled:** the owner said "today"; Product Hunt schedules from the next day, so the launch is **2026-12-17 at 00:01 PT (13:01 Almaty)**. The date can still be changed in the draft. The first (maker) comment is empty and is the owner's to write; per the outline in [P17-READY.md](../launch/product-hunt/P17-READY.md) it asks for feedback, not votes. No video.
+- **Launch day rules:** no upvote requests anywhere, no extra accounts, no coordinated voting; share the page only as "feedback welcome".
+
+## 2026-12-16 (late): Package 2 approvals carried out
+
+The owner approved P15–P19.
+
+- **P19 published:** feedback issue [#40](https://github.com/ikooq/rundiff/issues/40) opened and pinned.
+- **P18 under moderation:** LibHunt already listed the repository ([libhunt.com/r/rundiff](https://www.libhunt.com/r/rundiff)); suggested the name RunDiff, the web app as website and the README as docs.
+- **P15:** LinkedIn post published with the real panel screenshot. X and Bluesky were signed out in the built-in browser; they wait for the owner to sign in. The X/Bluesky text now starts with "RunDiff extension preview:" to keep the rule that every post names RunDiff first (251/280 on X).
+- **P16 approved:** A4 waits for A2 (12-21) and A3; the issue link is filled in.
+- **P17 approved:** the launch date is still needed before the agent schedules the card.
+
+## 2026-12-16 (evening): results check and the extension campaign
+
+- **Results:** 0 stars, 0 forks, 0 issues or PRs from others. GitHub traffic ends 12-13: 19 views from 5 unique visitors, all before the 12-16 publications. DEV: the 12-10 article has 5 reactions, the 12-16 article 0. Both awesome-list PRs are open without comments. No replies from console.dev or Changelog. **It is too early to judge any channel**; the first comparable data is due 12-19.
+- **Extension demo:** recorded on a real run (rust-analyzer 41367183126) in a temporary Chrome with the built extension. Outputs: a 15 s MP4, a vertical version, a GIF, a cover and screenshots. The recorder is [demo/record-extension.mjs](demo/record-extension.mjs).
+- **Matrix example re-checked in the public web app:** the pair 41257001362 → 41367183126 warns "2 jobs different matrix values … os: macos-14 → macos-15". The extension does not show this warning; only the web app does.
+- **Product Hunt:** the current launch guide does not state a waiting period for new accounts (the older help page did). Launches can be scheduled from tomorrow up to 30 days ahead. Nothing is submitted.
+- **New channels:** [CHANNELS-2.md](CHANNELS-2.md); materials in [channels-2/MATERIALS.md](../launch/channels-2/MATERIALS.md).
+- **Biggest barrier found:** the extension can only be installed by building from source. Proposal for the main developer: a release with the built folder as a ZIP.
