@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · private vulnerability reporting on
+
+- At the owner's request, private vulnerability reporting was turned on for the repository; `GET /repos/ikooq/rundiff/private-vulnerability-reporting` returns `enabled: true`. SECURITY.md now points to it.
+
 ## 2026-12-18 · screen reader check by the owner
 
 - The owner ran Windows Narrator on the public demo through the start screen, a history, the replay, and an error, and reported no problem. The v1.0 accessibility criterion is met for Narrator; other screen readers were not tried ([VALIDATION.md](VALIDATION.md), [V1-CHECKLIST.md](V1-CHECKLIST.md)).

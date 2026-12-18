@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please do not put the details of a security problem in a public issue. Private vulnerability reporting is not turned on for this repository yet. Until it is, open an issue that says only that you have a security report, with no details, and the maintainer will arrange a private channel.
+Please report a security problem privately, through GitHub's [private vulnerability reporting](https://github.com/ikooq/rundiff/security/advisories/new) for this repository (Security tab, **Report a vulnerability**), not in a public issue.
 
 ## What RunDiff does with data
 

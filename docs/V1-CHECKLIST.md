@@ -26,7 +26,7 @@ Checked on 2026-12-18 at `main` `23b0b79` (v0.28.0).
 | Minimal, advanced, and Performance Guard workflows | Ready | [examples/](examples/): parsed, `actions: read` only, pinned to one full SHA, inputs checked against `action.yml` |
 | A real job summary | Ready | [examples/job-summary.md](examples/job-summary.md), from the current code on a real run |
 | Permissions and security notes | Ready | ACTION.md, [SECURITY.md](../SECURITY.md) |
-| Private vulnerability reporting | Off (checked through the API on 2026-12-18) | **Owner** can turn it on in the repository's security settings; then SECURITY.md can point to it |
+| Private vulnerability reporting | **On** (turned on 2026-12-18 at the owner's request; the API reports `enabled: true`) | SECURITY.md points to it |
 | Limits stated | Ready | ACTION.md: github.com only, `workflow_run` from the default branch, a `workflow_run` check cannot gate a pull request, no proxy support |
 | Two-factor authentication on the publishing account | Unknown | **Owner** checks in GitHub settings |
 | Marketplace Developer Agreement | Not accepted | **Owner**, on the first publish |
@@ -38,5 +38,5 @@ Checked on 2026-12-18 at `main` `23b0b79` (v0.28.0).
 1. Owner: three repositories with consent, each with a successful RunDiff run. Record them in VALIDATION.md.
 2. Repeat the public-run check on the candidate commit.
 3. A real screen-reader pass on the start screen, a pair result, a history, the replay, and an error.
-4. Owner: 2FA, the version-tag decision, and permission to publish.
+4. Owner: 2FA, the version-tag decision, and permission to publish. (Private vulnerability reporting is on.)
 5. Release from a tag on the candidate commit, with the Marketplace box ticked only after the owner says so.
