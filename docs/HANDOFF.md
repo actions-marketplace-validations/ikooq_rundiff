@@ -19,7 +19,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | | |
 | --- | --- |
 | Version | 0.28.0 (`package.json`); tag `v0.28.0` is on the commit that records its public check |
-| `main` | after v0.28.0: PR 50, the v1.0 release candidate materials ([V1-CHECKLIST.md](V1-CHECKLIST.md), tested example workflows, SECURITY.md), docs only; Checks and Pages passed. No release for it |
+| `main` | after v0.28.0: the v1.0 release candidate materials (PR 50), the public-run check repeated on current code (PR 51), and the extension 0.7.1 docs (PR 42, PR 52); Checks and Pages passed. No app release for these |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.28.0 shipped asset version `d04223e3f9bb` |
 | Action | preview, pinned by commit: `ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af` (v0.26.1). Not in the Marketplace; no `v1` tag |
 | Tests | 427 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |

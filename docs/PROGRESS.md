@@ -5,6 +5,7 @@ Newest first. Each entry says what is verified, not what is planned.
 ## 2026-12-18 · public runs checked again on current code ([PR 51](https://github.com/ikooq/rundiff/pull/51))
 
 - The public-run check now runs the shared analysis path and checks the default budget. On the 110 runs of 2026-12-15, at `72d6d50`, there was no unexplained result. Five network gaps gave results when analyzed again. The two exceeded budgets are real increases. See [PUBLIC-RUNS.md](PUBLIC-RUNS.md) and [V1-CHECKLIST.md](V1-CHECKLIST.md).
+- Merged as `6d6ff16` after PR 42 (README for the extension 0.7.1) landed on `main`; [Checks](https://github.com/ikooq/rundiff/actions/runs/50301193653) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50301193637) passed, 427 tests.
 
 ## 2026-12-18 · v1.0 release candidate materials, docs only ([PR 50](https://github.com/ikooq/rundiff/pull/50))
 
