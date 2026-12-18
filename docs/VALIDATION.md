@@ -20,6 +20,7 @@
   - `compare` of the same two runs as JSON on stdout: 1,580,000 against 1,540,000 ms, within budget, with that warning, and nothing on stderr;
   - `history --format html` of RunDiff's Checks run 50284027054 wrote a report with **Performance budget: Within budget** and no script.
 - Platforms: Windows locally, and Linux in CI through `npm test` on Node 22 and 24. Not run on macOS.
+- Merged as `27f0602`; [Checks](https://github.com/ikooq/rundiff/actions/runs/50286299570) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50286299751) passed. On `main` after the merge, `node scripts/rundiff.js --version` printed 0.27.0. `history` of that merge commit's own Checks run as JSON gave 36 s against a median of 32 s from 2 timed earlier runs, so **Not enough data** for the default 3, exit 0. The web app is unchanged (assets `de651b9c9f82`), and Pages does not serve `scripts/`.
 
 ## Performance budgets in the Action — 2026-12-18
 

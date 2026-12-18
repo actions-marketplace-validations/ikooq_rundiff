@@ -7,6 +7,8 @@
 - **Exit codes you can build on:** 0 written, 1 budget exceeded with `--fail-on-regression`, 2 wrong command line, 3 GitHub or a file unavailable.
 - No dependencies and no token needed for public runs. A `GITHUB_TOKEN` is sent to api.github.com only. Not published to npm.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/50286299570) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50286299751) passed on merge commit `27f0602` ([PR 48](https://github.com/ikooq/rundiff/pull/48)). On `main` after the merge, `node scripts/rundiff.js --version` printed 0.27.0. `history` of that merge commit's own Checks run as JSON gave 36 s against a median of 32 s from 2 timed earlier runs, so **Not enough data** for the default 3, exit 0. The web app is unchanged (assets `de651b9c9f82`), and Pages does not serve `scripts/`.
+
 ## v0.26.1: performance budgets in the GitHub Action
 
 - **The budget in CI:** the Action now judges every run against a performance budget and reports it in the job summary and the new `budget-result`, `change-percent`, and `sample-count` outputs. Set the limits with `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, and `max-duration-seconds`.

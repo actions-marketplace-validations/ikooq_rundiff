@@ -2,7 +2,7 @@
 
 For the next person or agent who works on RunDiff. Read this, then [AGENTS.md](../AGENTS.md), [README.md](../README.md), [CONTRACT.md](CONTRACT.md), and the newest entries of [PROGRESS.md](PROGRESS.md). You should not need any earlier conversation.
 
-Last updated 2026-12-18, for v0.26.1.
+Last updated 2026-12-18, for v0.27.0.
 
 ## What RunDiff is
 
@@ -18,8 +18,8 @@ Timing differences are observations. RunDiff never claims a cause.
 
 | | |
 | --- | --- |
-| Version | 0.26.1 (`package.json`); tag `v0.26.1` is on the commit that records its check |
-| `main` | the v0.26.1 check; Checks and Pages passed |
+| Version | 0.27.0 (`package.json`); tag `v0.27.0` is on the commit that records its check |
+| `main` | the v0.27.0 check; Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.26.0 shipped asset version `de651b9c9f82` |
 | Action | preview, pinned by commit: `ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af` (v0.26.1). Not in the Marketplace; no `v1` tag |
 | Tests | 422 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
@@ -61,6 +61,7 @@ Docs worth knowing: [PROGRESS.md](PROGRESS.md) (what was done and verified, newe
 ```
 npm run check     # syntax of every JavaScript file
 npm test          # all tests
+node scripts/rundiff.js --help   # the command line, docs/CLI.md
 npm run build     # dist/ as Pages serves it
 npm start         # http://127.0.0.1:4173 with a CSP header
 npm run metrics   # repository counts through gh; see METRICS.md

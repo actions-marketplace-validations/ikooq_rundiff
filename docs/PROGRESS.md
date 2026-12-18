@@ -6,6 +6,7 @@ Newest first. Each entry says what is verified, not what is planned.
 
 - `node scripts/rundiff.js history|analyze|compare` gives the web app's analysis, the matrix warning, and the performance budget as text, JSON, Markdown, or HTML. Results go to stdout and messages to stderr. Exit codes: 0, 1 (budget exceeded with `--fail-on-regression`), 2 (usage), 3 (unavailable). No token is needed for public runs; a token goes to api.github.com only. See [CLI.md](CLI.md).
 - 11 tests, including the real entry point in a child process. Checked on real rust-analyzer and RunDiff runs. 422 tests pass.
+- Merged as `27f0602`; [Checks](https://github.com/ikooq/rundiff/actions/runs/50286299570) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50286299751) passed, and the CLI was run on `main` after the merge.
 
 ## 2026-12-18 · v0.26.1 performance budgets in the Action ([PR 46](https://github.com/ikooq/rundiff/pull/46))
 
