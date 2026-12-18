@@ -216,7 +216,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29 # v0.20.1
+      - uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
 ```
 
 It also judges a performance budget (an increase of more than 25 % and 30 s against at least 3 earlier runs, by default) and reports it in the summary and in the `budget-result` output. It never fails the step unless you set `fail-on-regression: 'true'`; see [docs/ACTION.md](docs/ACTION.md#performance-budget).
