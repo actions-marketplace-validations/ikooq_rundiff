@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · v0.26.0 performance budgets, preview ([PR 44](https://github.com/ikooq/rundiff/pull/44))
+
+- `src/core/budgets.js` judges a history or a two-run comparison against a budget, with five results: within budget, exceeded, not enough data, not comparable, unavailable. It never treats an unknown time as 0, never divides by zero, and never blocks anything unless `failOnRegression` is chosen. A failed, cancelled, or rerun candidate, or another workflow, is not comparable.
+- Shown on the page when the link carries a budget, and in the Markdown and HTML exports. The Action and the command line come next. 408 tests pass; mutations of the engine caught 16 of 16. See [VALIDATION.md](VALIDATION.md).
+
 ## 2026-12-18 · v0.25.1 one analysis path and a parity test ([PR 43](https://github.com/ikooq/rundiff/pull/43))
 
 - The web app and the Action compose results through `src/core/analysis.js`. A parity test runs the web app's path, the Action, and the extension on 10 shared scenarios and requires the same Markdown and numbers; see [COMPATIBILITY.md](COMPATIBILITY.md).

@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.26.0: performance budgets (preview)
+
+- **Say how much slower is too slow:** add `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, or `max-duration-seconds` to a RunDiff link. The result shows whether the run stayed within that budget, with the numbers and the limits applied.
+- **Honest about what cannot be judged:** a failed, cancelled, or rerun run, or another workflow, is **Not comparable**. An unknown time or too few earlier runs is **Not enough data**. Neither is treated as faster or slower.
+- Also in the Markdown and HTML exports. The page never blocks anything, and a budget is a limit, not a cause.
+
 ## v0.25.1: one analysis path for every product
 
 - **The same result everywhere:** the web app and the GitHub Action now compose their results through one module. A test runs the web app, the Action, and the browser extension on the same ten scenarios and requires the same numbers and summary. [COMPATIBILITY.md](COMPATIBILITY.md) lists what may differ, such as the web app's matrix warning.

@@ -22,7 +22,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | `main` | after v0.25.0: PR 36, the browser extension 0.4.0 in `extension/`, not published to any store; Checks and Pages passed. No app release for it: the web app and Pages are unchanged |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.25.0 shipped asset version `68e8b12abf06` |
 | Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
-| Tests | 389 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
+| Tests | 408 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break

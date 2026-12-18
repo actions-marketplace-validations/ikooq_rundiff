@@ -6,7 +6,7 @@ import { describeStatus, statusText } from "./status.js";
 import { normalizePublicRunUrl } from "./share.js";
 import { stoppedEarly } from "../core/outcome.js";
 import { investigateHistory } from "../core/investigation.js";
-import { figure, historyWarnings, renderDifferentJobs, renderFailures, renderStandsOut } from "./sections.js";
+import { figure, historyWarnings, renderBudget, renderDifferentJobs, renderFailures, renderStandsOut } from "./sections.js";
 
 function renderRunAlone(history, uid) {
   const jobs = history.jobs.slice(0, 10);
@@ -21,6 +21,7 @@ function renderRunAlone(history, uid) {
     ]),
     renderFailures(history.candidate, uid),
     renderStandsOut(investigateHistory(history), uid),
+    renderBudget(history.budget, uid),
     historyWarnings(history.warnings ?? []),
     h("h3", { text: "Jobs in this run" }),
     h("p", { className: "note", text: "Unsuccessful jobs first, then the longest. Without a baseline, a long job is not necessarily unusual. Parallel job times are not summed." }),
@@ -110,6 +111,7 @@ export function renderHistory(history, { uid, onReplay = null }) {
       h("ol", { className: "history-points" }, points),
     ]),
     h("p", { className: "note", text: "The median helps show normal variation. An observed difference is not a diagnosis or proof of a regression. Parallel job times are not summed." }),
+    renderBudget(history.budget, uid),
     historyWarnings(warnings),
     h("h3", { text: "Jobs with the largest measured changes" }),
     h("p", { className: "note", text: "Each job median uses only matching, uniquely named jobs with known durations. Coverage is shown per row." }),

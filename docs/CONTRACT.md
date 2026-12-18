@@ -276,6 +276,19 @@ Additive, except for the wording of the messages below.
 - `src/github/run-url.js` holds `parseRunUrl`, and `src/github/errors.js` holds `githubError`. `src/samples/synthetic.js` holds `SYNTHETIC_REPOSITORY` and `isSyntheticDemoUrl`. `client.js` and `demo.js` still export these names, as declarations.
 - Allowed differences between products: [COMPATIBILITY.md](COMPATIBILITY.md).
 
+## Performance budgets (v0.26.0)
+
+- `src/core/budgets.js`: `normalizeBudget(input)` checks `{ maxIncreasePercent (0–10000), minIncreaseSeconds (0–604800), minimumSamples (1–5, whole), maxDurationSeconds (1–3024000), failOnRegression }`. Numbers may be strings; an empty value turns a limit off; unknown keys throw `BudgetError`. Defaults: 25, 30, 3, off, false.
+- `evaluateBudget(result, budget, { unavailableReason })` takes what `analyzeHistory` or `compareRuns` returned, or null. It returns plain data: `{ result, exceeded, shouldFail, reason, measurements: { mode, candidateMs, baselineMs, changeMs, changePercent, sampleCount }, limits, checks: [{ name, status, detail }], warnings }`.
+- `result` is one of `within_budget`, `budget_exceeded`, `insufficient_data`, `not_comparable`, `unavailable`.
+  - `not_comparable`: the run is not a completed success, is attempt 2 or later, the baseline run did not succeed, or the two runs have different workflow IDs.
+  - `insufficient_data`: a needed time is unknown, or there are fewer timed earlier runs than `minimumSamples`. A pair counts as one.
+  - An increase exceeds the budget only when it is larger than both limits that are set. A zero baseline gives no percentage, and any increase from it is larger than any percentage.
+  - `maxDurationSeconds` needs only the run's own time.
+  - `shouldFail` is true only for `budget_exceeded` with `failOnRegression`.
+- `RESULT_LABELS`, `describeLimits(limits)`, `BUDGET_NOTE`; `budgetRows(evaluation, describeLimits)` in `src/ui/format.js`. `renderBudgetMarkdown` (`src/io/markdown.js`) and `renderBudgetHtml` (`src/io/report.js`). The Markdown summaries and HTML reports add the section when the result carries `budget`.
+- The page: `parseBudgetParams(search)` in `src/ui/budget-params.js` reads `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, and `max-duration-seconds`. With any of them, `src/main.js` adds `budget` to every result, and the pair and history views show a **Performance budget** section. A refused budget is said in a notice.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

@@ -12,7 +12,7 @@ import { stoppedEarly } from "../core/outcome.js";
 import { investigatePair } from "../core/investigation.js";
 import { h } from "./dom.js";
 import { matchesRun, validateCandidateUrl, validateUrls } from "./form-check.js";
-import { figure, renderDifferentJobs, renderFailures, renderRun, renderStandsOut, renderWarnings } from "./sections.js";
+import { figure, renderBudget, renderDifferentJobs, renderFailures, renderRun, renderStandsOut, renderWarnings } from "./sections.js";
 import { renderHistory } from "./history-view.js";
 import { createJobsView } from "./jobs-view.js";
 import { createReplayView } from "./replay-view.js";
@@ -513,6 +513,7 @@ export function mountApp(root, callbacks = {}) {
       renderDifferentJobs(state.comparison.differentJobs, uid),
       renderFailures(state.comparison.candidate, uid),
       renderStandsOut(investigatePair(state.comparison), uid),
+      renderBudget(state.comparison.budget, uid),
       replay.section(),
       renderWarnings(state.comparison, uid),
       jobs.section(state.comparison),

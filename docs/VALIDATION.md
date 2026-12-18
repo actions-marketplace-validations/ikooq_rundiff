@@ -1,5 +1,26 @@
 # RunDiff validation record
 
+## Performance budgets — 2026-12-18
+
+- `test/core/budgets.test.js` covers the engine. Cases:
+  - settings: defaults, strings, empty values, and invalid or unknown keys;
+  - increases over one limit only, exactly at either limit, and faster runs;
+  - failing only on request; too few timed earlier runs; unknown times;
+  - failed, cancelled, rerun, and different-workflow runs;
+  - a pair counted as one sample; a zero baseline; the maximum duration; warnings; unavailable; and a JSON round trip.
+- Mutations of `src/core/budgets.js` caught: 16 of 16. Two survived at first; boundary cases for each limit alone were added.
+- `test/integration/budget-render.test.js`:
+  - Markdown and HTML show Unknown, never 0;
+  - imported text is escaped in both;
+  - exports carry the section only with a budget;
+  - link parameters are read and checked.
+- `test/ui/history.test.js`: the section in history and pair results, and none without a budget.
+- Local server in the browser:
+  - `?max-increase-percent=25&min-increase-seconds=30&minimum-samples=3` with the offline **Five-run history** showed **Performance budget: Budget exceeded**, 8 m against 4 m 20 s, +3 m 40 s (+84.6%), 5 timed earlier runs, and no request;
+  - at 390 px no element was wider than the page;
+  - `?minimum-samples=9` showed the notice `The budget in this link cannot be used: minimum-samples must be a whole number from 1 to 5…`.
+- `npm test` 408/408; the extension builds and checks, and its 70 tests pass. It imports the Markdown module, which now imports the engine.
+
 ## One analysis path and a parity test — 2026-12-18
 
 - `test/integration/compatibility.test.js`, 10 scenarios on one GitHub double (`test/fixtures/compat/github.js`, made-up data):
