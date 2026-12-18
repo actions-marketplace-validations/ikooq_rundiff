@@ -145,12 +145,12 @@ test('a shared link fills the form and says nothing is requested until the reade
     const [, candidate] = urlInputs(root);
     assert.equal(candidate.value, runUrl(5));
     assert.equal(note.hidden, false);
-    assert.equal(note.textContent, 'Filled in from a shared link. Nothing is requested from GitHub until you choose Analyze history.');
+    assert.equal(note.textContent, 'Filled in from a shared link. Nothing is requested from GitHub until you choose Analyze run.');
     assert.ok(candidate.getAttribute('aria-describedby').split(' ').includes(note.id));
     assert.deepEqual(calls, []);
     // Once an analysis starts, the note has done its job and does not come back.
     const form = find(root, (node) => node.tagName === 'FORM')[0];
-    form.dispatchEvent({ type: 'submit', submitter: button('Analyze history'), preventDefault() {} });
+    form.dispatchEvent({ type: 'submit', submitter: button('Analyze run'), preventDefault() {} });
     assert.deepEqual(calls, ['live']);
     assert.equal(note.hidden, true);
     ui.setLoading(false);
@@ -188,7 +188,7 @@ test('the share button says why it is unavailable, or what its link holds', () =
   assert.equal(hint.textContent, 'Enter a run URL to make a share link.');
   type(candidate, runUrl(5));
   assert.equal(share.disabled, false);
-  assert.equal(hint.textContent, 'The link holds only the run URL. Opening it fills in this form and requests nothing until Analyze history is chosen.');
+  assert.equal(hint.textContent, 'The link holds only the run URL. Opening it fills in this form and requests nothing until Analyze run is chosen.');
 
   button('Compare two runs').click();
   assert.equal(hint.textContent, 'Enter both run URLs to make a share link.');

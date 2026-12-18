@@ -60,11 +60,11 @@ test('history mode validates one URL, routes callbacks, shows sample, and clears
     button('Compare with history').click();
     assert.equal(button('Compare with history').getAttribute('aria-pressed'), 'true');
     assert.equal(button('Compare two runs').getAttribute('aria-pressed'), 'false');
-    assert.equal(button('Analyze history').type, 'submit');
-    form.dispatchEvent({ type: 'submit', submitter: button('Analyze history'), preventDefault() {} });
+    assert.equal(button('Analyze run').type, 'submit');
+    form.dispatchEvent({ type: 'submit', submitter: button('Analyze run'), preventDefault() {} });
     assert.equal(calls.length, 0);
     candidate.value = 'https://github.com/owner/repo/actions/runs/123';
-    form.dispatchEvent({ type: 'submit', submitter: button('Analyze history'), preventDefault() {} });
+    form.dispatchEvent({ type: 'submit', submitter: button('Analyze run'), preventDefault() {} });
     assert.deepEqual(calls[0], ['live', { candidateUrl: candidate.value }]);
     button('Try history example').click();
     assert.deepEqual(calls[1], ['demo']);
@@ -159,7 +159,7 @@ test('prefilled history link does not fetch and remains shareable after an impli
     const button = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name)[0];
     assert.equal(requests, 0);
     assert.equal(button('Compare with history').getAttribute('aria-pressed'), 'true');
-    assert.equal(button('Analyze history').disabled, false);
+    assert.equal(button('Analyze run').disabled, false);
     assert.equal(button('Copy share link').disabled, false);
     const demo = createHistoryDemo();
     demo.candidate.repository = 'ikooq/rundiff';
@@ -350,7 +350,7 @@ test('the form accepts a job link and explains a pull request link', () => {
     const button = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name)[0];
     const candidate = find(root, (node) => node.tagName === 'INPUT' && node.type === 'url')[1];
     const form = find(root, (node) => node.tagName === 'FORM')[0];
-    const submit = () => form.dispatchEvent({ type: 'submit', submitter: button('Analyze history'), preventDefault() {} });
+    const submit = () => form.dispatchEvent({ type: 'submit', submitter: button('Analyze run'), preventDefault() {} });
     button('Compare with history').click();
     candidate.value = 'https://github.com/owner/repo/pull/8/checks';
     submit();
@@ -405,6 +405,30 @@ test('a performance budget shows as its own section in history and pair results,
     const comparison = compareRuns(baseline, candidate);
     ui.setResult({ ...comparison, budget: evaluateBudget(comparison) });
     assert.deepEqual(heading(), ['Performance budget: Not enough data'], 'two runs are one measurement; the default asks for three');
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});
+
+test('actions on a result appear with the result, and the main button says Analyze run', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const button = (name) => find(root, (node) => node.tagName === 'BUTTON' && node.textContent === name)[0];
+    const group = () => find(root, (node) => node.getAttribute?.('aria-label') === 'Image of the result')[0];
+    assert.equal(button('Analyze run').type, 'submit');
+    assert.equal(button('Copy Markdown summary').hidden, true);
+    assert.equal(button('Export report').hidden, true);
+    assert.equal(group().hidden, true);
+    const demo = createHistoryDemo();
+    ui.setHistoryResult(analyzeHistory(demo.candidate, demo.baselines));
+    assert.equal(button('Copy Markdown summary').hidden, false);
+    assert.equal(button('Export report').hidden, false);
+    assert.equal(group().hidden, false);
+    ui.setHistoryResult(null);
+    assert.equal(button('Export report').hidden, true, 'and go with it');
   } finally {
     globalThis.document = oldDocument;
   }

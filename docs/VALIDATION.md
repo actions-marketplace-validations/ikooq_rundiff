@@ -1,5 +1,19 @@
 # RunDiff validation record
 
+## First screen and install page — 2026-12-18
+
+- Audit at desktop width, before any result, counting the controls below the heading and above the fold:
+  - 3 examples, 3 modes, the URL field and its help, **Analyze history**, **Try history example**, and **Copy share link**;
+  - plus **Copy Markdown summary** and **Export report**, both disabled;
+  - and below the fold the disabled PNG and SVG downloads with their checkbox.
+- After the change, in the local server:
+  - none of the result actions is shown before a result. **Copy share link** stays: it shares a filled-in link and says why when it cannot;
+  - after the offline **Five-run history**, all eight actions are shown and enabled;
+  - at 390 px no element is wider than the page; the header wraps to two lines; the URL field stays on the first screen;
+  - with the real keyboard, Tab reaches **Get RunDiff** third, then the URL field and **Analyze run**.
+- `test/ui/history.test.js`: the actions are hidden before a result, shown with it, and hidden again when it is cleared; the main button reads **Analyze run**. 423 tests pass.
+- Not checked: a real screen reader.
+
 ## Command line — 2026-12-18
 
 - `test/integration/cli.test.js`, 11 tests:

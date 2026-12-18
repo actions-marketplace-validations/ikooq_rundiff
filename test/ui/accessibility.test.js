@@ -89,7 +89,7 @@ test('focus stays with the reader through loading, a result, an error, and a can
     const form = root.querySelector('form');
     const candidate = root.querySelectorAll('input').filter((node) => node.type === 'url').at(-1);
     button('Compare with history').click();
-    const analyze = button('Analyze history');
+    const analyze = button('Analyze run');
     const cancel = button('Cancel');
     const start = () => {
       candidate.value = 'https://github.com/o/r/actions/runs/1';

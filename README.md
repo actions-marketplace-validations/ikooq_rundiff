@@ -4,7 +4,7 @@ Why did your GitHub Actions run change? Paste one public run link to compare it 
 
 Browser-native JavaScript. No backend, API keys, or installation to try the demo.
 
-**[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** and [six more with screenshots](docs/growth/CASES.md) · **[Follow the two-minute walkthrough](docs/DEMO.md)** · [Browser extension (preview)](#browser-extension-preview) · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
+**[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** and [six more with screenshots](docs/growth/CASES.md) · **[Follow the two-minute walkthrough](docs/DEMO.md)** · [Browser extension (preview)](#browser-extension-preview) · **[Get RunDiff](docs/INSTALL.md)**: web, extension, Action, command line · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
 
 For an immediate offline demonstration, choose **Five-run history**. The synthetic candidate takes 8:00 against a five-run median of 4:20 from 5 of 5 earlier successes. Six measurements are shown individually, and no API request is needed. **Slower run** opens the two-run replay, and **Failed run** shows a run that failed in its tests beside its last success. Synthetic run IDs are labels, not GitHub links.
 
@@ -92,7 +92,7 @@ For a real example, use `https://github.com/ikooq/rundiff/actions/runs/480739413
 
 ## Compare with recent history
 
-Choose **Compare with history**, paste one public completed run URL, and select **Analyze history**. RunDiff finds up to five earlier completed, successful first attempts of that workflow from the same source repository and branch. It shows the candidate outcome, each earlier elapsed time on a shared dot scale, median and range, candidate change, and job-level coverage and outcomes. Unknown times stay visible without a dot and are excluded from the median. Successful reruns are excluded because they may contain only selected jobs. A candidate rerun is labeled as potentially partial.
+Choose **Compare with history**, paste one public completed run URL, and select **Analyze run**. RunDiff finds up to five earlier completed, successful first attempts of that workflow from the same source repository and branch. It shows the candidate outcome, each earlier elapsed time on a shared dot scale, median and range, candidate change, and job-level coverage and outcomes. Unknown times stay visible without a dot and are excluded from the median. Successful reruns are excluded because they may contain only selected jobs. A candidate rerun is labeled as potentially partial.
 
 ### New branches and pull requests
 
@@ -136,7 +136,7 @@ Choose **Replay** beside an earlier run to see its jobs and steps next to the ca
 
 [See the mobile history view](docs/images/history-mobile.png).
 
-Try [the prefilled RunDiff history example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fikooq%2Frundiff%2Factions%2Fruns%2F48256689554) or the offline **Try five-run history**. The link selects history and fills one URL; it requests no GitHub data until you choose **Analyze history**. The public example had a five-run median of 18 s and a 14 s candidate when checked on 2026-12-09. The [case notes](docs/CASES.md) include the exact baseline runs. A median is context for investigating an observed change; it does not establish a cause or statistical significance.
+Try [the prefilled RunDiff history example](https://ikooq.github.io/rundiff/?mode=history&candidate=https%3A%2F%2Fgithub.com%2Fikooq%2Frundiff%2Factions%2Fruns%2F48256689554) or the offline **Try five-run history**. The link selects history and fills one URL; it requests no GitHub data until you choose **Analyze run**. The public example had a five-run median of 18 s and a 14 s candidate when checked on 2026-12-09. The [case notes](docs/CASES.md) include the exact baseline runs. A median is context for investigating an observed change; it does not establish a cause or statistical significance.
 
 History search filters runs by the candidate's creation time and splits saturated date ranges. It checks run numbers rather than trusting API response order. When the first page of a long history already holds a full sample, RunDiff asks once more for everything created since the oldest of those runs instead of reading every page; if run numbers and creation times disagree, it falls back to the complete search. The search stops at 24 listing requests; unusually large or sparse histories can still exceed that bound.
 
