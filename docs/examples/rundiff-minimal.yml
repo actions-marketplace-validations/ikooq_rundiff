@@ -1,0 +1,15 @@
+# The smallest setup: a job summary and an informational performance budget
+# after every run of the workflow named CI. Nothing here can fail CI.
+name: RunDiff
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1

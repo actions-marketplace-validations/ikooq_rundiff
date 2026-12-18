@@ -22,7 +22,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | `main` | the v0.28.0 public check; Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.28.0 shipped asset version `d04223e3f9bb` |
 | Action | preview, pinned by commit: `ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af` (v0.26.1). Not in the Marketplace; no `v1` tag |
-| Tests | 423 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
+| Tests | 426 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
 ## Rules that are easy to break
@@ -54,7 +54,7 @@ From AGENTS.md and the project owner. They take priority over speed.
 | `.github/workflows/` | `ci.yml` (check, tests on Node 22 and 24, and an `action` job on a real runner), `pages.yml` (publish), `rundiff.yml` (this repository's own use of the Action after each Checks run). |
 | `docs/` | See the list below. |
 
-Docs worth knowing: [INSTALL.md](INSTALL.md) (the four products, for users), [PROGRESS.md](PROGRESS.md) (what was done and verified, newest first), [COMPATIBILITY.md](COMPATIBILITY.md) (what the web app, Action, and extension share, and their allowed differences), [ROADMAP.md](ROADMAP.md) (versions and v1.0 criteria), [AUDIT.md](AUDIT.md) (defects with status), [VALIDATION.md](VALIDATION.md) (evidence for each change), [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md) (the 35 browser scenarios and the last result), [RELEASE.md](RELEASE.md) (release notes), [ACTION.md](ACTION.md) and [ACTION-RESEARCH.md](ACTION-RESEARCH.md), [CASES.md](CASES.md) (public runs used as examples), [PUBLIC-RUNS.md](PUBLIC-RUNS.md) (the check on 110 public runs), [LAUNCH.md](LAUNCH.md) and [METRICS.md](METRICS.md) (unposted drafts and traffic notes).
+Docs worth knowing: [V1-CHECKLIST.md](V1-CHECKLIST.md) (what v1.0 still needs, and from whom), [INSTALL.md](INSTALL.md) (the four products, for users), [PROGRESS.md](PROGRESS.md) (what was done and verified, newest first), [COMPATIBILITY.md](COMPATIBILITY.md) (what the web app, Action, and extension share, and their allowed differences), [ROADMAP.md](ROADMAP.md) (versions and v1.0 criteria), [AUDIT.md](AUDIT.md) (defects with status), [VALIDATION.md](VALIDATION.md) (evidence for each change), [BROWSER-CHECKLIST.md](BROWSER-CHECKLIST.md) (the 35 browser scenarios and the last result), [RELEASE.md](RELEASE.md) (release notes), [ACTION.md](ACTION.md) and [ACTION-RESEARCH.md](ACTION-RESEARCH.md), [CASES.md](CASES.md) (public runs used as examples), [PUBLIC-RUNS.md](PUBLIC-RUNS.md) (the check on 110 public runs), [LAUNCH.md](LAUNCH.md) and [METRICS.md](METRICS.md) (unposted drafts and traffic notes).
 
 ## Commands
 

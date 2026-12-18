@@ -39,7 +39,15 @@ Plans, not promises. A version is released only after its tests, a browser check
 - `npm run validate:public`: both analyses on recent runs from many public repositories, through the page's own modules, with checks on rows, durations, replay bounds, exports, hidden names, and token-shaped text. See [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
 - Fixes from the first pass: skipped items are not unknown (AUDIT A10), runs without jobs say why (A11), items that did not run show a dash (A12), and a run in which no job ran says so instead of **Unknown** (A13).
 
+## v0.25–v0.28 · Regular performance control (released)
+
+- One analysis path and a parity test across the web app, the Action, and the extension ([COMPATIBILITY.md](COMPATIBILITY.md)).
+- Performance budgets on the page, in exports, and in the Action, with `fail-on-regression` only when asked.
+- A command line ([CLI.md](CLI.md)), a lighter first screen, and one page for every product ([INSTALL.md](INSTALL.md)).
+
 ## v1.0 criteria
+
+Status of each, and the Marketplace items: [V1-CHECKLIST.md](V1-CHECKLIST.md).
 
 - Every analysis either shows a complete result or says exactly what is missing.
 - Tested on at least 100 public runs across 15 repositories without an unexplained error. Met on 2026-12-15 by the v0.22.0 code: 110 runs from 22 repositories ([PUBLIC-RUNS.md](PUBLIC-RUNS.md)). Repeat it on the code that gets the `v1` tag.
