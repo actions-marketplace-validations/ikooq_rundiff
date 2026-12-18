@@ -235,7 +235,8 @@ export async function runAction({ env, fetchImpl, readText, appendText, log }) {
     if (budget.result === 'budget_exceeded') {
       // A budget is the team's limit: a failure here says the limit was exceeded, not why.
       const level = budget.shouldFail ? 'error' : 'warning';
-      log(`::${level} title=RunDiff performance budget::${escapeData(`The run exceeded its performance budget: change ${outputs['change-ms']} ms${outputs['change-percent'] ? ` (${outputs['change-percent']} percent)` : ''}.${budget.shouldFail ? '' : ' fail-on-regression is off, so the step passes.'}`)}`);
+      const exceeded = budget.checks.filter(check => check.status === 'exceeded').map(check => `${check.name === 'max-duration' ? 'Elapsed time' : 'Increase'}: ${check.detail}`).join(' ');
+      log(`::${level} title=RunDiff performance budget::${escapeData(`The run exceeded its performance budget. ${exceeded}${budget.shouldFail ? '' : ' fail-on-regression is off, so the step passes.'}`)}`);
       if (budget.shouldFail) return 1;
     }
     return 0;

@@ -265,8 +265,10 @@ test('an exceeded budget warns by default and fails only with fail-on-regression
   assert.equal(informational.outputs['budget-result'], 'budget_exceeded');
   assert.equal(informational.outputs['change-percent'], '233.3');
   assert.match(informational.summary, /### Performance budget: Budget exceeded/);
-  assert.match(informational.lines.at(-1), /^::warning title=RunDiff performance budget::The run exceeded its performance budget: change 140000 ms \(233\.3 percent\)\. fail-on-regression is off/);
+  assert.match(informational.lines.at(-1), /^::warning title=RunDiff performance budget::The run exceeded its performance budget\. Increase: Change 140 s \(233\.3 %25\); the budget allows[^:]*fail-on-regression is off/);
   const failing = await run({ env: runnerEnv({ 'INPUT_FAIL-ON-REGRESSION': 'true' }), api: slower() });
+  const limit = await run({ env: runnerEnv({ 'INPUT_MAX-DURATION-SECONDS': '1', 'INPUT_MAX-INCREASE-PERCENT': '', 'INPUT_MIN-INCREASE-SECONDS': '' }), api: slower() });
+  assert.match(limit.lines.at(-1), /budget\. Elapsed time: 200 s against a limit of 1 s\./);
   assert.equal(failing.code, 1);
   assert.match(failing.lines.at(-1), /^::error title=RunDiff performance budget::/);
   assert.equal(failing.outputs['budget-result'], 'budget_exceeded', 'outputs and summary are written before failing');
