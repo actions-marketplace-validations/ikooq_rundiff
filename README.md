@@ -4,6 +4,30 @@ Why did your GitHub Actions run change? Paste one public run link to compare it 
 
 Browser-native JavaScript. No backend, API keys, or installation to try the demo.
 
+## GitHub Action
+
+Add this workflow, and every run of `CI` gets a job summary: its time against earlier successes, what failed first, the jobs and steps that changed most, and a performance budget.
+
+```yaml
+name: RunDiff
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
+```
+
+It needs only `actions: read` and never checks out or runs code from the analyzed run. The budget is informational unless you set `fail-on-regression: 'true'`. Inputs, outputs, and limits: [Use it in GitHub Actions](#use-it-in-github-actions) and [docs/ACTION.md](docs/ACTION.md).
+
+## Web app
+
 **[Try the live demo](https://ikooq.github.io/rundiff/)** · **[See four verified public cases](docs/CASES.md)** and [six more with screenshots](docs/growth/CASES.md) · **[Follow the two-minute walkthrough](docs/DEMO.md)** · [Browser extension (preview)](#browser-extension-preview) · **[Get RunDiff](docs/INSTALL.md)**: web, extension, Action, command line · **[Report a bug](https://github.com/ikooq/rundiff/issues/new/choose)**
 
 For an immediate offline demonstration, choose **Five-run history**. The synthetic candidate takes 8:00 against a five-run median of 4:20 from 5 of 5 earlier successes. Six measurements are shown individually, and no API request is needed. **Slower run** opens the two-run replay, and **Failed run** shows a run that failed in its tests beside its last success. Synthetic run IDs are labels, not GitHub links.
