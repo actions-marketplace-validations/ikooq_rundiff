@@ -32,6 +32,16 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-19: day-3 measurement
+
+- **GitHub:** 1 star, 0 forks, 0 watchers, 0 issues or PRs by others, 0 comments on #40. Traffic still ends on 12-17 (GitHub lags 1–2 days), so the Stack Overflow, OpenFPGA and Community posts of 12-18 are not visible in it yet. Only referrer: github.com 23/2.
+- **Action adopters:** 0 outside. Code search finds 4 workflows that use RunDiff, all in ikooq's own repositories.
+- **Product Hunt:** unchanged, 1 upvote, 2 followers, no outside comments.
+- **DEV:** E1 (12-16) 0 reactions; 12-10 article 5. **Bluesky:** 1 like on each post.
+- **Help posts (12-18):** SO answer score 0, not accepted, no comments; OpenFPGA reply no reactions or replies; community#215892 1 upvote, only the bot reply. Too early to judge; next check 12-23.
+- **Awesome-list PRs #330 and #570:** open, no comments.
+- **Read:** nothing published so far has brought a visible outside visitor. The next real test is A2 on DEV (12-21) and replies to the 12-18 posts.
+
 ## 2026-12-18: first help answer (P20)
 
 - The owner wrote and posted an answer to [SO 80017951](https://stackoverflow.com/questions/80017951) (pnpm cache never restored in a pull-request-only workflow): [answer 80023732](https://stackoverflow.com/a/80023732), 2026-12-18 12:51 UTC. Written by the owner; the agent only checked the facts (cache scope, why pnpm restores only in PRs, saving from pushes to main). RunDiff is not mentioned, by design. Score 0, not accepted at posting.
