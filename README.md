@@ -233,9 +233,11 @@ It needs only `actions: read` and the job's own token, never checks out or runs 
 
 ## Browser extension (preview)
 
-The [browser extension](extension/README.md) adds an **Analyze with RunDiff** button to GitHub Actions run pages and shows the comparison in a panel on the page: against earlier runs, the previous success, or a saved baseline. It uses the same analysis code, reads public runs from `api.github.com` anonymously and only after you ask, and keeps nothing but its settings and a baseline for the browser session ([privacy policy](extension/PRIVACY.md)). It does not have the v0.25.0 matrix warning, which needs the workflow file.
+The [browser extension](extension/README.md) adds **Analyze with RunDiff** to GitHub Actions run pages. On an Actions run list or a pull request’s **Checks** tab, select one public run to analyze it or two to compare them.
 
-It is not in any store yet. Build it with `node extension/scripts/build.js`, then load `extension/dist/chromium` unpacked in Chrome or Edge, or `extension/dist/firefox/manifest.json` as a temporary add-on in Firefox.
+Analysis starts only when you ask. The extension reads public data from `api.github.com` without signing in. The optional [matrix check](docs/extension/MATRIX-CHECK.md) reads workflow files from `raw.githubusercontent.com` to detect changes hidden by identical job names. It is off by default. See the [privacy policy](extension/PRIVACY.md).
+
+[Download the v0.7.1 preview](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.1) and follow the [installation guide for Chrome, Edge, or Firefox](docs/extension/INSTALL.md). To build from source, run `node extension/scripts/build.js`.
 
 ## How comparisons work
 
