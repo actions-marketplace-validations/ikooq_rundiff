@@ -40,6 +40,7 @@ Newest first. "Published" only after it is live with the owner's permission.
 - **DEV:** E1 (12-16) 0 reactions; 12-10 article 5. **Bluesky:** 1 like on each post.
 - **Help posts (12-18):** SO answer score 0, not accepted, no comments; OpenFPGA reply no reactions or replies; community#215892 1 upvote, only the bot reply. Too early to judge; next check 12-23.
 - **Awesome-list PRs #330 and #570:** open, no comments.
+- **Post 2 (partial reruns, P6) published** on LinkedIn, [X](https://x.com/zlzllzzzllz/status/2134023829475512648) and [Bluesky](https://bsky.app/profile/ikooq.bsky.social/post/3n4xtoifr3c2t) after the owner signed in again; text as approved, example run re-checked (actions/runner 47853886128 attempt 2: cancelled, 8 jobs). LinkedIn profile shows 68 post impressions in total so far.
 - **Read:** nothing published so far has brought a visible outside visitor. The next real test is A2 on DEV (12-21) and replies to the 12-18 posts.
 
 ## 2026-12-18: first help answer (P20)
