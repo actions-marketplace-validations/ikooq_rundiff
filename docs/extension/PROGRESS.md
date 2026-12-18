@@ -29,4 +29,5 @@
 - Edge check of 0.7.0 after Edge restarts.
 - Merged into `main` as `a2638d2` (PR #41); packages from `main` are byte-identical to the candidate.
 - GitHub Release `extension-v0.7.0` on `a2638d2`, published 2026-12-17: https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0. Downloaded files match the sums.
+- GitHub Release `extension-v0.7.1` on `72d6d50`, published 2026-12-18: https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.1. Same extension code, newer shared modules. Chrome 33/0/2 and 18 of 18, Firefox 19 of 19; downloaded files match the sums.
 - Owner decisions: store accounts and publication.

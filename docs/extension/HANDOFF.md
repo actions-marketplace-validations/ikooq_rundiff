@@ -31,7 +31,7 @@ node extension/scripts/perf.js              # CPU time of the content script on 
 - Firefox 162 checked: 17 of 17 scenarios (`extension/scripts/firefox-qa.js`, [VALIDATION.md](VALIDATION.md#firefox)).
 - Branch `feat/extension-next` (after PR #36 was merged). Run lists: `content/run-list.js` (all selectors at its top).
 - Not done: the Edge check of 0.7.0 (Edge would not start on this machine).
-- Released on GitHub as `extension-v0.7.0` (https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0). Nothing in any store, no store account created. Store readiness: [STORES.md](STORES.md).
+- Released on GitHub: `extension-v0.7.1` is the current one (https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.1); `extension-v0.7.0` before it. Build the package from the exact commit you tag: changes to the shared `src/` modules change the package. Nothing in any store, no store account created. Store readiness: [STORES.md](STORES.md).
 
 ## Known limitations
 

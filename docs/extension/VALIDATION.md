@@ -2,7 +2,19 @@
 
 What was checked, how, and what was not. The newest round is first; the sections after it are the 0.4.0 round.
 
-## 0.7.1 on `main` at `586a79d` (2026-12-18)
+## 0.7.1 as released, `main` at `72d6d50` (2026-12-18)
+
+The release build. Chrome 159, temporary profile, recorded API answers; Firefox 162, live API.
+
+- `browser-qa.js`: 32 pass, 1 fail, 2 not checked (30, 31 as always). 113 requests, 0 with credentials, 0 to other hosts.
+  - The failure was scenario 3, a page-load timeout. Opened without waiting for the load event, the repository page was complete in 5 s with no RunDiff element.
+  - A rerun of scenarios 1, 2, 3, and 35 passed all four.
+- `run-list-qa.js`: 18 of 18.
+- `firefox-qa.js`: 19 of 19, about 41 live anonymous requests.
+- Unit tests: `npm test` 426 pass.
+- Edge: not checked (still waiting for its own update on this machine).
+
+## 0.7.1 on `main` at `586a79d` (2026-12-18, earlier build)
 
 The extension code is the same as 0.7.0; the shared `src/` modules changed (see RELEASE.md). Chrome 159, temporary profile, recorded API answers.
 

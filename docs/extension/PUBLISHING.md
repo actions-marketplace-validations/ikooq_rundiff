@@ -8,7 +8,7 @@
 2. Check: `node extension/scripts/check.js`, `npm test`, `node extension/scripts/browser-qa.js` (and `--browser edge`).
 3. Build and package: `node extension/scripts/build.js && node extension/scripts/package.js`. Record `extension/dist/SHA256SUMS.txt`.
 4. Regenerate the store screenshots if the UI changed: `node extension/scripts/store-screenshots.js` (see [STORE-LISTING.md](STORE-LISTING.md)).
-5. Tag the extension release, for example `extension-v0.7.0` (independent of the app's `vX.Y.Z` tags). Do not move existing tags.
+5. Tag the extension release, for example `extension-v0.7.2` (independent of the app's `vX.Y.Z` tags). Do not move existing tags.
 
 ## Chrome Web Store (owner)
 
