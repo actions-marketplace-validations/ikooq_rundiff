@@ -1,5 +1,29 @@
 # RunDiff on 110 public runs
 
+## Repeated on current code — 2026-12-18
+
+The same 110 runs from 22 repositories (`work/public-validation/sample.txt`) were checked again on `main` `72d6d50` (v0.28.0 code). The check now runs the shared path that the web app, the Action, and the command line use (`analyzePair`, `analyzeLoadedHistory`). It judges each result against the Action's default performance budget, and checks that the budget's result is known, its numbers are null or finite, it never fails without being asked, and it is never exceeded without an increase. Requests went through `gh`.
+
+| Mode | Result | Refused, with a reason for the reader | Timed out | Unexplained | Requests (median, max) | Seconds (median, max) |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Previous successful run | 97 | 13 | 0 | 0 | 5, 23 | 8.5, 76.6 |
+| Compare with history | 108 | 2 | 0 | 0 | 7, 16 | 13.4, 83.8 |
+
+- **No unexplained result.**
+- **Refused, ten times as on 2026-12-15:** `No previous successful run found…`, with the pointer to **Compare with history**.
+- **Refused, five times because of GitHub:** 3 previous and 2 history analyses of 5 runs (python/cpython ×2, denoland/deno, junegunn/fzf, jqlang/jq) got `Could not reach GitHub, or it did not answer in time.` Analyzed again right after, all 5 gave results in both modes with no problem.
+- **Budgets,** with the defaults (more than 25 % and 30 s; at least 3 timed earlier runs):
+  - history: 50 within budget, 44 not comparable (failed, cancelled, rerun, or no jobs), 12 not enough data, 2 exceeded;
+  - previous success: 59 not enough data (one earlier run is fewer than 3), 38 not comparable.
+- **The two exceeded budgets are real increases over earlier runs:**
+  - [actions/setup-python 48599887014](https://github.com/actions/setup-python/actions/runs/48599887014): 8 m 34 s against a median of 5 m 37 s (+52.5 %);
+  - [sveltejs/svelte 49545265548](https://github.com/sveltejs/svelte/actions/runs/49545265548): 4 m 11 s against 3 m 16 s from 3 runs (+28.1 %), above the earlier range.
+- **Not covered:** the matrix warning. It needs workflow files, which this check does not read.
+
+The earlier check follows.
+
+## Checked on 2026-12-15
+
 Checked on 2026-12-15 with `npm run validate:public` on commit `d85b981`: 110 recent runs from 22 public repositories, each analyzed the two ways a reader can start from one URL, **Previous successful run** and **Compare with history**. These are 220 analyses through the page's own loaders, calculations, exports, and views. The result supports the v1.0 criterion of 100 public runs across 15 repositories without an unexplained error ([ROADMAP.md](ROADMAP.md)).
 
 The check describes what RunDiff showed. It does not say why any run took the time it did.
