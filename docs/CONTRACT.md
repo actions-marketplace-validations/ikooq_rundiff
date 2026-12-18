@@ -269,6 +269,13 @@ Additive, except for the wording of the messages below.
 - `withMatrixNote(comparison, warning)` puts the warning first, and `withSearchNote` puts a search note before it. `analyzeHistory` accepts `matrixWarning` and lists it after the different-jobs warning when there are earlier runs. Progress has a `workflow` stage.
 - Only live analyses read workflow files; imported snapshots and offline examples never do.
 
+## One analysis path (v0.25.1)
+
+- `src/core/analysis.js`: `analyzePair(baseline, candidate, { branchNote, matrixWarning })` is `withSearchNote(withMatrixNote(compareRuns(…), matrixWarning), branchNote)`. `analyzeLoadedHistory(loaded, { branchNote, noBaselineReason, rateLimit, matrixWarning })` calls `analyzeHistory` with what `loadHistory` resolved with; each note defaults to the loaded one. The web app and the Action use both.
+- Errors from `src/github/client.js` may carry `advice`, a sentence about what to do next in the web app, apart from `message`. The rate-limit error's advice is "Try again later, or use the built-in demo or local JSON snapshots." The network error's advice is "The built-in demo works without GitHub." `messageWithAdvice(error, fallback)` in `src/github/errors.js` joins them; the web app shows that.
+- `src/github/run-url.js` holds `parseRunUrl`, and `src/github/errors.js` holds `githubError`. `src/samples/synthetic.js` holds `SYNTHETIC_REPOSITORY` and `isSyntheticDemoUrl`. `client.js` and `demo.js` still export these names, as declarations.
+- Allowed differences between products: [COMPATIBILITY.md](COMPATIBILITY.md).
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

@@ -2,6 +2,12 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · v0.25.1 one analysis path and a parity test ([PR 43](https://github.com/ikooq/rundiff/pull/43))
+
+- The web app and the Action compose results through `src/core/analysis.js`. A parity test runs the web app's path, the Action, and the extension on 10 shared scenarios and requires the same Markdown and numbers; see [COMPATIBILITY.md](COMPATIBILITY.md).
+- From the extension's proposals: errors carry `advice` apart from the message, and link parsing and the example check no longer pull in the REST client or example data.
+- 389 tests pass with the extension 0.7.0 merged; the extension builds, checks, and packages. Mutations caught: 6 of 6.
+
 ## 2026-12-16 · browser extension 0.4.0 in the repository ([PR 36](https://github.com/ikooq/rundiff/pull/36)), not published
 
 - `extension/` holds a Manifest V3 extension for Chrome, Edge, and Firefox that adds **Analyze with RunDiff** to GitHub Actions run pages and reuses the web app's analysis in `src/`; `docs/extension/` holds its docs, privacy policy, and store drafts. Nothing is submitted to a store, and the web app is unchanged.

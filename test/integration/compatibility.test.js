@@ -43,8 +43,8 @@ function action(mode, { fetchImpl, runId, attempt = null }) {
 }
 
 /** The extension's background analysis. */
-function extension(mode, { fetchImpl, url, baselineUrl = null }) {
-  return runAnalysis({ mode, url, baseline: baselineUrl ? { url: baselineUrl } : null }, { fetchImpl, cache: createAnalysisCache() });
+function extension(mode, { fetchImpl, url, baselineUrl = null, matrixFiles = null }) {
+  return runAnalysis({ mode, url, baseline: baselineUrl ? { url: baselineUrl } : null }, { fetchImpl, cache: createAnalysisCache(), matrixFiles });
 }
 
 const ms = value => (typeof value === 'number' && Number.isFinite(value) ? String(Math.round(value)) : '');
@@ -175,7 +175,7 @@ test('two runs of different workflows: the web app and the extension\'s saved ba
   assert.match(fromWeb.markdown, /Different workflow files/);
 });
 
-test('matrix values a job name hides: only the web app reads workflow files and warns', async () => {
+test('matrix values a job name hides: the web app warns, the extension when its check is on, the Action never', async () => {
   const packages = os => [job('Package linux', 0, os === 'ubuntu-24.04' ? 95 : 80, [step('Build', 0, 80)]), job('Package windows', 0, 120, [step('Build', 0, 120)])];
   const runs = [
     run(201, 61, 0, [success(packages('ubuntu-22.04'))], { workflowId: 21, workflowName: 'Package', path: '.github/workflows/package.yml' }),
@@ -195,6 +195,8 @@ test('matrix values a job name hides: only the web app reads workflow files and 
   const fromExtension = await extension('previous', { fetchImpl: double.fetchImpl, url: runUrl(202) });
   assert.match(fromWeb.markdown, /os: ubuntu-22\.04 → ubuntu-24\.04/);
   assert.notEqual(fromWeb.markdown, fromWeb.plain);
-  assert.equal(fromExtension.markdown, fromWeb.plain, 'the same analysis without the warning');
+  assert.equal(fromExtension.markdown, fromWeb.plain, 'the extension\'s matrix check is off by default');
+  const checked = await extension('previous', { fetchImpl: double.fetchImpl, url: runUrl(202), matrixFiles: files });
+  assert.equal(checked.markdown, fromWeb.markdown, 'with the check on, the same warning as the web app');
   assert.equal(fromAction.markdown, forAction(fromWeb.plain));
 });
