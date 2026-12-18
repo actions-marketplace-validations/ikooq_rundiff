@@ -1,5 +1,5 @@
 import { describeFailures } from '../core/outcome.js';
-import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { isSyntheticDemoUrl } from '../samples/synthetic.js';
 import { formatDuration, formatRunDuration, formatSideDuration, formatSignedDuration, historyJobTimes } from '../ui/format.js';
 import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';

@@ -1,12 +1,9 @@
 const timestamp = seconds => new Date(Date.UTC(2026, 0, 15, 12, 0, seconds)).toISOString();
-export const SYNTHETIC_REPOSITORY = 'example/rundiff-demo';
-export function isSyntheticDemoUrl(value) {
-  if (typeof value !== 'string') return false;
-  try {
-    const url = new URL(value);
-    return url.hostname === 'github.com' && url.pathname.startsWith(`/${SYNTHETIC_REPOSITORY}/actions/runs/`);
-  } catch { return false; }
-}
+import { SYNTHETIC_REPOSITORY as REPOSITORY, isSyntheticDemoUrl as isSynthetic } from './synthetic.js';
+
+// Declared here too, for existing imports (the extension's build accepts export declarations only).
+export const SYNTHETIC_REPOSITORY = REPOSITORY;
+export function isSyntheticDemoUrl(value) { return isSynthetic(value); }
 function step(number, name, start, end, conclusion = 'success') {
   return { number, name, status: 'completed', conclusion, startedAt: timestamp(start), completedAt: timestamp(end) };
 }

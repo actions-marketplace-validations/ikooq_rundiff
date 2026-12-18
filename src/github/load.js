@@ -101,7 +101,7 @@ export async function loadPrevious(candidateUrl, { fetchImpl = globalThis.fetch,
     fetchRun(found.baselineUrl, { fetchImpl, signal, paging, cache, runMetadata: found.baselineRun }).catch(error => {
       if (aborted(error, signal)) throw error;
       // Say which run failed: the one that was pasted loaded fine.
-      throw Object.assign(new Error(`Could not load the previous successful run #${found.baselineRun?.id ?? ''}: ${error.message}`), { kind: error.kind, status: error.status });
+      throw Object.assign(new Error(`Could not load the previous successful run #${found.baselineRun?.id ?? ''}: ${error.message}`), { kind: error.kind, status: error.status, advice: error.advice });
     }),
     fetchRun(found.candidateUrl, { fetchImpl, signal, paging, cache, runMetadata: found.candidateRun }),
   ]);

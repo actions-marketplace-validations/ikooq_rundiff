@@ -9,7 +9,7 @@ import { buildTimeline } from '../core/timeline.js';
 import { stoppedEarly } from '../core/outcome.js';
 import { formatDuration, formatPercent, formatRunDuration, formatSignedDuration, hasNoRunTime } from '../ui/format.js';
 import { describeStatus } from '../ui/status.js';
-import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { isSyntheticDemoUrl } from '../samples/synthetic.js';
 import { plainText } from './markdown.js';
 
 export const IMAGE_WIDTH = 1200;

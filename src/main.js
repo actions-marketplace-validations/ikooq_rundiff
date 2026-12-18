@@ -1,7 +1,6 @@
-import { compareRuns, withMatrixNote, withSearchNote } from './core/compare.js';
-import { analyzeHistory } from './core/history.js';
+import { analyzeLoadedHistory, analyzePair } from './core/analysis.js';
 import { mountApp } from './ui/app.js';
-import { createJobPaging, createRunCache, fetchRun } from './github/client.js';
+import { createJobPaging, createRunCache, fetchRun, messageWithAdvice } from './github/client.js';
 import { createWorkflowFiles, historyMatrixCheck, pairMatrixCheck } from './github/workflow-file.js';
 
 // Completed runs do not change, so the analyses of one visit share what they read.
@@ -40,7 +39,7 @@ function progressFor(currentRequest) {
 }
 
 function comparePair(baseline, candidate, branchNote, matrixWarning = null) {
-  return withSearchNote(withMatrixNote(compareRuns(baseline, candidate), matrixWarning), branchNote);
+  return analyzePair(baseline, candidate, { branchNote, matrixWarning });
 }
 
 /** Live runs only: imported snapshots and examples are compared without a request. */
@@ -71,7 +70,7 @@ async function compare(load) {
   } catch (error) {
     if (currentRequest === requestNumber) {
       controller.abort();
-      ui.setError(error instanceof Error ? error.message : 'Comparison failed. Please try again.', { kind: error?.kind });
+      ui.setError(messageWithAdvice(error, 'Comparison failed. Please try again.'), { kind: error?.kind });
     }
   } finally {
     if (currentRequest === requestNumber) ui.setLoading(false);
@@ -90,15 +89,16 @@ async function compareHistory(load) {
   ui.setHistoryResult(null);
   ui.setLoading(true);
   try {
-    const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit, matrix = null } = await load(controller.signal, progressFor(currentRequest));
+    const loaded = await load(controller.signal, progressFor(currentRequest));
     if (currentRequest !== requestNumber) return;
-    historyResult = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit, matrixWarning: matrix?.warning ?? null });
+    const { candidate, baselines, matrix = null } = loaded;
+    historyResult = analyzeLoadedHistory(loaded, { matrixWarning: matrix?.warning ?? null });
     historySession = { history: historyResult, candidate, baselines, pairWarnings: matrix?.pairWarnings ?? [] };
     ui.setHistoryResult(historyResult);
   } catch (error) {
     if (currentRequest === requestNumber) {
       controller.abort();
-      ui.setError(error instanceof Error ? error.message : 'Could not analyze run history.', { kind: error?.kind });
+      ui.setError(messageWithAdvice(error, 'Could not analyze run history.'), { kind: error?.kind });
     }
   } finally {
     if (currentRequest === requestNumber) ui.setLoading(false);

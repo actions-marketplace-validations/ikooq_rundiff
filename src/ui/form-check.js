@@ -1,7 +1,7 @@
 /** Checks of the URLs typed into the form, before anything is requested. */
 
 import { normalizePublicRunUrl } from "./share.js";
-import { parseRunUrl as parseGithubRunUrl } from "../github/client.js";
+import { parseRunUrl as parseGithubRunUrl } from "../github/run-url.js";
 
 function parseRunUrl(value) {
   const raw = typeof value === "string" ? value.trim() : "";

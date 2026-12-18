@@ -2,8 +2,7 @@
 // token, compare it with the same code the web app uses, and write the result to
 // the job summary. It never checks out or runs code from the analyzed run, never
 // comments on a pull request, and never prints imported text to the log.
-import { compareRuns, withSearchNote } from '../src/core/compare.js';
-import { analyzeHistory } from '../src/core/history.js';
+import { analyzeLoadedHistory, analyzePair } from '../src/core/analysis.js';
 import { loadHistory, loadPrevious } from '../src/github/load.js';
 import { attemptUrl } from '../src/github/previous.js';
 import { renderHistoryMarkdownSummary, renderMarkdownSummary } from '../src/io/markdown.js';
@@ -122,7 +121,7 @@ export async function analyze({ repository, runId, attempt, mode, token }, { fet
     if (loaded.candidate.status !== 'completed') {
       throw new InputError('This run has not finished yet. Analyze a completed run, for example from workflow_run with types: [completed].');
     }
-    const comparison = withSearchNote(compareRuns(loaded.baseline, loaded.candidate), forAction(loaded.branchNote));
+    const comparison = analyzePair(loaded.baseline, loaded.candidate, { branchNote: forAction(loaded.branchNote) });
     const link = isPublic ? buildShareUrl(APP_URL, loaded.baselineUrl, loaded.candidateUrl) : null;
     return {
       markdown: renderMarkdownSummary(comparison), link,
@@ -135,9 +134,8 @@ export async function analyze({ repository, runId, attempt, mode, token }, { fet
 
 async function summarizeHistory(runUrl, options, isPublic) {
   const loaded = await loadHistory(runUrl, options);
-  const history = analyzeHistory(loaded.candidate, loaded.baselines, {
-    branch: loaded.branch, branchNote: forAction(loaded.branchNote), excludedReruns: loaded.excludedReruns,
-    noBaselineReason: forAction(loaded.noBaselineReason), unavailable: loaded.unavailable,
+  const history = analyzeLoadedHistory(loaded, {
+    branchNote: forAction(loaded.branchNote), noBaselineReason: forAction(loaded.noBaselineReason),
     rateLimit: loaded.rateLimit ? 'GitHub API rate limit reached for this repository\'s token; earlier runs after it were not requested.' : null,
   });
   const link = isPublic ? buildHistoryShareUrl(APP_URL, loaded.candidate.url) : null;

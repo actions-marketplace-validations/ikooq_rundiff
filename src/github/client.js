@@ -1,15 +1,12 @@
 import { MAX_ITEMS, normalizeRun } from './snapshot.js';
+import { githubError as makeGithubError, messageWithAdvice as withAdvice } from './errors.js';
+import { parseRunUrl as parseLink } from './run-url.js';
 
-/**
- * An error that says what went wrong by its kind, never by its wording:
- * 'network' (no answer), 'invalid' (an answer RunDiff cannot use), 'changed'
- * (the run changed while it was read), 'too-large', 'rate-limit', or
- * 'pull-request' (a pasted link to a pull request, not a run). HTTP
- * answers carry their status instead.
- */
-export function githubError(kind, message, extra = {}) {
-  return Object.assign(new Error(message), { kind, ...extra });
-}
+// Declared here too, so that existing imports from the client keep working
+// (the extension's build accepts export declarations only, not re-exports).
+export function githubError(kind, message, extra = {}) { return makeGithubError(kind, message, extra); }
+export function messageWithAdvice(error, fallback) { return withAdvice(error, fallback); }
+export function parseRunUrl(value) { return parseLink(value); }
 
 /** "07:23 UTC, in about 45 minutes", with the date only when it is not today. */
 function resetTime(seconds, now = Date.now()) {
@@ -60,7 +57,8 @@ async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) 
     if (signal?.aborted) throw error;
     // Browsers also land here for a gateway timeout: GitHub sends it without
     // CORS headers, so its status cannot be read.
-    throw transientError('Could not reach GitHub, or it did not answer in time. Check your connection, then retry or use the built-in demo.', 'network');
+    throw Object.assign(transientError('Could not reach GitHub, or it did not answer in time. Check your connection, then retry.', 'network'),
+      { advice: 'The built-in demo works without GitHub.' });
   }
   if (!response.ok) {
     if (response.status === 404) {
@@ -71,10 +69,10 @@ async function requestJson(path, { fetchImpl = globalThis.fetch, signal } = {}) 
       try { secondaryLimit = /secondary rate limit|abuse detection/i.test((await response.json())?.message ?? ''); } catch { /* Status and headers still provide a useful fallback. */ }
       const limited = secondaryLimit || response.status === 429 || response.headers.get('x-ratelimit-remaining') === '0' || response.headers.has('retry-after');
       throw Object.assign(new Error(limited
-        ? `GitHub API rate limit reached. ${rateLimitGuidance(response.headers)} Try again later or use the built-in demo or local JSON snapshots. Anonymous access is usually limited to 60 requests per hour per IP address, shared by everyone on the same network or VPN.`.replace(/\s+/g, ' ')
+        ? `GitHub API rate limit reached. ${rateLimitGuidance(response.headers)} Anonymous access is usually limited to 60 requests per hour per IP address, shared by everyone on the same network or VPN.`.replace(/\s+/g, ' ')
         : 'GitHub denied access. Check that the repository and its Actions runs are public.'),
         // Later requests would fail the same way until the limit resets.
-        limited ? { kind: 'rate-limit' } : { status: response.status });
+        limited ? { kind: 'rate-limit', advice: 'Try again later, or use the built-in demo or local JSON snapshots.' } : { status: response.status });
     }
     const message = `GitHub returned HTTP ${response.status}. Try again later.`;
     throw Object.assign([502, 503, 504].includes(response.status) ? transientError(message) : new Error(message), { status: response.status });
@@ -167,34 +165,6 @@ async function getFinal(path, isFinal, { cache, ...options }) {
   return result;
 }
 const isCompleted = value => value?.status === 'completed';
-
-const RUN_PATH = /^\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/actions\/runs\/(\d+)(?:\/attempts\/(\d+))?(?:\/job\/(\d+)|\/workflow|\/usage)?\/?$/;
-
-/**
- * Accepts the pages of one run: its summary, an attempt, a job, the workflow
- * file, and usage. `jobId` is null unless the link names a job.
- */
-export function parseRunUrl(value) {
-  let url;
-  try { url = new URL(value.trim()); } catch { throw new Error('Enter a full GitHub Actions run URL.'); }
-  if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.port || url.username || url.password) {
-    throw new Error('Use an HTTPS run URL on github.com without credentials or a custom port.');
-  }
-  if (/^\/[^/]+\/[^/]+\/pull\/\d+(?:\/|$)/.test(url.pathname)) {
-    throw githubError('pull-request', 'This link opens a pull request, which can have many runs. Open one of its checks on GitHub and paste that link.');
-  }
-  const match = url.pathname.match(RUN_PATH);
-  if (!match || ['.', '..'].includes(match[1]) || ['.', '..'].includes(match[2])) {
-    throw new Error('Expected https://github.com/owner/repo/actions/runs/123, optionally /attempts/2 or /job/456.');
-  }
-  const runId = Number(match[3]);
-  const attempt = match[4] ? Number(match[4]) : null;
-  const jobId = match[5] ? Number(match[5]) : null;
-  if (!Number.isSafeInteger(runId) || runId < 1 || [attempt, jobId].some(id => id !== null && (!Number.isSafeInteger(id) || id < 1))) {
-    throw new Error('Run, attempt, and job IDs must be positive safe integers.');
-  }
-  return { repository: `${match[1]}/${match[2]}`, runId, attempt, jobId };
-}
 
 /**
  * Read a run's metadata for the attempt a link refers to. A job belongs to one

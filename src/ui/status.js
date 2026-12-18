@@ -70,4 +70,4 @@ export function absentSide(change) {
   if (change === "ambiguous") return { label: "Not paired", mark: "?", tone: "ambiguous" };
   return { label: "Not in this run", mark: "–", tone: "absent" };
 }
-import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { isSyntheticDemoUrl } from '../samples/synthetic.js';
