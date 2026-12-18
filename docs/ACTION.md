@@ -28,6 +28,15 @@ After each run of `CI`, the `RunDiff` run shows a summary like the one the web a
 
 The workflow file must be on the default branch: GitHub starts `workflow_run` workflows only from there. Readers must be signed in to GitHub to see job summaries.
 
+## Examples
+
+Each example is tested against `action.yml`: it parses, asks only for `actions: read`, pins one full commit SHA, and uses only real inputs.
+
+- [Minimal](examples/rundiff-minimal.yml): a summary and an informational budget after every CI run.
+- [Performance Guard](examples/rundiff-budget.yml): stricter limits and `fail-on-regression` on `main`.
+- [Advanced](examples/rundiff-advanced.yml): on demand for any run ID, both comparisons, and the outputs in a later step.
+- [A real job summary](examples/job-summary.md) from this repository's Checks, unedited.
+
 ## Inputs
 
 | Input | Default | Meaning |

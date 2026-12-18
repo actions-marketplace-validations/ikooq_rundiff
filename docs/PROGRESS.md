@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · v1.0 release candidate materials, docs only ([PR 50](https://github.com/ikooq/rundiff/pull/50))
+
+- [V1-CHECKLIST.md](V1-CHECKLIST.md): each v1.0 criterion and Marketplace item, with its status and who can close it. Not met: three real repositories (owner), a real screen reader, the public-run check repeated on current code. Owner decisions: 2FA, the version-tag policy, publishing.
+- Example workflows in [docs/examples](examples/) are tested against `action.yml`. A real job summary from the current code, a root `SECURITY.md`, and an `action.yml` description that names the budget (111 characters). No release: no behaviour changed.
+
 ## 2026-12-18 · v0.28.0 a lighter first screen and a page for every product ([PR 49](https://github.com/ikooq/rundiff/pull/49))
 
 - An audit of the first screen counted 11 controls under the heading before any result, 4 of them disabled actions on a result. Those actions now appear with a result. The main button reads **Analyze run**. A **Get RunDiff** link opens [INSTALL.md](INSTALL.md), which covers the web app, the extension, the Action, and the command line (AUDIT UX).

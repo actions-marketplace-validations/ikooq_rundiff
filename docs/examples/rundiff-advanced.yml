@@ -1,0 +1,34 @@
+# Several analyses: on demand for any run ID, against the previous success
+# and against history, with the outputs used by a later step.
+name: RunDiff on demand
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: ID of a finished workflow run in this repository
+        required: true
+permissions:
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - id: previous
+        uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+        with:
+          run-id: ${{ inputs.run-id }}
+          compare-with: previous
+          minimum-samples: '1'
+      - id: history
+        uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+        with:
+          run-id: ${{ inputs.run-id }}
+      - name: Use the outputs
+        env:
+          PREVIOUS_BUDGET: ${{ steps.previous.outputs.budget-result }}
+          HISTORY_BUDGET: ${{ steps.history.outputs.budget-result }}
+          CHANGE_PERCENT: ${{ steps.history.outputs.change-percent }}
+          SAMPLES: ${{ steps.history.outputs.sample-count }}
+        run: |
+          echo "previous: $PREVIOUS_BUDGET; history: $HISTORY_BUDGET, ${CHANGE_PERCENT:-unknown} % over $SAMPLES runs"

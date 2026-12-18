@@ -1,5 +1,5 @@
 name: RunDiff timing summary
-description: Compare a finished workflow run with earlier successful runs and write what changed to the job summary.
+description: Compare a finished workflow run with earlier successes, check a performance budget, and summarize what changed.
 author: ikooq
 branding:
   icon: clock

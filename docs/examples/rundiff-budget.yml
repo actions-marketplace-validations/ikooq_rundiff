@@ -1,0 +1,25 @@
+# Performance Guard: stricter limits, and a failed RunDiff job when the
+# budget is exceeded. This marks the RunDiff run as failed; it cannot change
+# the CI run it analyzed, and it is not a check on the pull request.
+name: RunDiff budget
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+jobs:
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: rundiff
+        uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+        with:
+          max-increase-percent: '15'
+          min-increase-seconds: '60'
+          minimum-samples: '5'
+          max-duration-seconds: '1800'
+          fail-on-regression: 'true'
+          on-unavailable: warn

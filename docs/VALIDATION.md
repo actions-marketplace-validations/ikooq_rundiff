@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## v1.0 release candidate materials — 2026-12-18
+
+- `test/integration/action-examples.test.js` (3 tests):
+  - the three example workflows parse with RunDiff's YAML reader, ask only for `actions: read`, avoid checkout, secrets, and `pull_request_target`, pin a full SHA, use only inputs that `action.yml` declares, and time out within 10 minutes;
+  - README, ACTION.md, INSTALL.md, the examples, and `rundiff.yml` pin one and the same commit;
+  - `action.yml` has its name, a description of 111 characters (under 125), branding, `node24`, and a description for every input and output.
+- `docs/examples/job-summary.md`: `runAction` from `main` `23b0b79` run locally with the owner's `gh` token, which was not printed, on Checks run 50292513903 in history mode with the default budget. Exit 0. Outputs `result=compared`, `candidate-ms=24000`, `baseline-ms=36000`, `change-ms=-12000`, `change-percent=-33.3`, `sample-count=5`, `budget-result=within_budget`. Not run on a runner; the same code runs on the runner in the Checks `action` job.
+- 426 tests pass.
+
 ## First screen and install page — 2026-12-18
 
 - Audit at desktop width, before any result, counting the controls below the heading and above the fold:
