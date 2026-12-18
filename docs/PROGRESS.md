@@ -6,6 +6,7 @@ Newest first. Each entry says what is verified, not what is planned.
 
 - [V1-CHECKLIST.md](V1-CHECKLIST.md): each v1.0 criterion and Marketplace item, with its status and who can close it. Not met: three real repositories (owner), a real screen reader, the public-run check repeated on current code. Owner decisions: 2FA, the version-tag policy, publishing.
 - Example workflows in [docs/examples](examples/) are tested against `action.yml`. A real job summary from the current code, a root `SECURITY.md`, and an `action.yml` description that names the budget (111 characters). No release: no behaviour changed.
+- Merged as `d844861`; [Checks](https://github.com/ikooq/rundiff/actions/runs/50293914288) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50293914151) passed.
 
 ## 2026-12-18 · v0.28.0 a lighter first screen and a page for every product ([PR 49](https://github.com/ikooq/rundiff/pull/49))
 
