@@ -1,10 +1,12 @@
 {
   "name": "rundiff",
-  "version": "0.26.1",
+  "version": "0.27.0",
   "private": true,
   "type": "module",
   "description": "Analyze GitHub Actions run history in your browser",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node --test \"test/**/*.test.js\"",
@@ -14,7 +16,11 @@
     "measure:history": "node scripts/measure-history.js",
     "snapshot": "node scripts/snapshot.js",
     "metrics": "node scripts/metrics.js",
-    "validate:public": "node scripts/validate-public.js"
+    "validate:public": "node scripts/validate-public.js",
+    "rundiff": "node scripts/rundiff.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "bin": {
+    "rundiff": "scripts/rundiff.js"
+  }
 }

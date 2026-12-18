@@ -1,5 +1,26 @@
 # RunDiff validation record
 
+## Command line — 2026-12-18
+
+- `test/integration/cli.test.js`, 11 tests:
+  - commands, formats, and budget flags, and 12 kinds of command-line mistake;
+  - text with colour only on a terminal and without `NO_COLOR`;
+  - JSON alone on stdout, with unknown values as `null`;
+  - Markdown and HTML with the budget;
+  - snapshot files: offline (no request), missing, invalid JSON, not a snapshot, over 10 MiB;
+  - exit codes 0, 1, and 3;
+  - `--output`: an existing file refused before any request, `--force`;
+  - a token only to api.github.com, never to raw.githubusercontent.com or another host, never in output;
+  - names with terminal escape codes printed without control characters;
+  - the matrix warning;
+  - the real entry point in a child process: `--help`, `--version`, usage error on stderr with exit 2, a file comparison with `--fail-on-regression` (exit 1), and a second write refused (exit 2).
+- Real runs, anonymous:
+  - `history` of [rust-analyzer 41552608051](https://github.com/rust-lang/rust-analyzer/actions/runs/41552608051) gave the web app's result: 24 m 54 s against a 25 m 40 s median, −46 s (−3%), within budget;
+  - `analyze` of 41367183126 chose 41257001362 and wrote Markdown with the matrix warning (os: macos-14 → macos-15);
+  - `compare` of the same two runs as JSON on stdout: 1,580,000 against 1,540,000 ms, within budget, with that warning, and nothing on stderr;
+  - `history --format html` of RunDiff's Checks run 50284027054 wrote a report with **Performance budget: Within budget** and no script.
+- Platforms: Windows locally, and Linux in CI through `npm test` on Node 22 and 24. Not run on macOS.
+
 ## Performance budgets in the Action — 2026-12-18
 
 - `test/action/action.test.js`, 15 tests:

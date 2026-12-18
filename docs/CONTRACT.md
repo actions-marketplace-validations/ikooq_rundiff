@@ -296,6 +296,14 @@ Additive, except for the wording of the messages below.
 - `isUnavailable(error)` is true for `kind` rate-limit or network and for transient errors. `runAction` then writes the budget section and `result=unavailable`, and returns 0 with a warning, or 1 with `on-unavailable: fail`.
 - `budget_exceeded` logs a warning annotation, or an error and exit code 1 with `fail-on-regression`, after writing the summary and outputs.
 
+## Command line (v0.27.0)
+
+- `scripts/rundiff.js` is the entry point and `scripts/cli.js` holds the logic. `main(argv, io)` takes every effect through `io`: `env`, `fetchImpl`, `readFile`, `writeFile`, `exists`, `stdout`, `stderr`, `isTTY`, and `version`. It returns the exit code: 0 written, 1 budget exceeded with `--fail-on-regression`, 2 usage, 3 unavailable.
+- `parseCommandLine` uses `node:util` `parseArgs` in strict mode. `run` uses `loadHistory` or `loadPrevious` or `fetchRun`, then `analyzeLoadedHistory` or `analyzePair`, the matrix check (not for snapshot files), and `evaluateBudget`.
+- `render` gives text (`renderText`, with control characters removed from imported names), JSON (`renderJson`, `schema: "rundiff-cli/1"`), and the web app's Markdown and HTML.
+- `tokenFetch(token)` adds `Authorization` for `https://api.github.com` only.
+- `package.json` has `bin.rundiff` and `npm run rundiff`. See [CLI.md](CLI.md).
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.
