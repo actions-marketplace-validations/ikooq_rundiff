@@ -7,7 +7,7 @@
 import { summarizeChange } from "./format.js";
 import { describeStatus } from "./status.js";
 import { buildDemoShareUrl, buildHistoryShareUrl, buildShareUrl, parseShareParams } from "./share.js";
-import { isSyntheticDemoUrl } from "../samples/demo.js";
+import { isSyntheticDemoUrl } from "../samples/synthetic.js";
 import { stoppedEarly } from "../core/outcome.js";
 import { investigatePair } from "../core/investigation.js";
 import { h } from "./dom.js";

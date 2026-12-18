@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchRun, parseRunUrl } from '../../src/github/client.js';
+import { fetchRun, messageWithAdvice, parseRunUrl } from '../../src/github/client.js';
+import { parseRunUrl as parseLink } from '../../src/github/run-url.js';
+import { isSyntheticDemoUrl } from '../../src/samples/synthetic.js';
+import { isSyntheticDemoUrl as isDemo, SYNTHETIC_REPOSITORY } from '../../src/samples/demo.js';
 import { normalizeRun } from '../../src/github/snapshot.js';
 
 const url = 'https://github.com/owner/repo/actions/runs/123';
@@ -89,6 +92,23 @@ test('actionable HTTP and network errors', async () => {
   await assert.rejects(fetchRun(url, { fetchImpl: async () => json({}, 429) }),
     error => error.kind === 'rate-limit' && /per IP address, shared by everyone on the same network or VPN\./.test(error.message));
 });
+test('what to do next is kept apart from what happened, and the web app shows both', async () => {
+  const url = 'https://github.com/owner/repo/actions/runs/123';
+  const limited = await fetchRun(url, { fetchImpl: async () => json({ message: 'API rate limit exceeded' }, 403, { 'x-ratelimit-remaining': '0' }) }).catch(error => error);
+  assert.equal(limited.kind, 'rate-limit');
+  assert.doesNotMatch(limited.message, /demo|snapshot/);
+  assert.equal(limited.advice, 'Try again later, or use the built-in demo or local JSON snapshots.');
+  assert.equal(messageWithAdvice(limited), `${limited.message} ${limited.advice}`);
+  const offline = await fetchRun(url, { fetchImpl: async () => { throw new TypeError('Failed to fetch'); } }).catch(error => error);
+  assert.equal(offline.kind, 'network');
+  assert.doesNotMatch(offline.message, /demo/);
+  assert.match(messageWithAdvice(offline), /Check your connection, then retry\. The built-in demo works without GitHub\.$/);
+  // Errors without advice, and things that are not errors, read as they are.
+  assert.equal(messageWithAdvice(new Error('Plain.')), 'Plain.');
+  assert.equal(messageWithAdvice(null, 'Fallback.'), 'Fallback.');
+  assert.equal(messageWithAdvice('text', 'Fallback.'), 'Fallback.');
+});
+
 test('rate limit errors include valid GitHub backoff guidance without trusting malformed headers', async () => {
   const reset = Math.floor(Date.now() / 1000) + 3600;
   await assert.rejects(fetchRun(url, { fetchImpl: async () => json({}, 403, {
@@ -106,4 +126,17 @@ test('wall time uses last completed job and remains unknown for missing timestam
   assert.equal(normalizeRun(run, [{ ...job(1), completed_at: null }], 'owner/repo').completedAt, null);
   assert.equal(normalizeRun({ ...run, status: 'in_progress' }, [job(1)], 'owner/repo').completedAt, null);
   assert.equal(normalizeRun(run, [{ ...job(1), conclusion: 'skipped' }], 'owner/repo').completedAt, null);
+});
+
+test('the light link and example modules answer like the ones they were split from', () => {
+  for (const link of ['https://github.com/o/r/actions/runs/5', 'https://github.com/o/r/actions/runs/5/attempts/2/job/9', 'https://github.com/o/r/pull/1', 'http://github.com/o/r/actions/runs/5', 'nonsense']) {
+    let a; let b;
+    try { a = parseRunUrl(link); } catch (error) { a = [error.message, error.kind]; }
+    try { b = parseLink(link); } catch (error) { b = [error.message, error.kind]; }
+    assert.deepEqual(a, b, link);
+  }
+  const example = `https://github.com/${SYNTHETIC_REPOSITORY}/actions/runs/1`;
+  assert.equal(isSyntheticDemoUrl(example), true);
+  assert.equal(isDemo(example), true);
+  assert.equal(isSyntheticDemoUrl('https://github.com/o/r/actions/runs/1'), false);
 });

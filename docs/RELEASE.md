@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.25.1: one analysis path for every product
+
+- **The same result everywhere:** the web app and the GitHub Action now compose their results through one module. A test runs the web app, the Action, and the browser extension on the same ten scenarios and requires the same numbers and summary. [COMPATIBILITY.md](COMPATIBILITY.md) lists what may differ, such as the web app's matrix warning.
+- **Clearer errors:** when GitHub's limit is reached or GitHub cannot be reached, the message says what happened, and the advice (try again, or use the offline example) follows it as its own sentence.
+- The Action stays pinned to v0.20.1; updating it is the next step.
+
 ## v0.25.0: matrix values a job name hides
 
 - **Same name, different work:** a job named from some of its matrix values, such as `dist (${{ matrix.target }})`, keeps its name when the others change, for example its runner. RunDiff now reads the workflow file at each run's commit and warns when they did: `"dist (aarch64-apple-darwin)" (os: macos-14 → macos-15)`. A history says in how many earlier runs, because the median may mix them.

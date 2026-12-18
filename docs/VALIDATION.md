@@ -1,5 +1,20 @@
 # RunDiff validation record
 
+## One analysis path and a parity test — 2026-12-18
+
+- `test/integration/compatibility.test.js`, 10 scenarios on one GitHub double (`test/fixtures/compat/github.js`, made-up data):
+  - slower, failed, partial rerun, cancelled, unknown timing, jobs in one run only, default-branch fallback, few or no earlier runs, two workflows with one name, matrix warning;
+  - each in history and previous-success mode where it applies.
+- The web app's path, the Action's `analyze()`, and the extension's `runAnalysis()` gave the same Markdown (the Action's after `forAction`) and the same numbers in all 10. Unknown times stayed empty, never 0.
+- Mutations caught: 6 of 6. They dropped the Action's search note, swapped an Action output, dropped the excluded-rerun count or the search note from the shared path, dropped the advice in `messageWithAdvice`, and dropped the rate-limit advice.
+- Pinned Action v0.20.1 against the current `action/run.js` on the same fixtures: the same numbers and outputs. Only the history line for a changed job differs: the current one adds `most in step "Run tests" +1 m (+60%)` (v0.23.0).
+- Extension content script, 0.7.0:
+  - 120,996 bytes after this change; the example data is no longer in it.
+  - With `extension/shared/urls.js` importing `parseRunUrl` from `src/github/run-url.js` (measured locally, not committed), 99,204 bytes, and 70 of 70 extension tests passed.
+- After merging `main` with the extension 0.7.0:
+  - `npm test` 389 of 389, `npm run check` 140 files, `npm run build`;
+  - `node extension/scripts/build.js`, `check.js` (31 files), and `package.js` (two 0.7.0 ZIPs) passed.
+
 ## Matrix values a job name hides — 2026-12-16
 
 - Asked for after the public-run checks: jobs match by full name, and a name made from some matrix values hides the rest.

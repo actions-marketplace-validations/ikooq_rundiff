@@ -1,5 +1,5 @@
-import { parseRunUrl } from "../github/client.js";
-import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { parseRunUrl } from "../github/run-url.js";
+import { isSyntheticDemoUrl } from '../samples/synthetic.js';
 
 /**
  * Pure helpers for building and parsing shareable RunDiff comparison URLs.

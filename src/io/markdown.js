@@ -1,5 +1,5 @@
-import { parseRunUrl } from '../github/client.js';
-import { isSyntheticDemoUrl } from '../samples/demo.js';
+import { parseRunUrl } from '../github/run-url.js';
+import { isSyntheticDemoUrl } from '../samples/synthetic.js';
 import { describeFailures } from '../core/outcome.js';
 import { didNotRun, formatDuration, formatRunDuration, formatSideDuration, formatSignedDuration, hasNoRunTime, historyJobTimes } from '../ui/format.js';
 import { investigateHistory, investigatePair } from '../core/investigation.js';
