@@ -35,6 +35,7 @@ Note for 2026-12-18: 413 of the 453 views are on 12-16 and mostly on RunDiff's o
 | console.dev | email sent (12-16, 15:33) | no reply yet |
 | [Product Hunt](https://www.producthunt.com/products/rundiff?launch=rundiff) | launched 2026-12-17 00:01 PT; maker comment pinned | 12-18: 1 upvote, 2 followers, 0 comments from others, not featured; no producthunt.com referrer in GitHub traffic (web app traffic is not measured) |
 | [LibHunt](https://www.libhunt.com/r/rundiff) | listed (auto-synced); edits suggested 12-16 | moderation status not checked |
+| [SO answer 80023732](https://stackoverflow.com/a/80023732) (P20, owner) | posted 2026-12-18, no RunDiff mention | score 0, not accepted (12-18); check 12-23 |
 | Extension post (P15) | LinkedIn, X, Bluesky published 12-16 | Bluesky 1 like each on both posts (12-18); LinkedIn and X need the owner's sign-in |
 | [Feedback issue #40](https://github.com/ikooq/rundiff/issues/40) | pinned 12-16; ZIP install steps added 12-18 | 0 comments |
 | LinkedIn / X / Bluesky post 1 | published 12-16 | post statistics need the owner's sign-in; not collected |

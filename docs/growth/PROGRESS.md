@@ -32,6 +32,11 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-18: first help answer (P20)
+
+- The owner wrote and posted an answer to [SO 80017951](https://stackoverflow.com/questions/80017951) (pnpm cache never restored in a pull-request-only workflow): [answer 80023732](https://stackoverflow.com/a/80023732), 2026-12-18 12:51 UTC. Written by the owner; the agent only checked the facts (cache scope, why pnpm restores only in PRs, saving from pushes to main). RunDiff is not mentioned, by design. Score 0, not accepted at posting.
+- Goal: help, and build a track record in the places where GitHub Actions users ask. It is not expected to bring traffic directly.
+
 ## 2026-12-18: Product Hunt result and the extension ZIP
 
 - **Product Hunt (12-17):** 1 upvote, 2 followers, no comments besides the maker's, not featured. GitHub traffic shows 3 views from 3 visitors on 12-17 and no producthunt.com referrer. Verdict: a launch with no existing audience brings almost nothing; do not repeat it.
