@@ -7,6 +7,8 @@
 - **A network problem is not your build's problem:** when GitHub cannot be read, the step passes with a warning and `result=unavailable`, unless `on-unavailable: fail`. A wrong run ID or missing permission still fails.
 - **What failing can do:** a `workflow_run` job cannot change the run it analyzed, and its check is attached to the default branch, so it cannot block a pull request. [ACTION.md](ACTION.md#what-failing-can-and-cannot-do) explains how to gate instead.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/50283134702) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50283134644) passed on merge commit `ac7578d` (PR 46). On the merge commit the Checks `action` job ran the action on a real runner: history Within budget (13 s against a 13 s median), previous Not enough data, a 1 s `max-duration-seconds` a warning ("Elapsed time: 13 s against a limit of 1 s."), and the same with `fail-on-regression` a failed step. The web app is unchanged (assets still `de651b9c9f82`, files match the commit). A `workflow_run` with this code needs the pin in `rundiff.yml` moved, which is not done yet.
+
 ## v0.26.0: performance budgets (preview)
 
 - **Say how much slower is too slow:** add `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, or `max-duration-seconds` to a RunDiff link. The result shows whether the run stayed within that budget, with the numbers and the limits applied.

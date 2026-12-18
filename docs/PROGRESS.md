@@ -6,6 +6,7 @@ Newest first. Each entry says what is verified, not what is planned.
 
 - The Action judges a budget on every analysis, with new inputs, the outputs `change-percent`, `sample-count`, and `budget-result`, and a summary section. It fails only with `fail-on-regression: 'true'`. When GitHub cannot be read it now passes with a warning and `result=unavailable` unless `on-unavailable: fail`; setup errors still fail.
 - Checked on a real runner in the Checks `action` job, including a step that must fail. Observed: a `workflow_run` check attaches to the latest commit of `main`, not to a pull request, so it cannot be a required check for pull requests. 411 tests pass. See [ACTION.md](ACTION.md#performance-budget).
+- Merged as `ac7578d`. [Checks](https://github.com/ikooq/rundiff/actions/runs/50283134702) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50283134644) passed; the action ran on a real runner on the merge commit. This repository's own workflow still pins v0.20.1.
 
 ## 2026-12-18 · v0.26.0 performance budgets, preview ([PR 44](https://github.com/ikooq/rundiff/pull/44))
 
