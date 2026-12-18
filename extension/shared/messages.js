@@ -8,6 +8,8 @@ import { canonicalRunUrl } from './urls.js';
 
 export const PORT_NAME = 'rundiff-analysis';
 export const MODES = Object.freeze(['history', 'previous', 'baseline']);
+/** Port modes: the panel's modes, and 'pair' for two runs the person selected (`baselineUrl` is the other run). */
+export const PORT_MODES = Object.freeze([...MODES, 'pair']);
 export const REQUESTS = Object.freeze(['baseline:get', 'baseline:set', 'baseline:clear', 'app:open']);
 export const TAB_COMMANDS = Object.freeze(['panel:analyze', 'panel:close', 'page:state']);
 export const MAX_STRING = 512;
@@ -40,14 +42,19 @@ export function validatePortMessage(message) {
     return { ok: true, value: { type: 'cancel', requestId: message.requestId } };
   }
   if (message.type !== 'start') return fail('Unknown message type.');
-  if (!hasExactKeys(message, ['type', 'requestId', 'url', 'mode'], ['swap'])) return fail('Unexpected message fields.');
+  if (!hasExactKeys(message, ['type', 'requestId', 'url', 'mode'], ['swap', 'baselineUrl'])) return fail('Unexpected message fields.');
   if (typeof message.requestId !== 'string' || !REQUEST_ID.test(message.requestId)) return fail('Malformed request id.');
-  if (!MODES.includes(message.mode)) return fail('Unknown analysis mode.');
+  if (!PORT_MODES.includes(message.mode)) return fail('Unknown analysis mode.');
   if (message.swap !== undefined && typeof message.swap !== 'boolean') return fail('Malformed swap flag.');
   if (message.swap && message.mode !== 'baseline') return fail('Only a baseline comparison can be swapped.');
   const url = runUrl(message.url);
   if (!url) return fail('Not a GitHub Actions run URL.');
-  return { ok: true, value: { type: 'start', requestId: message.requestId, url, mode: message.mode, swap: message.swap === true } };
+  if ((message.mode === 'pair') !== Object.hasOwn(message, 'baselineUrl')) return fail('A pair needs exactly one other run.');
+  if (message.mode !== 'pair') return { ok: true, value: { type: 'start', requestId: message.requestId, url, mode: message.mode, swap: message.swap === true } };
+  const baselineUrl = runUrl(message.baselineUrl);
+  if (!baselineUrl) return fail('Not a GitHub Actions run URL.');
+  if (baselineUrl === url) return fail('Choose two different runs.');
+  return { ok: true, value: { type: 'start', requestId: message.requestId, url, mode: 'pair', swap: false, baselineUrl } };
 }
 
 /** A one-shot request to the worker. */

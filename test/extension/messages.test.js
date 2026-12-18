@@ -61,3 +61,16 @@ test('exact keys reject missing and extra keys', () => {
   assert.equal(hasExactKeys({ a: 1, b: 2 }, ['a'], ['b']), true);
   assert.equal(hasExactKeys({}, ['a']), false);
 });
+
+test('a pair start names exactly one other run, canonical and different; other modes cannot carry one', () => {
+  const OTHER = 'https://github.com/octo/demo/actions/runs/99';
+  assert.deepEqual(validatePortMessage(start({ mode: 'pair', baselineUrl: `${OTHER}/attempts/2?x=1` })),
+    { ok: true, value: { type: 'start', requestId: ID, url: RUN, mode: 'pair', swap: false, baselineUrl: `${OTHER}/attempts/2` } });
+  for (const message of [start({ mode: 'pair' }), start({ mode: 'pair', baselineUrl: RUN }), start({ mode: 'pair', baselineUrl: `${RUN}?again` }),
+    start({ mode: 'pair', baselineUrl: 'https://api.github.com/repos/octo/demo/actions/runs/99' }), start({ mode: 'pair', baselineUrl: 7 }),
+    start({ mode: 'history', baselineUrl: OTHER }), start({ mode: 'baseline', baselineUrl: OTHER }), start({ mode: 'pair', baselineUrl: OTHER, swap: true })]) {
+    assert.equal(validatePortMessage(message).ok, false, JSON.stringify(message));
+  }
+  // A tab command can never start a pair: only the panel, from two runs the person selected, can.
+  assert.equal(validateTabCommand({ type: 'panel:analyze', mode: 'pair' }).ok, false);
+});

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "RunDiff — GitHub Actions Inspector",
   "short_name": "RunDiff",
-  "version": "0.4.0",
+  "version": "0.7.0",
   "description": "Compare GitHub Actions runs, investigate failures, and explore CI timing changes directly on GitHub.",
   "homepage_url": "https://github.com/ikooq/rundiff/tree/main/extension",
   "minimum_chrome_version": "121",
@@ -46,6 +46,6 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.github.com; img-src 'self' data:"
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://api.github.com https://raw.githubusercontent.com; img-src 'self' data:"
   }
 }

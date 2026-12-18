@@ -26,9 +26,11 @@ Chrome: Developer Tools. Edge: Developer tools. Firefox: Other → "Web Developm
 >
 > You can also compare with the previous successful run, or save any run as a baseline and compare other runs with it (the baseline is kept only until the browser closes).
 >
+> On an Actions run list, a workflow's page, or a pull request's Checks tab, a small toggle beside each GitHub Actions run lets you select one run to analyze, or two runs to compare. Checks from other CI services are left alone.
+>
 > Share the result: open the full investigation in the RunDiff web app, copy a share link, or copy a Markdown summary for an issue or pull request.
 >
-> Privacy: RunDiff reads public data from the GitHub API anonymously, only after you ask. It does not use your GitHub sign-in, cookies, or tokens, collects no analytics, and sends nothing to anyone else. It works on public repositories only.
+> Privacy: RunDiff reads public data from the GitHub API anonymously, only after you ask. Selecting runs requests nothing. It does not use your GitHub sign-in, cookies, or tokens, collects no analytics, and sends nothing to anyone else. It works on public repositories only.
 >
 > Open source (MIT): https://github.com/ikooq/rundiff
 >
@@ -42,17 +44,26 @@ Analyze GitHub Actions runs of public repositories on their GitHub run pages: co
 
 | Item | Justification |
 | --- | --- |
-| Host `https://github.com/*` | Adds the "Analyze with RunDiff" button and the results panel to GitHub Actions run pages, and lets the toolbar popup read the address of a GitHub tab to know which run is open. Nothing else on GitHub is read. |
+| Host `https://github.com/*` | Adds the "Analyze with RunDiff" button and the results panel to GitHub Actions run pages, and a select toggle beside each run on Actions run lists and a pull request's Checks tab; lets the toolbar popup read the address of a GitHub tab to know which run is open. On those pages it reads only run links and their labels; on other GitHub pages it adds nothing. |
 | Host `https://api.github.com/*` | Reads public run, job, and workflow data from the GitHub REST API, anonymously (no cookies or tokens), only after the user asks for an analysis. |
-| `storage` | Saves the user's three settings, and one baseline run for the browser session only. |
+| `storage` | Saves the user's four settings on the device, and one baseline run for the browser session only. |
 | `contextMenus` | Adds "Save run as RunDiff baseline" and "Open run in RunDiff" to the right-click menu of GitHub Actions run links. |
-| Remote code | No. All code is in the package; no remote scripts, `eval`, or dynamic imports. |
+| Remote code | No. All code is in the package; no remote scripts, `eval`, or dynamic imports. With the opt-in matrix check, workflow files are fetched from raw.githubusercontent.com and parsed as data (YAML text); nothing fetched is executed. |
 
 ## Data use (Chrome)
 
 - Collects: none of the listed categories. (Run URLs are handled on the device and sent only to api.github.com to fetch public data the user asked for; nothing is sent to the developer.)
 - Certify: not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used for creditworthiness or lending.
 - Privacy policy URL: https://github.com/ikooq/rundiff/blob/main/extension/PRIVACY.md (valid after the branch is merged).
+
+## Notes for reviewers (all stores)
+
+> RunDiff needs no account and no sign-in. To test:
+> 1. Open https://github.com/ikooq/rundiff/actions/runs/49722476415 (a public run) and press "Analyze with RunDiff" in the run header. The panel compares the run with earlier successful runs of the same workflow.
+> 2. Open https://github.com/ikooq/rundiff/actions, press the small RunDiff toggle beside two runs, then "Compare" in the bar at the bottom of the window.
+> 3. Open https://github.com/prettier/prettier/pull/20779/checks: toggles appear on GitHub Actions runs only, not on other CI services' checks.
+> 4. The toolbar popup accepts a pasted run link on any page.
+> Requests go only to api.github.com, without cookies or tokens (credentials: "omit"), and only after a click. The anonymous GitHub API allows 60 requests an hour per IP address; if a test hits that limit, the panel says when it resets. Source: https://github.com/ikooq/rundiff/tree/main/extension. Build: `node extension/scripts/build.js` (Node.js 20+, no dependencies); the build is reproducible and `node extension/scripts/package.js` prints the SHA-256 of each package.
 
 ## Firefox (AMO)
 

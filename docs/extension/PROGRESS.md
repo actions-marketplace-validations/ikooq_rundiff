@@ -13,8 +13,18 @@
 - Store images in `store/`: 5 screenshots at 1280×800, promo tile 440×280, marquee 1400×560.
 - Docs: README (with a short Russian install guide), PRIVACY, ARCHITECTURE, SECURITY, STORE-LISTING, PUBLISHING, RELEASE, GROWTH-KIT, HANDOFF.
 
+## 2026-12-16, branch `feat/extension-next`
+
+- Release integrity: 0.4.0 rebuilt from `main` gives other bytes, because the shared `src/` modules changed for app v0.25.0. Recorded in [RELEASE.md](RELEASE.md); 0.4.0 is not to be published.
+- Matrix check, as in web app v0.25.0: opt-in, no new permission ([MATRIX-CHECK.md](MATRIX-CHECK.md)); `scripts/parity.js` compares the web path with the extension.
+- 0.5.0: toggles on Actions run lists; one run or two (Compare, Swap).
+- 0.6.0: the same on a pull request's Checks tab, on GitHub Actions runs only.
+- 0.7.0: first-use guide (popup, settings), design fixes.
+- Checks: Chrome 33 pass / 2 not checked, run lists and Checks 18 of 18; Firefox 19 of 19 on the live API; Edge not run this round (would not start). [VALIDATION.md](VALIDATION.md).
+- Security review and CPU measurements (`scripts/perf.js`): [SECURITY.md](SECURITY.md), [VALIDATION.md](VALIDATION.md).
+- Store readiness and requirements: [STORES.md](STORES.md). Install page: [INSTALL.md](INSTALL.md).
+
 ## Open
 
-
-- Stage 0.5 (run lists, pull request Checks tab).
-- Owner decisions: merge, store accounts, publication.
+- Edge check of 0.7.0 after Edge restarts.
+- Owner decisions: merge, store accounts, publication, GitHub Release tag `extension-v0.7.0`.

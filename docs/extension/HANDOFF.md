@@ -17,17 +17,21 @@ node extension/scripts/build.js             # extension/dist/chromium, extension
 node extension/scripts/package.js           # store ZIPs + SHA256SUMS.txt in extension/dist
 node extension/scripts/browser-qa.js        # 35 browser scenarios, temporary Chrome profile
 node extension/scripts/browser-qa.js --browser edge
+node extension/scripts/run-list-qa.js       # run lists and pull request Checks tab (add --browser edge)
+node extension/scripts/firefox-qa.js --firefox <path>   # live API, about 41 requests
+node extension/scripts/perf.js              # CPU time of the content script on four pages
 ```
 
 `extension/dist/` is ignored by git; never commit it or the ZIP files.
 
 ## State
 
-- Stages 0.1–0.4 done ([PLAN.md](PLAN.md)). Browser results: [VALIDATION.md](VALIDATION.md).
+- Stages 0.1–0.7 done ([PLAN.md](PLAN.md)). 0.7.0 is the release candidate (sums in [RELEASE.md](RELEASE.md)). Browser results: [VALIDATION.md](VALIDATION.md).
 - Store images are done (screenshots, 440×280 tile, 1400×560 marquee in `docs/extension/store/`).
 - Firefox 162 checked: 17 of 17 scenarios (`extension/scripts/firefox-qa.js`, [VALIDATION.md](VALIDATION.md#firefox)).
-- Not done: stage 0.5 (run lists, pull request Checks tab).
-- Nothing published, no store account created, no tag made.
+- Branch `feat/extension-next` (after PR #36 was merged). Run lists: `content/run-list.js` (all selectors at its top).
+- Not done: the Edge check of 0.7.0 (Edge would not start on this machine).
+- Nothing published, no store account created, no tag made. Store readiness: [STORES.md](STORES.md).
 
 ## Known limitations
 
