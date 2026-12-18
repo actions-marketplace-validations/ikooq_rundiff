@@ -59,7 +59,7 @@ Mutation check: six changes to the shared path or the Action's use of it, each c
 | Where errors go | all | The web app and extension show the message and, in the web app, its advice. The Action writes one error annotation and exits 1. |
 | Token | Action | The Action reads its own repository with the job's token, so private repositories work there. Its summary then has no link to the public web app. The web app and the extension are anonymous and public-only. |
 | Performance budget | Action always, with its defaults (25 %, 30 s, 3 samples, never failing unless asked); web app only when the link carries budget parameters; extension not yet | The parity test judges the web app's result with the Action's default budget and requires the same section and `budget-result`. |
-| Version | Action | This repository's own workflow pins `ikooq/rundiff@dd1ce9f…` (v0.20.1). On the same fixtures, that version gives the same numbers and outputs. A history from it lacks the step that changed most in each job (v0.23.0) and cache-step notes (v0.24.0). Updating the pin is the next stage. |
+| Version | Action | Until 2026-12-18 this repository's own workflow pinned `ikooq/rundiff@dd1ce9f…` (v0.20.1); it now pins `ac7578d` (v0.26.1). On the same fixtures, that version gives the same numbers and outputs. A history from it lacks the step that changed most in each job (v0.23.0) and cache-step notes (v0.24.0). Updating the pin is the next stage. |
 
 ## Changes made for the extension's proposals
 

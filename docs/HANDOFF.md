@@ -21,7 +21,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | Version | 0.26.1 (`package.json`); tag `v0.26.1` is on the commit that records its check |
 | `main` | the v0.26.1 check; Checks and Pages passed |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.26.0 shipped asset version `de651b9c9f82` |
-| Action | preview, pinned by commit: `ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29`. Not in the Marketplace; no `v1` tag |
+| Action | preview, pinned by commit: `ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af` (v0.26.1). Not in the Marketplace; no `v1` tag |
 | Tests | 411 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
