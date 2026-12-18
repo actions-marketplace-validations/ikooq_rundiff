@@ -17,6 +17,8 @@ import { createRunCache, parseRunUrl } from '../src/github/client.js';
 import { loadHistory, loadPrevious } from '../src/github/load.js';
 import { compareRuns, withSearchNote } from '../src/core/compare.js';
 import { analyzeHistory } from '../src/core/history.js';
+import { analyzeLoadedHistory, analyzePair } from '../src/core/analysis.js';
+import { BUDGET_RESULTS, DEFAULT_BUDGET, evaluateBudget } from '../src/core/budgets.js';
 import { investigateHistory, investigatePair } from '../src/core/investigation.js';
 import { stoppedEarly } from '../src/core/outcome.js';
 import { buildTimeline } from '../src/core/timeline.js';
@@ -291,25 +293,45 @@ function historyOutputs(history, baselines) {
 
 const facts = run => ({ jobs: run.jobs.length, attempt: run.attempt, conclusion: run.conclusion });
 
+/**
+ * The performance budget with the defaults the Action and the command line use:
+ * a known result, numbers that are null or finite, and never a failure unless asked.
+ */
+export function checkBudget(budget) {
+  const problems = [];
+  if (!BUDGET_RESULTS.includes(budget?.result)) problems.push(`budget: unknown result ${budget?.result}`);
+  for (const [key, value] of Object.entries(budget?.measurements ?? {})) {
+    if (key !== 'mode' && value !== null && !(typeof value === 'number' && Number.isFinite(value))) problems.push(`budget: ${key} is ${value}`);
+  }
+  if (budget?.shouldFail) problems.push('budget: shouldFail without fail-on-regression');
+  if (budget?.result === 'budget_exceeded' && budget.measurements.changeMs !== null && budget.measurements.changeMs <= 0 &&
+      !budget.checks.some(check => check.name === 'max-duration' && check.status === 'exceeded')) problems.push('budget: exceeded without an increase');
+  if (typeof budget?.reason !== 'string' || !budget.reason) problems.push('budget: no reason');
+  return problems;
+}
+
 async function previousMode(url, options) {
   const { baseline, candidate, branchNote, baselineUrl } = await loadPrevious(url, options);
-  const comparison = withSearchNote(compareRuns(baseline, candidate), branchNote);
-  const problems = [...checkComparison(comparison), ...pairOutputs(comparison)];
+  // The path the web app, the Action, and the command line share, with the Action's default budget.
+  const analysis = analyzePair(baseline, candidate, { branchNote });
+  const comparison = { ...analysis, budget: evaluateBudget(analysis, DEFAULT_BUDGET) };
+  const problems = [...checkComparison(comparison), ...pairOutputs(comparison), ...checkBudget(comparison.budget)];
   return { baselineUrl, candidate: facts(candidate), baselineJobs: baseline.jobs.length, deltaMs: comparison.summary.deltaMs,
-    warnings: comparison.warnings, timeline: buildTimeline(comparison).available, problems };
+    warnings: comparison.warnings, timeline: buildTimeline(comparison).available, budget: comparison.budget.result, problems };
 }
 
 async function historyMode(url, options) {
   const loaded = await loadHistory(url, options);
-  const { candidate, baselines, branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit } = loaded;
-  const history = analyzeHistory(candidate, baselines, { branch, branchNote, excludedReruns, noBaselineReason, unavailable, rateLimit });
-  const problems = [...checkHistory(history), ...historyOutputs(history, baselines)];
+  const { candidate, baselines, noBaselineReason } = loaded;
+  const analysis = analyzeLoadedHistory(loaded);
+  const history = { ...analysis, budget: evaluateBudget(analysis, DEFAULT_BUDGET) };
+  const problems = [...checkHistory(history), ...historyOutputs(history, baselines), ...checkBudget(history.budget)];
   // Replay from history compares the candidate with one earlier run, without a request.
   for (const baseline of baselines) {
     for (const problem of checkComparison(compareRuns(baseline, candidate))) problems.push(`replay of #${baseline.runId}: ${problem}`);
   }
   return { candidate: facts(candidate), discovered: history.discoveredCount, timed: history.sampleCount,
-    unavailable: history.unavailableCount, noBaselineReason, deltaMs: history.deltaMs, warnings: history.warnings, problems };
+    unavailable: history.unavailableCount, noBaselineReason, deltaMs: history.deltaMs, warnings: history.warnings, budget: history.budget.result, problems };
 }
 
 /** Both of the page's one-URL analyses for one public run, as the page would run them. */

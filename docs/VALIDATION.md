@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## Public runs on current code — 2026-12-18
+
+- `scripts/validate-public.js` uses `analyzePair` and `analyzeLoadedHistory` and the default budget. `checkBudget` is tested in `test/integration/validate-public.test.js`.
+- `npm run validate:public -- --urls work/public-validation/sample.txt` on `72d6d50`:
+  - previous: 97 results, 13 refused;
+  - history: 108 results, 2 refused;
+  - 0 unexplained, 0 timeouts.
+- The 5 refusals for "Could not reach GitHub" were analyzed again with `--urls work/public-validation/network-retry.txt`: 5 of 5 results in both modes, 0 unexplained. Details: [PUBLIC-RUNS.md](PUBLIC-RUNS.md).
+
 ## v1.0 release candidate materials — 2026-12-18
 
 - `test/integration/action-examples.test.js` (3 tests):

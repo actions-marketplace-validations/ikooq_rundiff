@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeRun, checkComparison, checkHistory, checkOutputs, classifyError, createGhFetch, parseGhResponse, pickRuns, refusalKey, summarize }
+import { analyzeRun, checkComparison, checkHistory, checkOutputs, classifyError, createGhFetch, parseGhResponse, pickRuns, refusalKey, summarize, checkBudget }
   from '../../scripts/validate-public.js';
 import { fetchRun } from '../../src/github/client.js';
 import { NoBaselineError } from '../../src/github/previous.js';
@@ -155,4 +155,17 @@ test('one run is analyzed both ways, as the page would, and summarized', async (
   assert.match(report, /## Unexplained\n\nNone\./);
   assert.match(report, /1 × previous · Run or attempt not found\. This version supports public repositories only\. \(for example https:\/\/github\.com\/o\/r\/actions\/runs\/9000\)/);
   assert.match(report, /1 × history · Run or attempt not found/);
+});
+
+test('the budget check: a known result, finite or null numbers, never a failure by default', async () => {
+  const { evaluateBudget } = await import('../../src/core/budgets.js');
+  const { analyzeHistory } = await import('../../src/core/history.js');
+  const { createHistoryDemo } = await import('../../src/samples/demo.js');
+  const demo = createHistoryDemo();
+  const good = evaluateBudget(analyzeHistory(demo.candidate, demo.baselines));
+  assert.deepEqual(checkBudget(good), []);
+  assert.deepEqual(checkBudget({ ...good, result: 'maybe' }), ['budget: unknown result maybe']);
+  assert.deepEqual(checkBudget({ ...good, measurements: { ...good.measurements, changeMs: NaN } }), ['budget: changeMs is NaN']);
+  assert.ok(checkBudget({ ...good, shouldFail: true }).includes('budget: shouldFail without fail-on-regression'));
+  assert.ok(checkBudget({ ...good, measurements: { ...good.measurements, changeMs: -5 } }).includes('budget: exceeded without an increase'));
 });

@@ -2,6 +2,10 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · public runs checked again on current code ([PR 51](https://github.com/ikooq/rundiff/pull/51))
+
+- The public-run check now runs the shared analysis path and checks the default budget. On the 110 runs of 2026-12-15, at `72d6d50`, there was no unexplained result. Five network gaps gave results when analyzed again. The two exceeded budgets are real increases. See [PUBLIC-RUNS.md](PUBLIC-RUNS.md) and [V1-CHECKLIST.md](V1-CHECKLIST.md).
+
 ## 2026-12-18 · v1.0 release candidate materials, docs only ([PR 50](https://github.com/ikooq/rundiff/pull/50))
 
 - [V1-CHECKLIST.md](V1-CHECKLIST.md): each v1.0 criterion and Marketplace item, with its status and who can close it. Not met: three real repositories (owner), a real screen reader, the public-run check repeated on current code. Owner decisions: 2FA, the version-tag policy, publishing.
