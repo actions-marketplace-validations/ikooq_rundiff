@@ -213,7 +213,7 @@ The [browser extension](extension/README.md) adds **Analyze with RunDiff** to Gi
 
 Analysis starts only when you ask. The extension reads public data from `api.github.com` without signing in. The optional [matrix check](docs/extension/MATRIX-CHECK.md) reads workflow files from `raw.githubusercontent.com` to detect changes hidden by identical job names. It is off by default. See the [privacy policy](extension/PRIVACY.md).
 
-[Download the v0.7.0 preview](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0) and follow the [installation guide for Chrome, Edge, or Firefox](docs/extension/INSTALL.md). To build from source, run `node extension/scripts/build.js`.
+[Download the v0.7.1 preview](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.1) and follow the [installation guide for Chrome, Edge, or Firefox](docs/extension/INSTALL.md). To build from source, run `node extension/scripts/build.js`.
 
 ## How comparisons work
 
