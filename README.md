@@ -207,7 +207,7 @@ node scripts/rundiff.js history https://github.com/owner/repo/actions/runs/123 -
 
 `history`, `analyze` (the previous success), and `compare` (two runs or two snapshot files) give the same analysis and performance budget in text, JSON, Markdown, or HTML. Results go to stdout, messages to stderr, and `--fail-on-regression` exits 1 when the budget is exceeded. It runs on Node.js 22 or newer and has no dependencies. Public runs need no token. See [docs/CLI.md](docs/CLI.md).
 
-## Use it in GitHub Actions (preview)
+## Use it in GitHub Actions
 
 The repository is also a JavaScript action. Started by `workflow_run`, it compares the run that just finished with up to five earlier successes and writes the summary that **Copy Markdown summary** gives, to the job summary of its own run:
 
@@ -224,12 +224,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+      - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
 ```
 
 It also judges a performance budget (an increase of more than 25 % and 30 s against at least 3 earlier runs, by default) and reports it in the summary and in the `budget-result` output. It never fails the step unless you set `fail-on-regression: 'true'`; see [docs/ACTION.md](docs/ACTION.md#performance-budget).
 
-It needs only `actions: read` and the job's own token, never checks out or runs code from the analyzed run, does not comment on pull requests, and does not fail a workflow because a run was slower. It works in private repositories too; their summaries have no link to the web app. It is not in the GitHub Marketplace and has no `v1` tag yet: pin a full commit SHA, such as the one above, which this repository's own [RunDiff workflow](.github/workflows/rundiff.yml) uses. Inputs, outputs, and limits: [docs/ACTION.md](docs/ACTION.md).
+It needs only `actions: read` and the job's own token, never checks out or runs code from the analyzed run, does not comment on pull requests, and does not fail a workflow because a run was slower. It works in private repositories too; their summaries have no link to the web app. Pin a full commit SHA, such as the one above (the `v1.0.0` release), which this repository's own [RunDiff workflow](.github/workflows/rundiff.yml) uses. Inputs, outputs, and limits: [docs/ACTION.md](docs/ACTION.md).
 
 ## Browser extension (preview)
 

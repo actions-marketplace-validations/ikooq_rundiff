@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - id: rundiff
-        uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+        uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
         with:
           max-increase-percent: '15'
           min-increase-seconds: '60'

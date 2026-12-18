@@ -37,11 +37,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+      - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
 ```
 
 - Each run of `CI` gets a job summary and a performance budget that never fails anything unless you set `fail-on-regression: 'true'`.
-- The action is a preview: pin the full commit SHA. It is not in the Marketplace.
+- Version 1.0.0: pin the full commit SHA above. Release tags never move, and there is no moving `v1` alias.
 - Inputs, outputs, and what failing can and cannot do: [ACTION.md](ACTION.md).
 
 ## Command line
