@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · v0.28.0 a lighter first screen and a page for every product ([PR 49](https://github.com/ikooq/rundiff/pull/49))
+
+- An audit of the first screen counted 11 controls under the heading before any result, 4 of them disabled actions on a result. Those actions now appear with a result. The main button reads **Analyze run**. A **Get RunDiff** link opens [INSTALL.md](INSTALL.md), which covers the web app, the extension, the Action, and the command line (AUDIT UX).
+- Checked in the browser at desktop width and 390 px, with the keyboard. 423 tests pass.
+
 ## 2026-12-18 · v0.27.0 command line, preview ([PR 48](https://github.com/ikooq/rundiff/pull/48))
 
 - `node scripts/rundiff.js history|analyze|compare` gives the web app's analysis, the matrix warning, and the performance budget as text, JSON, Markdown, or HTML. Results go to stdout and messages to stderr. Exit codes: 0, 1 (budget exceeded with `--fail-on-regression`), 2 (usage), 3 (unavailable). No token is needed for public runs; a token goes to api.github.com only. See [CLI.md](CLI.md).

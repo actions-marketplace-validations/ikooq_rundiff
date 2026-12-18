@@ -138,6 +138,8 @@ Priorities: **P0** wrong or lost results, **P1** reliability or trust, **P2** us
 
 ## UX
 
+- Fixed in v0.28.0: before any result the first screen showed 11 controls under the heading. Four of them were disabled result actions: **Copy Markdown summary**, **Export report**, and the PNG and SVG downloads with their checkbox. Those now appear with a result. The main button reads **Analyze run** instead of **Analyze history**. The three comparison modes stay in place, so existing links and steps keep working. The extension, the Action, and the command line were not reachable from the page; a **Get RunDiff** link in the header opens [INSTALL.md](INSTALL.md).
+
 - Fixed in v0.24.1: when the anonymous quota was spent, the error offered **Retry** first and the offline example as a secondary button, and said the limit was per IP without saying that everyone on the same network or VPN shares it. Found by the growth review and in this project's own checks, where the quota of one address ran out on 2026-12-16. Now the error says so, the offline example is the main button and takes focus, and **Retry** stays for after the reset.
 - Fixed in v0.24.1: a shared link to the page showed no image, and without JavaScript `main` was empty. The page has a canonical URL, Open Graph and Twitter card tags with a 1200 × 630 card, and a heading and two sentences in `<noscript>` inside `main`, which the app replaces.
 - Fixed in v0.18: the first screen asks "Why did your GitHub Actions run change?", offers three offline examples, and keeps the URL field on the first screen of a 390 × 844 phone. The mode switch remains above the field.

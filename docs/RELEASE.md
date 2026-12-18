@@ -1,5 +1,11 @@
 # RunDiff release and launch materials
 
+## v0.28.0: a lighter first screen, and RunDiff everywhere you need it
+
+- **Fewer things to read past:** before a result, the page no longer shows disabled buttons for exports and images; they appear with a result. The main button says **Analyze run**.
+- **Get RunDiff:** a link in the header opens one page for the web app, the browser extension, the GitHub Action, and the command line: what each is for, how to set it up, and what it reads.
+- Existing links and examples work as before.
+
 ## v0.27.0: RunDiff from the terminal (preview)
 
 - **Command line:** `node scripts/rundiff.js history <run-url>`, `analyze <run-url>` (the previous success), and `compare <baseline> <candidate>`, or two snapshot files offline. It gives the same analysis, matrix warning, and performance budget as the web app and the Action.

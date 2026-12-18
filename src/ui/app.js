@@ -342,7 +342,7 @@ export function mountApp(root, callbacks = {}) {
         : "The run URLs in the form differ from the result on screen. Compare them before sharing.";
     }
     if (!canShare) return isHistory ? "Enter a run URL to make a share link." : "Enter both run URLs to make a share link.";
-    return `The link holds only the run ${isHistory ? "URL" : "URLs"}. Opening it fills in this form and requests nothing until ${isHistory ? "Analyze history" : "Compare runs"} is chosen.`;
+    return `The link holds only the run ${isHistory ? "URL" : "URLs"}. Opening it fills in this form and requests nothing until ${isHistory ? "Analyze run" : "Compare runs"} is chosen.`;
   }
 
   function syncActions() {
@@ -362,7 +362,7 @@ export function mountApp(root, callbacks = {}) {
         ? "Paste one run URL to compare with the previous successful run of the same workflow, source repository, and branch. A new branch is compared with the default branch."
         : "Paste two run URLs. Use the baseline as your reference and the candidate as the run you want to check.";
     modeHint.textContent = modeInstructions;
-    compareButton.textContent = isHistory ? "Analyze history" : isPrevious ? "Find & compare" : "Compare runs";
+    compareButton.textContent = isHistory ? "Analyze run" : isPrevious ? "Find & compare" : "Compare runs";
     demoButton.textContent = isHistory ? "Try history example" : "Try example";
     compareButton.disabled = busy;
     demoButton.disabled = busy;
@@ -390,6 +390,12 @@ export function mountApp(root, callbacks = {}) {
     sharedNote.textContent = showShared
       ? `Filled in from a shared link. Nothing is requested from GitHub until you choose ${compareButton.textContent}.`
       : "";
+    // Actions on a result appear with the result: before it they were five disabled controls to read past.
+    const shown = Boolean(state.comparison || state.history);
+    markdownButton.hidden = !shown;
+    exportButton.hidden = !shown;
+    imageActions.hidden = !shown;
+    exportHint.hidden = !shown;
     markdownButton.disabled = busy || !(state.comparison || state.history);
     exportButton.disabled = busy || !(state.comparison || state.history);
     pngButton.disabled = exportButton.disabled;
