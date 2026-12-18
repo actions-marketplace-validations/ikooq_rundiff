@@ -19,6 +19,7 @@
   - does not say whether a `workflow_run` check can be required.
 - `npm test` 411/411.
 - Merged as `ac7578d` ([PR 46](https://github.com/ikooq/rundiff/pull/46)); [Checks](https://github.com/ikooq/rundiff/actions/runs/50283134702) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50283134644) passed. On the merge commit the Checks `action` job ran the action on a real runner: history Within budget (13 s against a 13 s median), previous Not enough data, a 1 s `max-duration-seconds` a warning ("Elapsed time: 13 s against a limit of 1 s."), and the same with `fail-on-regression` a failed step. The web app is unchanged (assets still `de651b9c9f82`, files match the commit). A `workflow_run` with this code needs the pin in `rundiff.yml` moved, which is not done yet.
+- The pin moved to `ac7578d` in [PR 47](https://github.com/ikooq/rundiff/pull/47) (merge `97bd829`). The next Checks run on `main` ([50284027054](https://github.com/ikooq/rundiff/actions/runs/50284027054)) started RunDiff through `workflow_run` ([50284095883](https://github.com/ikooq/rundiff/actions/runs/50284095883)). That run downloaded `ikooq/rundiff@ac7578d…`, used the default budget (25 %, 30 s, 3 samples, fail-on-regression false, on-unavailable warn), succeeded, and logged `candidate 22000 ms, baseline 24000 ms, change -2000 ms. Performance budget: Within budget.`
 
 ## Performance budgets — 2026-12-18
 
