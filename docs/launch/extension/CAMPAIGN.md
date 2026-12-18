@@ -9,10 +9,10 @@ Facts checked against `extension/` (manifest 0.4.0), [docs/extension/GROWTH-KIT.
 | A preview extension for Chrome, Edge and Firefox (temporary add-on) that adds **Analyze with RunDiff** to public GitHub Actions run pages | That it is in the Chrome Web Store, Edge Add-ons or Firefox Add-ons (nothing is submitted) |
 | No sign-in, no token, no cookies, no analytics; zero requests until you press the button, about 10 anonymous requests for one "Earlier runs" analysis | That it works on private repositories or GitHub Enterprise |
 | Earlier runs (median of up to 5 successes), Previous success, Saved baseline with Swap, What failed first, Copy Markdown, share link, Open full investigation | That it finds a "root cause", or anything about why a job got slower |
-| MIT, same analysis code as the web app | That the extension shows the matrix warning. **It does not**; only the web app has it since v0.25.0 |
-| Installed today by building from source and loading it unpacked | "One-click install" |
+| MIT, same analysis code as the web app; since 0.5 an **opt-in** matrix check (off by default; reads workflow files from raw.githubusercontent.com when on) | That the matrix warning is on by default |
+| Since 2026-12-17: download a ZIP from the [extension-v0.7.0 release](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0), unzip, "Load unpacked" (Firefox: temporary add-on) | "One-click install", "available in the store" |
 
-**The biggest barrier is installation.** Testers have to clone the repo, run `node extension/scripts/build.js` and load the folder unpacked. Before asking anyone to try it, ask the main developer to attach the built `extension/dist/chromium` folder as a ZIP to a GitHub release (`extension-v0.4.0`). Then a tester can download, unzip and choose "Load unpacked" without Node. That is a release action, so it needs the owner's OK and the main agent's work; it is not part of this package.
+**Installation barrier: reduced on 2026-12-17.** The main developer published ready ZIPs for Chrome/Edge and Firefox in the [extension-v0.7.0 release](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0) (reproducible, with SHA256SUMS). Testers no longer need git or Node, but still need Developer mode and "Load unpacked"; a store listing would remove that step. Posts published on 12-16 still say "load it unpacked from the repo"; new posts point to the release.
 
 ## Angles (pick one per post; every post names RunDiff with its link first)
 
@@ -75,6 +75,8 @@ The feedback goes into a pinned issue **in our own repository**: no DMs, no post
 
 Title: `Extension preview: tell us where it gets in the way`
 
+> (Body updated on 2026-12-18 with the ZIP install steps from the [extension-v0.7.0 release](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0); the questions below are unchanged.)
+>
 > The RunDiff extension adds **Analyze with RunDiff** to public GitHub Actions run pages. It is a preview: you install it unpacked ([steps](https://github.com/ikooq/rundiff/tree/main/extension#installation)). A report that it did not help is as useful as one that it did.
 >
 > If you try it, a comment with any of these helps:

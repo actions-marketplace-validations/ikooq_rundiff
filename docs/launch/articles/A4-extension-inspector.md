@@ -29,7 +29,7 @@ So I made the comparison a button on that page. RunDiff's browser extension (a p
 
 The total says "a bit slower". The jobs say something else: big moves in both directions that almost cancel out. You can only see that by comparing each job with its own history, and that is what the panel does. It never adds parallel jobs together; run time is wall-clock time.
 
-It also does not explain. The panel says these are observations, not causes. For the macOS job, the web app adds one fact the extension does not have yet: between these runs, the workflow file moved `dist` from `macos-14` to `macos-15` without the job name changing. That is the topic of [my previous post](LINK-TO-A2).
+It also does not explain. The panel says these are observations, not causes. For the macOS job, the web app adds one fact (and so does the extension, since 0.5, if you turn on its opt-in matrix check in Settings): between these runs, the workflow file moved `dist` from `macos-14` to `macos-15` without the job name changing. That is the topic of [my previous post](LINK-TO-A2).
 
 ## What else is in the panel
 
@@ -47,9 +47,10 @@ It also does not explain. The panel says these are observations, not causes. For
 
 ## Limitations
 
-- **Preview, not in any store.** You build it and load it unpacked (Chrome/Edge), or load it as a temporary add-on in Firefox: [install steps](https://github.com/ikooq/rundiff/tree/main/extension#installation).
+- **Preview, not in any store.** Download the ZIP from the [extension-v0.7.0 release](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0), unzip it and choose "Load unpacked" (Chrome/Edge), or load it as a temporary add-on in Firefox 140+. No build needed.
 - **Public repositories on github.com only.**
-- **No matrix-value check in the extension yet.** For that, use the web app.
+- **The matrix check is off by default.** When you turn it on in Settings, the extension also reads workflow files from raw.githubusercontent.com, as the web app does.
+- **The recording above is from 0.4.0.** 0.7.0 adds run toggles on Actions run lists and on a pull request's Checks tab, and a first-use guide.
 - **It shows where time moved, not why.**
 
 ## Try it, and tell me where it gets in the way

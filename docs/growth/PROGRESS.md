@@ -32,6 +32,14 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-18: Product Hunt result and the extension ZIP
+
+- **Product Hunt (12-17):** 1 upvote, 2 followers, no comments besides the maker's, not featured. GitHub traffic shows 3 views from 3 visitors on 12-17 and no producthunt.com referrer. Verdict: a launch with no existing audience brings almost nothing; do not repeat it.
+- **GitHub:** first star (1). No forks, no outside issues or PRs. Most of the 12-16 views were RunDiff's own Actions run pages, likely our own checks.
+- **Bluesky:** 1 like on each post. DEV E1: 0 reactions. LinkedIn/X not checked (signed out).
+- **Extension ZIPs:** the main developer published [extension-v0.7.0](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0) with Chrome/Edge and Firefox ZIPs. Issue [#40](https://github.com/ikooq/rundiff/issues/40) now has the ZIP install steps; CAMPAIGN.md and A4 were updated (no build needed; the matrix check exists since 0.5 but is opt-in and off by default; run toggles on run lists and the Checks tab).
+- **Next:** 12-19 measurement, A2 on DEV 12-21, a new extension post about the ZIP (needs approval), and the owner's own answers in help threads (P20/P21), which reach people already asking.
+
 ## 2026-12-17: Product Hunt maker comment
 
 The owner approved the drafted maker comment as is. The launch edit form no longer offers a first-comment field after scheduling, so it was posted as the first comment on the launch page; Product Hunt shows it pinned with the Maker badge. It asks for feedback, not votes.
