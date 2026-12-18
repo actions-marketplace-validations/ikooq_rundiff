@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-18 · v0.26.1 performance budgets in the Action ([PR 46](https://github.com/ikooq/rundiff/pull/46))
+
+- The Action judges a budget on every analysis, with new inputs, the outputs `change-percent`, `sample-count`, and `budget-result`, and a summary section. It fails only with `fail-on-regression: 'true'`. When GitHub cannot be read it now passes with a warning and `result=unavailable` unless `on-unavailable: fail`; setup errors still fail.
+- Checked on a real runner in the Checks `action` job, including a step that must fail. Observed: a `workflow_run` check attaches to the latest commit of `main`, not to a pull request, so it cannot be a required check for pull requests. 411 tests pass. See [ACTION.md](ACTION.md#performance-budget).
+
 ## 2026-12-18 · v0.26.0 performance budgets, preview ([PR 44](https://github.com/ikooq/rundiff/pull/44))
 
 - `src/core/budgets.js` judges a history or a two-run comparison against a budget, with five results: within budget, exceeded, not enough data, not comparable, unavailable. It never treats an unknown time as 0, never divides by zero, and never blocks anything unless `failOnRegression` is chosen. A failed, cancelled, or rerun candidate, or another workflow, is not comparable.
