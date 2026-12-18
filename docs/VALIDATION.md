@@ -21,6 +21,8 @@
   - `?minimum-samples=9` showed the notice `The budget in this link cannot be used: minimum-samples must be a whole number from 1 to 5…`.
 - `npm test` 408/408; the extension builds and checks, and its 70 tests pass. It imports the Markdown module, which now imports the engine.
 
+- Merged as `85e1bea` ([PR 44](https://github.com/ikooq/rundiff/pull/44)); [Checks](https://github.com/ikooq/rundiff/actions/runs/50275675898) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50275675908) passed. Public check, anonymous: all 3 entry assets carry version `de651b9c9f82`, and the published `budgets.js`, `analysis.js`, `budget-params.js`, and `main.js` match the merge commit. The history of [rust-analyzer 41552608051](https://github.com/rust-lang/rust-analyzer/actions/runs/41552608051) with `max-increase-percent=10&min-increase-seconds=30&minimum-samples=3` requested nothing until **Analyze history**, then 14 requests (9 API, 5 workflow files), and showed **Performance budget: Within budget**: 24 m 54 s against a median of 25 m 40 s, −46 s (−3%), 5 timed earlier runs. At 390 px no element wider than the page.
+
 ## One analysis path and a parity test — 2026-12-18
 
 - `test/integration/compatibility.test.js`, 10 scenarios on one GitHub double (`test/fixtures/compat/github.js`, made-up data):

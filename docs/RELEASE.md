@@ -5,6 +5,9 @@
 - **Say how much slower is too slow:** add `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, or `max-duration-seconds` to a RunDiff link. The result shows whether the run stayed within that budget, with the numbers and the limits applied.
 - **Honest about what cannot be judged:** a failed, cancelled, or rerun run, or another workflow, is **Not comparable**. An unknown time or too few earlier runs is **Not enough data**. Neither is treated as faster or slower.
 - Also in the Markdown and HTML exports. The page never blocks anything, and a budget is a limit, not a cause.
+- Includes v0.25.1 below, which was merged without a release of its own.
+
+[Checks](https://github.com/ikooq/rundiff/actions/runs/50275675898) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/50275675908) passed on merge commit `85e1bea` (PR 44; PR 43 merged as `586a79d`). On the public demo, all 3 entry assets carry version `de651b9c9f82`, and the published `budgets.js`, `analysis.js`, `budget-params.js`, and `main.js` match the merge commit. The history of [rust-analyzer 41552608051](https://github.com/rust-lang/rust-analyzer/actions/runs/41552608051) with `max-increase-percent=10&min-increase-seconds=30&minimum-samples=3` requested nothing until **Analyze history**, then 14 requests (9 API, 5 workflow files), and showed **Performance budget: Within budget**: 24 m 54 s against a median of 25 m 40 s, −46 s (−3%), 5 timed earlier runs. At 390 px no element wider than the page.
 
 ## v0.25.1: one analysis path for every product
 

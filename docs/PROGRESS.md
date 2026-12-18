@@ -6,6 +6,7 @@ Newest first. Each entry says what is verified, not what is planned.
 
 - `src/core/budgets.js` judges a history or a two-run comparison against a budget, with five results: within budget, exceeded, not enough data, not comparable, unavailable. It never treats an unknown time as 0, never divides by zero, and never blocks anything unless `failOnRegression` is chosen. A failed, cancelled, or rerun candidate, or another workflow, is not comparable.
 - Shown on the page when the link carries a budget, and in the Markdown and HTML exports. The Action and the command line come next. 408 tests pass; mutations of the engine caught 16 of 16. See [VALIDATION.md](VALIDATION.md).
+- Merged as `85e1bea` after PR 43 (`586a79d`). [Checks](https://github.com/ikooq/rundiff/actions/runs/50275675898) and [Pages publication](https://github.com/ikooq/rundiff/actions/runs/50275675908) passed, and a budget on a real rust-analyzer history was checked on the public demo at desktop width and 390 px.
 
 ## 2026-12-18 · v0.25.1 one analysis path and a parity test ([PR 43](https://github.com/ikooq/rundiff/pull/43))
 
