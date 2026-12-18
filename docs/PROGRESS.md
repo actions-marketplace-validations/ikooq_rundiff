@@ -6,6 +6,7 @@ Newest first. Each entry says what is verified, not what is planned.
 
 - An audit of the first screen counted 11 controls under the heading before any result, 4 of them disabled actions on a result. Those actions now appear with a result. The main button reads **Analyze run**. A **Get RunDiff** link opens [INSTALL.md](INSTALL.md), which covers the web app, the extension, the Action, and the command line (AUDIT UX).
 - Checked in the browser at desktop width and 390 px, with the keyboard. 423 tests pass.
+- Merged as `0aff0d8`; [Checks](https://github.com/ikooq/rundiff/actions/runs/50292513903) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50292513968) passed, and the public demo was checked at desktop width and 390 px.
 
 ## 2026-12-18 · v0.27.0 command line, preview ([PR 48](https://github.com/ikooq/rundiff/pull/48))
 

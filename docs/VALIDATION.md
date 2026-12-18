@@ -13,6 +13,7 @@
   - with the real keyboard, Tab reaches **Get RunDiff** third, then the URL field and **Analyze run**.
 - `test/ui/history.test.js`: the actions are hidden before a result, shown with it, and hidden again when it is cleared; the main button reads **Analyze run**. 423 tests pass.
 - Not checked: a real screen reader.
+- Merged as `0aff0d8`; [Checks](https://github.com/ikooq/rundiff/actions/runs/50292513903) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50292513968) passed. On the public demo all scripts and styles carry version `d04223e3f9bb`. **Analyze run** is the main button, **Export report** and **Copy Markdown summary** are hidden before a result and shown after the offline **Five-run history** (no request), **Get RunDiff** opens docs/INSTALL.md (200 on GitHub), and at 390 px no element is wider than the page.
 
 ## Command line — 2026-12-18
 

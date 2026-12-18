@@ -6,6 +6,8 @@
 - **Get RunDiff:** a link in the header opens one page for the web app, the browser extension, the GitHub Action, and the command line: what each is for, how to set it up, and what it reads.
 - Existing links and examples work as before.
 
+[Checks](https://github.com/ikooq/rundiff/actions/runs/50292513903) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50292513968) passed on merge commit `0aff0d8` ([PR 49](https://github.com/ikooq/rundiff/pull/49)). On the public demo all scripts and styles carry version `d04223e3f9bb`. **Analyze run** is the main button, **Export report** and **Copy Markdown summary** are hidden before a result and shown after the offline **Five-run history** (no request), **Get RunDiff** opens docs/INSTALL.md (200 on GitHub), and at 390 px no element is wider than the page.
+
 ## v0.27.0: RunDiff from the terminal (preview)
 
 - **Command line:** `node scripts/rundiff.js history <run-url>`, `analyze <run-url>` (the previous success), and `compare <baseline> <candidate>`, or two snapshot files offline. It gives the same analysis, matrix warning, and performance budget as the web app and the Action.
