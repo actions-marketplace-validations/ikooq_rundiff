@@ -21,7 +21,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | Version | 0.28.0 (`package.json`); tag `v0.28.0` is on the commit that records its public check |
 | `main` | after v0.28.0: the v1.0 release candidate materials (PR 50), the public-run check repeated on current code (PR 51), and the extension 0.7.1 docs (PR 42, PR 52); Checks and Pages passed. No app release for these |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v0.28.0 shipped asset version `d04223e3f9bb` |
-| Action | preview, pinned by commit: `ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af` (v0.26.1). Not in the Marketplace; no `v1` tag |
+| Action | 1.0.0, tag `v1.0.0` (annotated, the owner's) on `0e4169d`; pinned by commit: `ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda`. Release tags never move; no moving `v1` alias. Marketplace: the owner publishes the draft release |
 | Tests | 427 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 

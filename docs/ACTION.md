@@ -1,8 +1,8 @@
-# RunDiff GitHub Action (preview)
+# RunDiff GitHub Action
 
 The action compares a finished workflow run with earlier successful runs of the same workflow and writes the result to the job summary. It uses the same loading, matching, and Markdown code as the web app.
 
-It is a preview. It is not listed in the GitHub Marketplace, and there is no `v1` tag. Pin it to a full commit SHA: the one below holds the v0.26.1 action (merge commit of PR 46, checked on a real runner) and runs in this repository's own [RunDiff workflow](../.github/workflows/rundiff.yml).
+Version 1.0.0. Pin it to a full commit SHA. The one below is the commit tagged `v1.0.0`. It was checked on a real runner, in three other repositories, and in this repository's own [RunDiff workflow](../.github/workflows/rundiff.yml). Release tags such as `v1.0.0` never move, and there is no moving `v1` alias. The SHA is the safest pin.
 
 ## Use it
 
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@ac7578d45b8dfa1ebdeeb62f1539ed231f7255af # v0.26.1
+      - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
 ```
 
 After each run of `CI`, the `RunDiff` run shows a summary like the one the web app copies: elapsed time against the median of up to five earlier first-attempt successes, what failed first, the jobs that changed most, and warnings such as different jobs or a different baseline branch.
