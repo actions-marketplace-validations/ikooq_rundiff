@@ -36,6 +36,7 @@ Newest first. "Published" only after it is live with the owner's permission.
 
 - The owner wrote and posted an answer to [SO 80017951](https://stackoverflow.com/questions/80017951) (pnpm cache never restored in a pull-request-only workflow): [answer 80023732](https://stackoverflow.com/a/80023732), 2026-12-18 12:51 UTC. Written by the owner; the agent only checked the facts (cache scope, why pnpm restores only in PRs, saving from pushes to main). RunDiff is not mentioned, by design. Score 0, not accepted at posting.
 - The owner also replied in [OpenFPGA discussion #2917](https://github.com/lnis-uofu/OpenFPGA/discussions/2917#discussioncomment-20516223) (ccache 0 hits, 2–3 h CI), 2026-12-18 12:56 UTC: agrees with the maintainer's cache and matrix plan, adds `evict-old-files: job` to keep a larger cache bounded, and suggests choosing PR variants from which ones caught unique failures. Facts checked against ccache-action's action.yml. No RunDiff mention.
+- The owner opened [community#215892](https://github.com/orgs/community/discussions/215892) ("Could we compare a GitHub Actions run with its previous successful runs?"), Actions, Product Feedback, 2026-12-18 13:31 UTC. The only reply so far is the automatic "Your Product Feedback Has Been Submitted" bot comment that every Product Feedback post gets; 1 upvote (the author's own is not counted separately).
 - Goal: help, and build a track record in the places where GitHub Actions users ask. It is not expected to bring traffic directly.
 
 ## 2026-12-18: Product Hunt result and the extension ZIP
