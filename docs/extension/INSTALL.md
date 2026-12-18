@@ -15,7 +15,7 @@ Nothing is read from GitHub until you choose an action. See [Permissions](#permi
 
 ## Download, or build
 
-**Download:** the [GitHub Release extension-v0.7.0](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0) has `rundiff-extension-chrome-0.7.0.zip` (Chrome, Edge), `rundiff-extension-firefox-0.7.0.zip` (Firefox), and `SHA256SUMS.txt`. Unzip the file for your browser and load the unzipped folder as described below, in place of `extension/dist/chromium` or `extension/dist/firefox`.
+**Download:** the [GitHub Release extension-v0.7.1](https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.1) has `rundiff-extension-chrome-0.7.1.zip` (Chrome, Edge), `rundiff-extension-firefox-0.7.1.zip` (Firefox), and `SHA256SUMS.txt`. Unzip the file for your browser and load the unzipped folder as described below, in place of `extension/dist/chromium` or `extension/dist/firefox`.
 
 **Build:** you need Node.js 20 or newer. There are no dependencies to install.
 

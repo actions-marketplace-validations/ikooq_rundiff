@@ -1,6 +1,6 @@
 # Extension releases
 
-Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the app). Tag form: `extension-vX.Y.Z`. Released on GitHub: 0.7.0. Nothing has been published in a store.
+Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the app). Tag form: `extension-vX.Y.Z`. Released on GitHub: 0.7.0, 0.7.1. Nothing has been published in a store.
 
 ## How to make a release
 
@@ -10,18 +10,22 @@ Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the
 4. `node extension/scripts/package.js` → `extension/dist/rundiff-extension-chrome-<v>.zip`, `rundiff-extension-firefox-<v>.zip`, `SHA256SUMS.txt`. Run it twice; the sums must match (the packages are reproducible).
 5. Add an entry below with the sums, then follow [PUBLISHING.md](PUBLISHING.md) with the owner's permission. Do not commit `dist/` or ZIP files.
 
-## 0.7.1 — version raised, not released (branch `docs/extension-release-0.7.0`)
+## 0.7.1 — released on GitHub (tag `extension-v0.7.1` on `72d6d50`)
 
-After the 0.7.0 release, `main` took PR #43 (`fa52aee`, `586a79d`, by the core agent): one analysis path for the web app and the Action. It changed shared modules the extension copies into `lib/`: `src/github/client.js`, `load.js`, `src/io/markdown.js`, `src/ui/share.js`, `status.js`, `src/samples/demo.js`. It also added two that `client.js` now imports, `src/github/errors.js` and `run-url.js`. No extension file changed.
-
-Built from `586a79d` as 0.7.0, the package had 45 files and other bytes (chrome `83e11861…`, firefox `395ab9fc…`). The same number would have named two different archives, and 0.7.0 is already published. So the version is now **0.7.1**. Nothing else changed in the extension. Built twice, with the same bytes:
+**GitHub Release:** https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.1, published 2026-12-18. Not marked Latest; the web app's release keeps that place. Files built from `72d6d50` in a clean checkout. After the upload, they were downloaded from the release and checked with `sha256sum -c`: both OK.
 
 ```
-6862308713f74903232cf6eaab87a0288393b7edde0ef5005013e7500b57adf9  rundiff-extension-chrome-0.7.1.zip   (128.5 KiB, 45 files)
-c553d1ed23f1f669eeea843d3a51d68d79261a4c0655d473377d006041caf1cf  rundiff-extension-firefox-0.7.1.zip  (128.6 KiB, 45 files)
+ae64620b3353928c2d9532e3adfdfd278723499014bd9566bb42c2580e7e2e54  rundiff-extension-chrome-0.7.1.zip   (133.0 KiB, 46 files)
+4b725f4d947be11637cbcf55a0d77a5416c924544886a572c8832ae32e84c0c0  rundiff-extension-firefox-0.7.1.zip  (133.0 KiB, 46 files)
 ```
 
-These sums hold only while `main`'s shared modules stay as they are at `586a79d`. Rebuild and compare before tagging `extension-v0.7.1`. Not tagged, not released.
+The extension's own code is the same as 0.7.0. The files differ because the extension bundles shared `src/` modules from the web app:
+- PR #43 (`586a79d`, one analysis path for the web app and the Action): `client.js` changed, `errors.js` and `run-url.js` were added, and others changed.
+- Later `main` changes up to `72d6d50`: `format.js` and `markdown.js`, among others.
+
+For that reason the version was raised from 0.7.0 rather than publishing other bytes under a used number. Sums recorded earlier for 0.7.1 (45 files, from `586a79d`) were never published; they are superseded by the ones above.
+
+**Lesson for the next release:** any change to the shared `src/` modules in `main` changes the extension's package. Build the package from the exact commit being tagged, check it, and only then tag.
 
 ## 0.7.0 — released on GitHub (tag `extension-v0.7.0` on `a2638d2`)
 
