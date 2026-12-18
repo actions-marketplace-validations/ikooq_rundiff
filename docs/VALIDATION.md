@@ -1,5 +1,19 @@
 # RunDiff validation record
 
+## Action candidate in three repositories — 2026-12-18
+
+The owner approved manual workflows in three other public repositories under the same account. These runs test cross-repository use, not adoption by independent maintainers. Each workflow used only `actions: read`, no checkout, and the exact RunDiff commit `0e4169d718b3779e381fe2e2e1328872ffa3eeda`. Each verified that `result` was `compared` and `change-ms` was an integer. The jobs run only on manual dispatch.
+
+| RunDiff job | CI run analyzed | Earlier success | Candidate | Change |
+| --- | --- | ---: | ---: | ---: |
+| [focal](https://github.com/ikooq/focal/actions/runs/50314479509) | [45846929194](https://github.com/ikooq/focal/actions/runs/45846929194) | 166 s | 183 s | +17 s |
+| [oqulens](https://github.com/ikooq/oqulens/actions/runs/50314490875) | [45853700336](https://github.com/ikooq/oqulens/actions/runs/45853700336) | 44 s | 35 s | −9 s |
+| [hadzar](https://github.com/ikooq/hadzar/actions/runs/50314502197) | [45743835518](https://github.com/ikooq/hadzar/actions/runs/45743835518) | 52 s | 52 s | 0 s |
+
+All three comparisons used the previous successful run with a minimum sample count of one. All three reported "Within budget".
+
+The same commit passed 430 tests and the web and extension builds. The public validation script repeated the [sample](PUBLIC-RUNS.md) of 110 runs in 22 repositories with four concurrent checks. History returned 110 results. Previous success returned 100 results and 10 explained refusals. Neither mode had any timeouts, rate-limit stops or unexplained errors.
+
 ## Screen reader — 2026-12-18
 
 - The owner ran Windows Narrator on the public demo, https://ikooq.github.io/rundiff/ (v0.28.0, assets `d04223e3f9bb`), and reported that it read everything and found no problem. The steps followed were the ones agent 1 gave:
