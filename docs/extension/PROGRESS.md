@@ -28,4 +28,5 @@
 
 - Edge check of 0.7.0 after Edge restarts.
 - Merged into `main` as `a2638d2` (PR #41); packages from `main` are byte-identical to the candidate.
-- Owner decisions: store accounts, publication, GitHub Release tag `extension-v0.7.0` on `a2638d2`.
+- GitHub Release `extension-v0.7.0` on `a2638d2`, published 2026-12-17: https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0. Downloaded files match the sums.
+- Owner decisions: store accounts and publication.

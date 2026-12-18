@@ -1,6 +1,6 @@
 # Extension releases
 
-Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the app). Suggested tag form: `extension-vX.Y.Z`. Nothing below has been tagged or published.
+Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the app). Tag form: `extension-vX.Y.Z`. Released on GitHub: 0.7.0. Nothing has been published in a store.
 
 ## How to make a release
 
@@ -10,9 +10,24 @@ Extension versions are independent of the web app's (`vX.Y.Z` tags belong to the
 4. `node extension/scripts/package.js` → `extension/dist/rundiff-extension-chrome-<v>.zip`, `rundiff-extension-firefox-<v>.zip`, `SHA256SUMS.txt`. Run it twice; the sums must match (the packages are reproducible).
 5. Add an entry below with the sums, then follow [PUBLISHING.md](PUBLISHING.md) with the owner's permission. Do not commit `dist/` or ZIP files.
 
-## 0.7.0 — release candidate (branch `feat/extension-next`, commit `28e8481`)
+## 0.7.1 — version raised, not released (branch `docs/extension-release-0.7.0`)
 
-Not tagged, not uploaded, not published. Built twice from `28e8481` (Node 22.22.2, Windows 11), with the same bytes both times:
+After the 0.7.0 release, `main` took PR #43 (`fa52aee`, `586a79d`, by the core agent): one analysis path for the web app and the Action. It changed shared modules the extension copies into `lib/`: `src/github/client.js`, `load.js`, `src/io/markdown.js`, `src/ui/share.js`, `status.js`, `src/samples/demo.js`. It also added two that `client.js` now imports, `src/github/errors.js` and `run-url.js`. No extension file changed.
+
+Built from `586a79d` as 0.7.0, the package had 45 files and other bytes (chrome `83e11861…`, firefox `395ab9fc…`). The same number would have named two different archives, and 0.7.0 is already published. So the version is now **0.7.1**. Nothing else changed in the extension. Built twice, with the same bytes:
+
+```
+6862308713f74903232cf6eaab87a0288393b7edde0ef5005013e7500b57adf9  rundiff-extension-chrome-0.7.1.zip   (128.5 KiB, 45 files)
+c553d1ed23f1f669eeea843d3a51d68d79261a4c0655d473377d006041caf1cf  rundiff-extension-firefox-0.7.1.zip  (128.6 KiB, 45 files)
+```
+
+These sums hold only while `main`'s shared modules stay as they are at `586a79d`. Rebuild and compare before tagging `extension-v0.7.1`. Not tagged, not released.
+
+## 0.7.0 — released on GitHub (tag `extension-v0.7.0` on `a2638d2`)
+
+**GitHub Release:** https://github.com/ikooq/rundiff/releases/tag/extension-v0.7.0, published 2026-12-17. It is not marked Latest, so the web app's release keeps that place. Files: the two ZIPs below and `SHA256SUMS.txt`, built from `a2638d2`. After the upload, the files were downloaded from the release and checked with `sha256sum -c`: both OK. Not submitted to any store.
+
+The candidate was built twice from `28e8481` (Node 22.22.2, Windows 11), with the same bytes both times:
 
 ```
 34b477f817a33da7346bcb2ddde5856c468b35437df05ee58d39244695a0f294  rundiff-extension-chrome-0.7.0.zip   (128.8 KiB, 43 files)
@@ -21,7 +36,7 @@ a393a77d0f622d1cb0338b37c3b3e12af16d9721b22058db16f81fb3424bcae1  rundiff-extens
 
 Later commits on the branch change only docs and test scripts. Those files are not packaged, so the sums stay the same; `package.js` prints them again to confirm.
 
-**Merged into `main`** as `a2638d2` (PR #41, 2026-12-16). Rebuilt from `a2638d2`, twice, with the same bytes: the sums above, unchanged. `main` had not changed the shared `src/` modules since `28e8481`, so the tag `extension-v0.7.0` can go on `a2638d2` with these files.
+**Merged into `main`** as `a2638d2` (PR #41, 2026-12-16). Rebuilt from `a2638d2`, twice, with the same bytes: the sums above, unchanged. `main` had not changed the shared `src/` modules since `28e8481`, so the tag `extension-v0.7.0` went on `a2638d2` with these files.
 
 What changed since 0.4.0:
 - **0.5.0** — toggles on Actions run lists and workflow pages: select one run (Analyze, Previous success, Saved baseline, Set as baseline) or two (Compare, Swap). Opt-in matrix check (Settings), reading workflow files from raw.githubusercontent.com as data.
@@ -30,9 +45,9 @@ What changed since 0.4.0:
 
 0.5.0 and 0.6.0 were steps on the branch. Each was built and checked but never published, and no package carries those numbers outside this branch. 0.7.0 is the first candidate after 0.4.0, which is not to be published ([below](#040-after-the-merge--why-main-gives-different-bytes)).
 
-### GitHub Release (draft, for the owner)
+### GitHub Release
 
-The tag goes on the merge commit in `main`, `a2638d2`, not on the branch. The packages built from it are byte-identical to the candidate (checked).
+Done, with the owner's go-ahead: tag `extension-v0.7.0` on `a2638d2`. Both API calls answered HTTP 500, but each one had taken effect. The release was checked after each error rather than retried blindly, so there is no duplicate. Kept below: the plan it followed.
 
 - Tag: `extension-v0.7.0` (separate from the app's `vX.Y.Z` tags; existing tags are never moved).
 - Title: `RunDiff extension 0.7.0`
