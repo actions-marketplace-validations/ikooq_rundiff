@@ -4,6 +4,7 @@ import { mountApp } from '../../src/ui/app.js';
 import { createDemo, createHistoryDemo } from '../../src/samples/demo.js';
 import { analyzeHistory } from '../../src/core/history.js';
 import { compareRuns } from '../../src/core/compare.js';
+import { evaluateBudget } from '../../src/core/budgets.js';
 
 function element(tag) {
   const attributes = new Map();
@@ -380,6 +381,30 @@ test('the earlier median names how many earlier runs it comes from, beside the f
     assert.equal(partial.length, 1);
     ui.setHistoryResult(analyzeHistory(candidate, baselines.slice(0, 2)));
     assert.ok(texts().includes('From 2 of 2 earlier successes · few runs'));
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});
+
+test('a performance budget shows as its own section in history and pair results, and only when there is one', () => {
+  const oldDocument = globalThis.document;
+  globalThis.document = { createElement: element, createTextNode: (text) => ({ textContent: text }) };
+  try {
+    const root = element('main');
+    const ui = mountApp(root, {});
+    const heading = () => find(root, (node) => node.tagName === 'H2' && node.textContent.startsWith('Performance budget')).map((node) => node.textContent);
+    const demo = createHistoryDemo();
+    const history = analyzeHistory(demo.candidate, demo.baselines);
+    ui.setHistoryResult(history);
+    assert.deepEqual(heading(), []);
+    ui.setHistoryResult({ ...history, budget: evaluateBudget(history) });
+    assert.deepEqual(heading(), ['Performance budget: Budget exceeded']);
+    assert.equal(find(root, (node) => node.tagName === 'DD' && node.textContent === '+3 m 40 s (+84.6%)').length, 1);
+    ui.setHistoryResult(null);
+    const { baseline, candidate } = createDemo();
+    const comparison = compareRuns(baseline, candidate);
+    ui.setResult({ ...comparison, budget: evaluateBudget(comparison) });
+    assert.deepEqual(heading(), ['Performance budget: Not enough data'], 'two runs are one measurement; the default asks for three');
   } finally {
     globalThis.document = oldDocument;
   }

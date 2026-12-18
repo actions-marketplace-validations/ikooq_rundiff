@@ -80,6 +80,20 @@ export function describeRowDelta(row, stopped = false) {
   return describeDelta(row.deltaMs, row.deltaPercent, stopped);
 }
 
+/** Label and value pairs of a budget evaluation; unknown is "Unknown", never 0. */
+export function budgetRows(evaluation, describeLimits) {
+  const m = evaluation.measurements;
+  const known = value => typeof value === 'number' && Number.isFinite(value);
+  const percent = known(m.changePercent) ? ` (${formatPercent(m.changePercent)})` : '';
+  return [
+    ['This run', known(m.candidateMs) ? formatDuration(m.candidateMs) : 'Unknown'],
+    [m.mode === 'pair' ? 'Baseline run' : 'Earlier median', known(m.baselineMs) ? formatDuration(m.baselineMs) : 'Unknown'],
+    ['Change', known(m.changeMs) ? `${formatSignedDuration(m.changeMs)}${percent}` : 'Unknown'],
+    ['Timed earlier runs', String(m.sampleCount)],
+    ['Limits', describeLimits(evaluation.limits)],
+  ];
+}
+
 export function formatSignedDuration(ms) {
   if (typeof ms !== "number" || !Number.isFinite(ms)) return "Unknown";
   if (ms === 0) return "0 ms";

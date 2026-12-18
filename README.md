@@ -185,6 +185,20 @@ After any comparison, **Download PNG** or **Download SVG** saves a picture of th
 
 With **Hide names and run numbers in the image**, the repository, workflow, branch, run numbers, and job names are left out, and jobs are numbered instead. Durations, outcomes, and the number of jobs stay visible; check them before sharing. The SVG has no scripts, links, or outside resources.
 
+## Performance budgets (preview)
+
+A budget says how much slower a run may get before RunDiff says so. Add it to a link:
+
+```
+https://ikooq.github.io/rundiff/?mode=history&candidate=<run URL>&max-increase-percent=25&min-increase-seconds=30&minimum-samples=3
+```
+
+- **max-increase-percent** and **min-increase-seconds:** an increase counts only when it is larger than both. 30 s on a 2-hour run, or 50 % of 4 seconds, is not flagged. Leave one empty to use only the other.
+- **minimum-samples:** how many earlier runs with a known time a history needs before the increase is judged (1 to 5, default 3). Two runs compared with each other count as one.
+- **max-duration-seconds:** a limit on the run's own elapsed time, judged without earlier runs.
+
+The result is one of **Within budget**, **Budget exceeded**, **Not enough data** (a time is unknown, or too few earlier runs), **Not comparable** (the run failed or was cancelled, is a rerun of selected jobs, or the two runs are of different workflows), or **Unavailable**. It shows on the page and in the Markdown and HTML exports, with the measurements and the limits applied. A page never blocks anything, and exceeding a budget does not say why the run took longer. Without these parameters, nothing changes.
+
 ## Use it in GitHub Actions (preview)
 
 The repository is also a JavaScript action. Started by `workflow_run`, it compares the run that just finished with up to five earlier successes and writes the summary that **Copy Markdown summary** gives, to the job summary of its own run:

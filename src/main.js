@@ -1,4 +1,6 @@
 import { analyzeLoadedHistory, analyzePair } from './core/analysis.js';
+import { evaluateBudget } from './core/budgets.js';
+import { parseBudgetParams } from './ui/budget-params.js';
 import { mountApp } from './ui/app.js';
 import { createJobPaging, createRunCache, fetchRun, messageWithAdvice } from './github/client.js';
 import { createWorkflowFiles, historyMatrixCheck, pairMatrixCheck } from './github/workflow-file.js';
@@ -38,8 +40,15 @@ function progressFor(currentRequest) {
   return progress => { if (currentRequest === requestNumber) ui.setProgress(describeProgress(progress)); };
 }
 
+// A budget only when the link asks for one; the page then shows it and every export includes it.
+const budgetSetting = parseBudgetParams(window.location.search);
+
+function withBudget(analysis) {
+  return budgetSetting.budget ? { ...analysis, budget: evaluateBudget(analysis, budgetSetting.budget) } : analysis;
+}
+
 function comparePair(baseline, candidate, branchNote, matrixWarning = null) {
-  return analyzePair(baseline, candidate, { branchNote, matrixWarning });
+  return withBudget(analyzePair(baseline, candidate, { branchNote, matrixWarning }));
 }
 
 /** Live runs only: imported snapshots and examples are compared without a request. */
@@ -92,7 +101,7 @@ async function compareHistory(load) {
     const loaded = await load(controller.signal, progressFor(currentRequest));
     if (currentRequest !== requestNumber) return;
     const { candidate, baselines, matrix = null } = loaded;
-    historyResult = analyzeLoadedHistory(loaded, { matrixWarning: matrix?.warning ?? null });
+    historyResult = withBudget(analyzeLoadedHistory(loaded, { matrixWarning: matrix?.warning ?? null }));
     historySession = { history: historyResult, candidate, baselines, pairWarnings: matrix?.pairWarnings ?? [] };
     ui.setHistoryResult(historyResult);
   } catch (error) {
@@ -179,3 +188,6 @@ const ui = mountApp(document.querySelector('#app'), {
 
 const navTools = document.querySelector(".nav-tools");
 if (navTools) mountThemeSwitch(navTools);
+
+// A budget in the link that cannot be used is said, not silently dropped.
+if (budgetSetting.error) ui.setNotice(budgetSetting.error);

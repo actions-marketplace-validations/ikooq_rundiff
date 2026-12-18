@@ -1180,6 +1180,38 @@ input[type=file]::file-selector-button {
 .warning-text {
   min-width:0
 }
+.budget {
+  border:1px solid var(--rule);
+  border-left-width:4px;
+  border-radius:8px;
+  background:var(--surface);
+  padding:18px 22px
+}
+.budget-slower {
+  border-left-color:var(--slower);
+  background:var(--slower-bg)
+}
+.budget-faster {
+  border-left-color:var(--faster)
+}
+.budget-figures {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  gap:4px 16px;
+  margin:12px 0;
+  font-size:14px
+}
+.budget-figures div {
+  display:contents
+}
+.budget-figures dt {
+  color:var(--muted)
+}
+.budget-figures dd {
+  margin:0;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums
+}
 .empty {
   padding:17px 0 3px;
   border-top:1px solid var(--rule);

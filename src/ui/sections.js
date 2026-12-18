@@ -8,6 +8,8 @@ import { clockTime } from "./format.js";
 import { describeStatus, safeHttpUrl, statusText } from "./status.js";
 import { describeFailures } from "../core/outcome.js";
 import { SUMMARY_NOTE, summaryFacts } from "./summary.js";
+import { BUDGET_NOTE, RESULT_LABELS, describeLimits } from "../core/budgets.js";
+import { budgetRows } from "./format.js";
 
 const MAX_FAILURES = 5;
 const MAX_DIFFERENT_JOBS = 5;
@@ -149,6 +151,20 @@ export function historyWarnings(warnings) {
 }
 
 /** The comparison's warnings, or null when it has none. */
+/** The performance budget the link asked for, or nothing when it asked for none. */
+export function renderBudget(evaluation, uid) {
+  if (!evaluation) return null;
+  const tone = { within_budget: "faster", budget_exceeded: "slower" }[evaluation.result] ?? "neutral";
+  return h("section", { className: `section budget budget-${tone}`, attrs: { "aria-labelledby": `${uid}-budget` } }, [
+    h("h2", { id: `${uid}-budget`, text: `Performance budget: ${RESULT_LABELS[evaluation.result] ?? "Unknown"}` }),
+    h("p", { text: evaluation.reason }),
+    h("dl", { className: "budget-figures" }, budgetRows(evaluation, describeLimits).map(([label, value]) =>
+      h("div", {}, [h("dt", { text: label }), h("dd", { text: value })]))),
+    evaluation.warnings.length ? h("ul", {}, evaluation.warnings.map((warning) => h("li", { text: warning }))) : null,
+    h("p", { className: "note", text: BUDGET_NOTE }),
+  ].filter(Boolean));
+}
+
 export function renderWarnings(comparison, uid) {
   const warnings = Array.isArray(comparison.warnings)
     ? comparison.warnings.filter((warning) => typeof warning === "string" && warning.trim())
