@@ -2,6 +2,19 @@
 
 What was checked, how, and what was not. The newest round is first; the sections after it are the 0.4.0 round.
 
+## 0.7.1 on `main` at `586a79d` (2026-12-18)
+
+The extension code is the same as 0.7.0; the shared `src/` modules changed (see RELEASE.md). Chrome 159, temporary profile, recorded API answers.
+
+- `browser-qa.js`: 31 pass, 2 fail, 2 not checked (30, 31 as before); 117 requests, 0 with credentials, 0 to other hosts. The two failures (3: repository code page, 4: workflow list) were page-load timeouts. github.com took 8 s to show a run page and about 11 s to serve the Actions list to `curl` that day; the test waits at most 45 s for the load event. A rerun of 3 and 4: 4 passed; 3 timed out again.
+- `run-list-qa.js`: 12 of 18, then 7 of 18 on a rerun. Every failure starts with "Timed out waiting for a browser event" (the same 45 s load wait), and later steps fail because that page never loaded.
+- So a separate probe ran without waiting for the load event:
+  - ikooq/rundiff/actions loaded in 76 s, with 25 toggles for 25 rows. prettier/prettier#20779/checks loaded in 71 s, with 6 toggles on the 6 Actions suites.
+  - Two runs selected by mouse, then **Compare**: the pair result came back ("The candidate run took 3 s less than the baseline, but different jobs ran"), with 0 extension errors.
+- Unit tests: `npm test` 389 pass. Extension checks pass.
+
+**Not established:** a clean full pass of `run-list-qa.js` on 0.7.1. Rerun it when github.com loads normally, before tagging 0.7.1.
+
 ## Release candidate 0.7.0 (2026-12-16)
 
 Build: `extension/dist` from branch `feat/extension-next`, version 0.7.0. Each kind of evidence below is labelled with what it actually proves.
