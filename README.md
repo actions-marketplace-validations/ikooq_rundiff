@@ -199,6 +199,14 @@ https://ikooq.github.io/rundiff/?mode=history&candidate=<run URL>&max-increase-p
 
 The result is one of **Within budget**, **Budget exceeded**, **Not enough data** (a time is unknown, or too few earlier runs), **Not comparable** (the run failed or was cancelled, is a rerun of selected jobs, or the two runs are of different workflows), or **Unavailable**. It shows on the page and in the Markdown and HTML exports, with the measurements and the limits applied. A page never blocks anything, and exceeding a budget does not say why the run took longer. Without these parameters, nothing changes.
 
+## Use it from a terminal (preview)
+
+```sh
+node scripts/rundiff.js history https://github.com/owner/repo/actions/runs/123 --format json
+```
+
+`history`, `analyze` (the previous success), and `compare` (two runs or two snapshot files) give the same analysis and performance budget in text, JSON, Markdown, or HTML. Results go to stdout, messages to stderr, and `--fail-on-regression` exits 1 when the budget is exceeded. It runs on Node.js 22 or newer and has no dependencies. Public runs need no token. See [docs/CLI.md](docs/CLI.md).
+
 ## Use it in GitHub Actions (preview)
 
 The repository is also a JavaScript action. Started by `workflow_run`, it compares the run that just finished with up to five earlier successes and writes the summary that **Copy Markdown summary** gives, to the job summary of its own run:

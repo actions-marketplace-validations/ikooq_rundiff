@@ -1,5 +1,12 @@
 # RunDiff release and launch materials
 
+## v0.27.0: RunDiff from the terminal (preview)
+
+- **Command line:** `node scripts/rundiff.js history <run-url>`, `analyze <run-url>` (the previous success), and `compare <baseline> <candidate>`, or two snapshot files offline. It gives the same analysis, matrix warning, and performance budget as the web app and the Action.
+- **For people and for scripts:** text for reading, `--format json` for pipelines (stdout carries only the result), and the web app's Markdown and HTML. `--output` never replaces a file without `--force`.
+- **Exit codes you can build on:** 0 written, 1 budget exceeded with `--fail-on-regression`, 2 wrong command line, 3 GitHub or a file unavailable.
+- No dependencies and no token needed for public runs. A `GITHUB_TOKEN` is sent to api.github.com only. Not published to npm.
+
 ## v0.26.1: performance budgets in the GitHub Action
 
 - **The budget in CI:** the Action now judges every run against a performance budget and reports it in the job summary and the new `budget-result`, `change-percent`, and `sample-count` outputs. Set the limits with `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, and `max-duration-seconds`.
