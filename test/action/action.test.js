@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { authorizedFetch, errorMessage, escapeData, forAction, readInputs, repositoryIsPublic, runAction } from '../../action/run.js';
+import { authorizedFetch, errorMessage, escapeData, forAction, isUnavailable, readInputs, repositoryIsPublic, runAction } from '../../action/run.js';
 
 const TOKEN = 'ghs_example_token_for_tests';
 const start = Date.parse('2026-12-01T00:00:00Z');
@@ -56,17 +56,20 @@ async function run({ env = runnerEnv(), event = { repository: { private: true, v
   return { code, summary: files.get('/summary.md') ?? '', outputs, lines, calls: api.calls };
 }
 
+const inputsOf = value => { const { budget, onUnavailable, ...rest } = value; return rest; };
+
 test('reads the inputs under the names the runner gives them', () => {
-  assert.deepEqual(readInputs(runnerEnv()), { repository: 'owner/repo', runId: 9000, attempt: 1, mode: 'history', token: TOKEN });
+  assert.deepEqual(inputsOf(readInputs(runnerEnv())),
+    { repository: 'owner/repo', runId: 9000, attempt: 1, mode: 'history', token: TOKEN });
   // workflow_dispatch and schedule leave the workflow_run defaults empty.
-  assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '', 'INPUT_COMPARE-WITH': ' previous ' })),
+  assert.deepEqual(inputsOf(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '', 'INPUT_COMPARE-WITH': ' previous ' }))),
     { repository: 'owner/repo', runId: 9000, attempt: null, mode: 'previous', token: TOKEN });
   assert.equal(readInputs(runnerEnv({ 'INPUT_COMPARE-WITH': '' })).mode, 'history');
   // Without run-id, the run and attempt come from the workflow_run event; with one, never its attempt.
   const event = { workflow_run: { id: 777, run_attempt: 2 } };
-  assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ID': '', 'INPUT_RUN-ATTEMPT': '' }), event),
+  assert.deepEqual(inputsOf(readInputs(runnerEnv({ 'INPUT_RUN-ID': '', 'INPUT_RUN-ATTEMPT': '' }), event)),
     { repository: 'owner/repo', runId: 777, attempt: 2, mode: 'history', token: TOKEN });
-  assert.deepEqual(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '' }), event),
+  assert.deepEqual(inputsOf(readInputs(runnerEnv({ 'INPUT_RUN-ATTEMPT': '' }), event)),
     { repository: 'owner/repo', runId: 9000, attempt: null, mode: 'history', token: TOKEN });
   assert.throws(() => readInputs(runnerEnv({ 'INPUT_RUN-ID': '' }), { workflow_run: { id: 'x' } }), /run-id must/);
 });
@@ -113,7 +116,9 @@ test('writes a history summary and outputs, and keeps imported names out of the 
   assert.match(result.summary, /\| Elapsed time \| 1 m \| 1 m 15 s \| \+15 s \(\+25\.0%\) \|/);
   assert.match(result.summary, /@​team #​1 ::​error::injected/);
   assert.doesNotMatch(result.summary, /Open this run in RunDiff/);
-  assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000' });
+  assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000', 'change-percent': '25', 'sample-count': '5', 'budget-result': 'not_comparable' });
+  // The double's candidate failed, so its time is not judged against the budget.
+  assert.match(result.summary, /### Performance budget: Not comparable/);
   // Only the mask and one line of numbers reach the log.
   assert.equal(result.lines.length, 2);
   assert.equal(result.lines[0], `::add-mask::${TOKEN}`);
@@ -145,7 +150,8 @@ test('compares with the previous success when asked', async () => {
   assert.equal(result.code, 0);
   assert.match(result.summary, /^## RunDiff comparison\n/);
   assert.match(result.summary, /\[Open this run in RunDiff\]\(https:\/\/ikooq\.github\.io\/rundiff\/\?baseline=https%3A%2F%2Fgithub\.com%2Fowner%2Frepo%2Factions%2Fruns%2F2999%2Fattempts%2F1&candidate=/);
-  assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000' });
+  assert.deepEqual(result.outputs, { result: 'compared', 'candidate-ms': '75000', 'baseline-ms': '60000', 'change-ms': '15000',
+    'change-percent': '25', 'sample-count': '1', 'budget-result': 'not_comparable' });
 });
 
 test('a run without earlier successes is summarized alone, with unknown outputs left empty', async () => {
@@ -154,7 +160,7 @@ test('a run without earlier successes is summarized alone, with unknown outputs 
   assert.match(result.summary, /^## RunDiff run summary\n/);
   assert.match(result.summary, /No previous successful run found for this workflow on this branch\./);
   assert.doesNotMatch(result.summary, /Compare two run URLs manually/);
-  assert.deepEqual(result.outputs, { result: 'alone', 'candidate-ms': '75000', 'baseline-ms': '', 'change-ms': '' });
+  assert.deepEqual(result.outputs, { result: 'alone', 'candidate-ms': '75000', 'baseline-ms': '', 'change-ms': '', 'change-percent': '', 'sample-count': '0', 'budget-result': 'not_comparable' });
 
   const previous = await run({ env: runnerEnv({ 'INPUT_COMPARE-WITH': 'previous' }), api: github({ history: [] }) });
   assert.equal(previous.code, 0);
@@ -220,7 +226,69 @@ test('action.yml runs the entry point on a current Node.js and declares the inpu
   assert.match(metadata, /^runs:\n {2}using: node24\n {2}main: action\/main\.js\n/m);
   assert.ok(existsSync(new URL('../../action/main.js', import.meta.url)));
   const inputs = [...metadata.split('\noutputs:')[0].matchAll(/^ {2}([a-z-]+):$/gm)].map(match => match[1]);
-  assert.deepEqual(inputs, ['run-id', 'run-attempt', 'compare-with', 'token']);
+  assert.deepEqual(inputs, ['run-id', 'run-attempt', 'compare-with', 'token', 'max-increase-percent', 'min-increase-seconds',
+    'minimum-samples', 'max-duration-seconds', 'fail-on-regression', 'on-unavailable']);
+  const outputs = [...metadata.split('\noutputs:')[1].split('\nruns:')[0].matchAll(/^ {2}([a-z-]+):$/gm)].map(match => match[1]);
+  assert.deepEqual(outputs, ['result', 'candidate-ms', 'baseline-ms', 'change-ms', 'change-percent', 'sample-count', 'budget-result']);
+  assert.match(metadata, /fail-on-regression:[\s\S]*?default: 'false'/);
   assert.match(metadata, /default: \$\{\{ github\.token \}\}/);
   assert.doesNotMatch(metadata, /pull_request_target|secrets\./);
+});
+
+test('budget inputs: defaults, the runner\'s empty string turns a limit off, and bad values are refused before any request', async () => {
+  assert.deepEqual({ ...readInputs(runnerEnv()).budget }, { maxIncreasePercent: 25, minIncreaseSeconds: 30, minimumSamples: 3, maxDurationSeconds: null, failOnRegression: false });
+  assert.equal(readInputs(runnerEnv()).onUnavailable, 'warn');
+  const set = readInputs(runnerEnv({ 'INPUT_MAX-INCREASE-PERCENT': '', 'INPUT_MIN-INCREASE-SECONDS': '10', 'INPUT_MINIMUM-SAMPLES': '1',
+    'INPUT_MAX-DURATION-SECONDS': '900', 'INPUT_FAIL-ON-REGRESSION': 'true', 'INPUT_ON-UNAVAILABLE': 'fail' }));
+  assert.deepEqual({ ...set.budget }, { maxIncreasePercent: null, minIncreaseSeconds: 10, minimumSamples: 1, maxDurationSeconds: 900, failOnRegression: true });
+  assert.equal(set.onUnavailable, 'fail');
+  for (const [name, value, message] of [
+    ['INPUT_MINIMUM-SAMPLES', '7', /^::error title=RunDiff::minimum-samples must be a whole number from 1 to 5/],
+    ['INPUT_MAX-INCREASE-PERCENT', 'ten', /^::error title=RunDiff::max-increase-percent must be a number/],
+    ['INPUT_FAIL-ON-REGRESSION', 'yes', /^::error title=RunDiff::fail-on-regression must be true or false/],
+    ['INPUT_ON-UNAVAILABLE', 'ignore', /^::error title=RunDiff::on-unavailable must be warn or fail/],
+  ]) {
+    const result = await run({ env: runnerEnv({ [name]: value }) });
+    assert.equal(result.code, 1);
+    assert.equal(result.calls.length, 0, name);
+    assert.match(result.lines.at(-1), message);
+  }
+});
+
+const slower = () => github({ makeJobs: (run, isCandidate) => [{ id: run.id * 10, name: 'build', status: 'completed', conclusion: 'success',
+  started_at: run.run_started_at, completed_at: new Date(Date.parse(run.run_started_at) + (isCandidate ? 200 : 60) * 1000).toISOString(), steps: [] }],
+  candidate: makeRun(2000, { id: 9000 }) });
+
+test('an exceeded budget warns by default and fails only with fail-on-regression', async () => {
+  const informational = await run({ api: slower() });
+  assert.equal(informational.code, 0);
+  assert.equal(informational.outputs['budget-result'], 'budget_exceeded');
+  assert.equal(informational.outputs['change-percent'], '233.3');
+  assert.match(informational.summary, /### Performance budget: Budget exceeded/);
+  assert.match(informational.lines.at(-1), /^::warning title=RunDiff performance budget::The run exceeded its performance budget\. Increase: Change 140 s \(233\.3 %25\); the budget allows[^:]*fail-on-regression is off/);
+  const failing = await run({ env: runnerEnv({ 'INPUT_FAIL-ON-REGRESSION': 'true' }), api: slower() });
+  const limit = await run({ env: runnerEnv({ 'INPUT_MAX-DURATION-SECONDS': '1', 'INPUT_MAX-INCREASE-PERCENT': '', 'INPUT_MIN-INCREASE-SECONDS': '' }), api: slower() });
+  assert.match(limit.lines.at(-1), /budget\. Elapsed time: 200 s against a limit of 1 s\./);
+  assert.equal(failing.code, 1);
+  assert.match(failing.lines.at(-1), /^::error title=RunDiff performance budget::/);
+  assert.equal(failing.outputs['budget-result'], 'budget_exceeded', 'outputs and summary are written before failing');
+  assert.match(failing.summary, /Budget exceeded/);
+  // A failed run is not judged, so it never fails the budget.
+  const failed = await run({ env: runnerEnv({ 'INPUT_FAIL-ON-REGRESSION': 'true' }), api: github() });
+  assert.equal(failed.code, 0);
+  assert.equal(failed.outputs['budget-result'], 'not_comparable');
+});
+
+test('GitHub not answering is "unavailable": a warning by default, a failure only with on-unavailable: fail', async () => {
+  for (const status of [503, 429]) {
+    const warned = await run({ api: github({ status }) });
+    assert.equal(warned.code, 0, String(status));
+    assert.deepEqual(warned.outputs, { result: 'unavailable', 'candidate-ms': '', 'baseline-ms': '', 'change-ms': '', 'change-percent': '', 'sample-count': '0', 'budget-result': 'unavailable' });
+    assert.match(warned.summary, /### Performance budget: Unavailable/);
+    assert.match(warned.lines.at(-1), /^::warning title=RunDiff::.*No timing was judged; set on-unavailable: fail/);
+    const failed = await run({ env: runnerEnv({ 'INPUT_ON-UNAVAILABLE': 'fail' }), api: github({ status }) });
+    assert.equal(failed.code, 1);
+    assert.match(failed.lines.at(-1), /^::error title=RunDiff::/);
+  }
+  assert.equal(isUnavailable(Object.assign(new Error('x'), { status: 404 })), false, 'a wrong run or permission is a setup problem');
 });

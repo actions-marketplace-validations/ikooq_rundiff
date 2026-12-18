@@ -219,6 +219,8 @@ jobs:
       - uses: ikooq/rundiff@dd1ce9fef8f2c84d1b5f17ff038b065ce4ea3b29 # v0.20.1
 ```
 
+It also judges a performance budget (an increase of more than 25 % and 30 s against at least 3 earlier runs, by default) and reports it in the summary and in the `budget-result` output. It never fails the step unless you set `fail-on-regression: 'true'`; see [docs/ACTION.md](docs/ACTION.md#performance-budget).
+
 It needs only `actions: read` and the job's own token, never checks out or runs code from the analyzed run, does not comment on pull requests, and does not fail a workflow because a run was slower. It works in private repositories too; their summaries have no link to the web app. It is not in the GitHub Marketplace and has no `v1` tag yet: pin a full commit SHA, such as the one above, which this repository's own [RunDiff workflow](.github/workflows/rundiff.yml) uses. Inputs, outputs, and limits: [docs/ACTION.md](docs/ACTION.md).
 
 ## Browser extension (preview)

@@ -1,5 +1,12 @@
 # RunDiff release and launch materials
 
+## v0.26.1: performance budgets in the GitHub Action
+
+- **The budget in CI:** the Action now judges every run against a performance budget and reports it in the job summary and the new `budget-result`, `change-percent`, and `sample-count` outputs. Set the limits with `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, and `max-duration-seconds`.
+- **Fails only when asked:** `fail-on-regression: 'true'` fails the step when the budget is exceeded. Otherwise an exceeded budget is a warning.
+- **A network problem is not your build's problem:** when GitHub cannot be read, the step passes with a warning and `result=unavailable`, unless `on-unavailable: fail`. A wrong run ID or missing permission still fails.
+- **What failing can do:** a `workflow_run` job cannot change the run it analyzed, and its check is attached to the default branch, so it cannot block a pull request. [ACTION.md](ACTION.md#what-failing-can-and-cannot-do) explains how to gate instead.
+
 ## v0.26.0: performance budgets (preview)
 
 - **Say how much slower is too slow:** add `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, or `max-duration-seconds` to a RunDiff link. The result shows whether the run stayed within that budget, with the numbers and the limits applied.

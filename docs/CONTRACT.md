@@ -289,6 +289,13 @@ Additive, except for the wording of the messages below.
 - `RESULT_LABELS`, `describeLimits(limits)`, `BUDGET_NOTE`; `budgetRows(evaluation, describeLimits)` in `src/ui/format.js`. `renderBudgetMarkdown` (`src/io/markdown.js`) and `renderBudgetHtml` (`src/io/report.js`). The Markdown summaries and HTML reports add the section when the result carries `budget`.
 - The page: `parseBudgetParams(search)` in `src/ui/budget-params.js` reads `max-increase-percent`, `min-increase-seconds`, `minimum-samples`, and `max-duration-seconds`. With any of them, `src/main.js` adds `budget` to every result, and the pair and history views show a **Performance budget** section. A refused budget is said in a notice.
 
+## Action budgets (v0.26.1)
+
+- `action.yml` adds the inputs `max-increase-percent` (25), `min-increase-seconds` (30), `minimum-samples` (3), `max-duration-seconds` (empty), `fail-on-regression` (false), and `on-unavailable` (warn). It adds the outputs `change-percent`, `sample-count`, and `budget-result`.
+- `readInputs` returns `budget` (from `normalizeBudget`; a variable the runner did not set takes the action.yml default, an empty one turns the limit off) and `onUnavailable`. `analyze` adds `budget` to the result and the summary.
+- `isUnavailable(error)` is true for `kind` rate-limit or network and for transient errors. `runAction` then writes the budget section and `result=unavailable`, and returns 0 with a warning, or 1 with `on-unavailable: fail`.
+- `budget_exceeded` logs a warning annotation, or an error and exit code 1 with `fail-on-regression`, after writing the summary and outputs.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

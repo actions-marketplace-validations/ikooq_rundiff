@@ -1,5 +1,24 @@
 # RunDiff validation record
 
+## Performance budgets in the Action — 2026-12-18
+
+- `test/action/action.test.js`, 15 tests:
+  - the budget inputs, defaults, empty values, and refusal before any request;
+  - outputs in each mode;
+  - an exceeded budget: a warning by default, and exit 1 after the summary and outputs with fail-on-regression;
+  - a failed run is not comparable, so it never fails the budget;
+  - 503 and 429 are unavailable: exit 0 with a warning, or 1 with `on-unavailable: fail`;
+  - a 404 is still a setup error.
+- The parity test now judges the web app's result with the Action's default budget and requires the same summary and `budget-result` in all 10 scenarios.
+- The Checks `action` job runs the action from each commit on a real runner against run 49522160226: history (5 samples), previous (`insufficient_data`), a one-second `max-duration-seconds` (`budget_exceeded`, step passes), and the same with `fail-on-regression: 'true'` (the step must fail; checked with `continue-on-error` and `steps.failing.outcome`).
+- `workflow_run` and required checks, observed in this repository on 2026-12-18:
+  - the check runs of PR 44's head commit `63fb1a2` list only test (22), test (24), and action;
+  - the RunDiff `summary` runs are on `main` commits (`69485f6`, `756ad39`).
+- GitHub's documentation (metadata syntax, workflow commands, events, protected branches, Marketplace publishing), read on 2026-12-18:
+  - confirms `node24`, `INPUT_<NAME>` with hyphens kept, the `GITHUB_OUTPUT` format, `::warning`/`::error` with `title`, and that `workflow_run` workflows run from the default branch;
+  - does not say whether a `workflow_run` check can be required.
+- `npm test` 411/411.
+
 ## Performance budgets — 2026-12-18
 
 - `test/core/budgets.test.js` covers the engine. Cases:

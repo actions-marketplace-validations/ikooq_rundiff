@@ -3,15 +3,25 @@
 // the job summary. It never checks out or runs code from the analyzed run, never
 // comments on a pull request, and never prints imported text to the log.
 import { analyzeLoadedHistory, analyzePair } from '../src/core/analysis.js';
+import { BudgetError, RESULT_LABELS, evaluateBudget, normalizeBudget } from '../src/core/budgets.js';
 import { loadHistory, loadPrevious } from '../src/github/load.js';
 import { attemptUrl } from '../src/github/previous.js';
-import { renderHistoryMarkdownSummary, renderMarkdownSummary } from '../src/io/markdown.js';
+import { renderBudgetMarkdown, renderHistoryMarkdownSummary, renderMarkdownSummary } from '../src/io/markdown.js';
 import { buildHistoryShareUrl, buildShareUrl } from '../src/ui/share.js';
 
 export const API_ORIGIN = 'https://api.github.com';
 export const APP_URL = 'https://ikooq.github.io/rundiff/';
 const REPOSITORY = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/;
 const MODES = ['history', 'previous'];
+const UNAVAILABLE_POLICIES = ['warn', 'fail'];
+/** The budget inputs, with their action.yml defaults for a run without the runner. */
+const BUDGET_INPUTS = Object.freeze({
+  'max-increase-percent': ['maxIncreasePercent', '25'],
+  'min-increase-seconds': ['minIncreaseSeconds', '30'],
+  'minimum-samples': ['minimumSamples', '3'],
+  'max-duration-seconds': ['maxDurationSeconds', ''],
+  'fail-on-regression': ['failOnRegression', 'false'],
+});
 
 /** A problem with how the action was set up, as opposed to what GitHub answered. */
 export class InputError extends Error {}
@@ -50,11 +60,34 @@ export function readInputs(env, event = null) {
   const attempt = attemptText ? wholeNumber(attemptText, 'run-attempt') : null;
   const mode = input('compare-with') || 'history';
   if (!MODES.includes(mode)) throw new InputError('compare-with must be history or previous.');
+  // The runner always passes an input's default; a missing variable (a test, a local run) gets the same.
+  const budgetInput = {};
+  for (const [name, [key, fallback]] of Object.entries(BUDGET_INPUTS)) {
+    const raw = env[`INPUT_${name.toUpperCase()}`];
+    budgetInput[key] = raw === undefined ? fallback : String(raw).trim();
+  }
+  let budget;
+  try { budget = normalizeBudget(budgetInput); } catch (error) {
+    if (!(error instanceof BudgetError)) throw error;
+    const [name] = Object.entries(BUDGET_INPUTS).find(([, [key]]) => error.message.startsWith(key)) ?? [];
+    throw new InputError(name ? error.message.replace(/^\w+/, name) : error.message);
+  }
+  const onUnavailable = input('on-unavailable') || 'warn';
+  if (!UNAVAILABLE_POLICIES.includes(onUnavailable)) throw new InputError('on-unavailable must be warn or fail.');
   const token = input('token');
   if (!token) throw new InputError('No token. Leave the token input at its default and give the job permissions: actions: read.');
   // A header cannot hold spaces, line breaks, or other characters, and saying so must not show the value.
   if (!/^[\x21-\x7e]{1,1000}$/.test(token)) throw new InputError('The token input is not a valid token. Leave it at its default.');
-  return { repository, runId, attempt, mode, token };
+  return { repository, runId, attempt, mode, token, budget, onUnavailable };
+}
+
+/**
+ * GitHub could not be read for a reason another run may not repeat: no answer,
+ * a 5xx, or the rate limit. Anything else (a wrong run ID, missing permissions)
+ * is a setup problem and always fails.
+ */
+export function isUnavailable(error) {
+  return !(error instanceof InputError) && (error?.kind === 'rate-limit' || error?.kind === 'network' || error?.transient === true);
 }
 
 /**
@@ -103,11 +136,21 @@ function number(value) {
   return typeof value === 'number' && Number.isFinite(value) ? String(Math.round(value)) : '';
 }
 
+function decimal(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? String(Math.round(value * 10) / 10) : '';
+}
+
+/** The budget outputs; empty when unknown, never zero. */
+function budgetOutputs(evaluation) {
+  return { 'change-percent': decimal(evaluation.measurements.changePercent), 'sample-count': String(evaluation.measurements.sampleCount),
+    'budget-result': evaluation.result };
+}
+
 /**
  * Analyze one run. Returns the Markdown summary and step outputs; unknown
  * times are empty outputs, never zero.
  */
-export async function analyze({ repository, runId, attempt, mode, token }, { fetchImpl = globalThis.fetch, isPublic = false } = {}) {
+export async function analyze({ repository, runId, attempt, mode, token, budget = normalizeBudget() }, { fetchImpl = globalThis.fetch, isPublic = false } = {}) {
   const runUrl = attempt ? attemptUrl(repository, runId, attempt) : `https://github.com/${repository}/actions/runs/${runId}`;
   const options = { fetchImpl: authorizedFetch(token, fetchImpl) };
   if (mode === 'previous') {
@@ -115,34 +158,37 @@ export async function analyze({ repository, runId, attempt, mode, token }, { fet
     try { loaded = await loadPrevious(runUrl, options); } catch (error) {
       // Like history, a run without an earlier success is summarized on its own.
       if (!error?.noBaseline) throw error;
-      return summarizeHistory(runUrl, options, isPublic);
+      return summarizeHistory(runUrl, options, isPublic, budget);
     }
     // The pair search also accepts a run in progress; a summary needs a finished one.
     if (loaded.candidate.status !== 'completed') {
       throw new InputError('This run has not finished yet. Analyze a completed run, for example from workflow_run with types: [completed].');
     }
     const comparison = analyzePair(loaded.baseline, loaded.candidate, { branchNote: forAction(loaded.branchNote) });
+    comparison.budget = evaluateBudget(comparison, budget);
     const link = isPublic ? buildShareUrl(APP_URL, loaded.baselineUrl, loaded.candidateUrl) : null;
     return {
       markdown: renderMarkdownSummary(comparison), link,
+      budget: comparison.budget,
       outputs: { result: 'compared', 'candidate-ms': number(comparison.summary.candidateDurationMs),
-        'baseline-ms': number(comparison.summary.baselineDurationMs), 'change-ms': number(comparison.summary.deltaMs) },
+        'baseline-ms': number(comparison.summary.baselineDurationMs), 'change-ms': number(comparison.summary.deltaMs), ...budgetOutputs(comparison.budget) },
     };
   }
-  return summarizeHistory(runUrl, options, isPublic);
+  return summarizeHistory(runUrl, options, isPublic, budget);
 }
 
-async function summarizeHistory(runUrl, options, isPublic) {
+async function summarizeHistory(runUrl, options, isPublic, budget = normalizeBudget()) {
   const loaded = await loadHistory(runUrl, options);
   const history = analyzeLoadedHistory(loaded, {
     branchNote: forAction(loaded.branchNote), noBaselineReason: forAction(loaded.noBaselineReason),
     rateLimit: loaded.rateLimit ? 'GitHub API rate limit reached for this repository\'s token; earlier runs after it were not requested.' : null,
   });
+  history.budget = evaluateBudget(history, budget);
   const link = isPublic ? buildHistoryShareUrl(APP_URL, loaded.candidate.url) : null;
   return {
-    markdown: renderHistoryMarkdownSummary(history), link,
+    markdown: renderHistoryMarkdownSummary(history), link, budget: history.budget,
     outputs: { result: history.noBaselineReason ? 'alone' : 'compared', 'candidate-ms': number(history.candidateDurationMs),
-      'baseline-ms': number(history.baselineMedianMs), 'change-ms': number(history.deltaMs) },
+      'baseline-ms': number(history.baselineMedianMs), 'change-ms': number(history.deltaMs), ...budgetOutputs(history.budget) },
   };
 }
 
@@ -156,20 +202,43 @@ export function repositoryIsPublic(event) {
  * run it without a runner. Returns the exit code.
  */
 export async function runAction({ env, fetchImpl, readText, appendText, log }) {
-  try {
-    let event = null;
-    try { event = env.GITHUB_EVENT_PATH ? JSON.parse(await readText(env.GITHUB_EVENT_PATH)) : null; } catch { event = null; }
-    const inputs = readInputs(env, event);
-    // A token passed in from a secret is masked already; github.token is too.
-    // Masking again covers a value typed into the workflow by mistake.
-    log(`::add-mask::${escapeData(inputs.token)}`);
-    const { markdown, link, outputs } = await analyze(inputs, { fetchImpl, isPublic: repositoryIsPublic(event) });
-    const summary = link ? `${markdown}\n\n[Open this run in RunDiff](${link}) to replay the jobs. The link holds only the public run URL.\n` : `${markdown}\n`;
+  let inputs = null;
+  const write = async (summary, outputs) => {
     if (env.GITHUB_STEP_SUMMARY) await appendText(env.GITHUB_STEP_SUMMARY, summary);
     else log('GITHUB_STEP_SUMMARY is not set, so no job summary was written.');
     if (env.GITHUB_OUTPUT) await appendText(env.GITHUB_OUTPUT, Object.entries(outputs).map(([key, value]) => `${key}=${value}\n`).join(''));
+  };
+  try {
+    let event = null;
+    try { event = env.GITHUB_EVENT_PATH ? JSON.parse(await readText(env.GITHUB_EVENT_PATH)) : null; } catch { event = null; }
+    inputs = readInputs(env, event);
+    // A token passed in from a secret is masked already; github.token is too.
+    // Masking again covers a value typed into the workflow by mistake.
+    log(`::add-mask::${escapeData(inputs.token)}`);
+    let analyzed;
+    try {
+      analyzed = await analyze(inputs, { fetchImpl, isPublic: repositoryIsPublic(event) });
+    } catch (error) {
+      if (!isUnavailable(error)) throw error;
+      // Reading GitHub failed, which says nothing about the analyzed run.
+      const evaluation = evaluateBudget(null, inputs.budget, { unavailableReason: errorMessage(error) });
+      await write(`${renderBudgetMarkdown(evaluation)}\n`, { result: 'unavailable', 'candidate-ms': '', 'baseline-ms': '', 'change-ms': '', ...budgetOutputs(evaluation) });
+      const level = inputs.onUnavailable === 'fail' ? 'error' : 'warning';
+      log(`::${level} title=RunDiff::${escapeData(`${errorMessage(error)} No timing was judged${level === 'warning' ? '; set on-unavailable: fail to fail the step instead' : ''}.`)}`);
+      return level === 'error' ? 1 : 0;
+    }
+    const { markdown, link, outputs, budget } = analyzed;
+    const summary = link ? `${markdown}\n\n[Open this run in RunDiff](${link}) to replay the jobs. The link holds only the public run URL.\n` : `${markdown}\n`;
+    await write(summary, outputs);
     // Numbers and fixed words only: imported names never reach the log.
-    log(`RunDiff ${outputs.result === 'alone' ? 'found no earlier run to compare with' : 'compared the run'}: candidate ${outputs['candidate-ms'] || 'unknown'} ms, baseline ${outputs['baseline-ms'] || 'unknown'} ms, change ${outputs['change-ms'] || 'unknown'} ms. See the job summary.`);
+    log(`RunDiff ${outputs.result === 'alone' ? 'found no earlier run to compare with' : 'compared the run'}: candidate ${outputs['candidate-ms'] || 'unknown'} ms, baseline ${outputs['baseline-ms'] || 'unknown'} ms, change ${outputs['change-ms'] || 'unknown'} ms. Performance budget: ${RESULT_LABELS[budget.result]}. See the job summary.`);
+    if (budget.result === 'budget_exceeded') {
+      // A budget is the team's limit: a failure here says the limit was exceeded, not why.
+      const level = budget.shouldFail ? 'error' : 'warning';
+      const exceeded = budget.checks.filter(check => check.status === 'exceeded').map(check => `${check.name === 'max-duration' ? 'Elapsed time' : 'Increase'}: ${check.detail}`).join(' ');
+      log(`::${level} title=RunDiff performance budget::${escapeData(`The run exceeded its performance budget. ${exceeded}${budget.shouldFail ? '' : ' fail-on-regression is off, so the step passes.'}`)}`);
+      if (budget.shouldFail) return 1;
+    }
     return 0;
   } catch (error) {
     log(`::error title=RunDiff::${escapeData(errorMessage(error))}`);

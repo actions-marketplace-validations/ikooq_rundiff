@@ -36,17 +36,56 @@ The workflow file must be on the default branch: GitHub starts `workflow_run` wo
 | `run-attempt` | the attempt that triggered `workflow_run` | Attempt of that run. With an explicit `run-id`, empty means its latest attempt. |
 | `compare-with` | `history` | `history`: the median of up to five earlier first-attempt successes. `previous`: the nearest earlier success, like the web app's pair comparison. |
 | `token` | `github.token` | Token for the REST API. Keep the default; the job needs `actions: read`. |
+| `max-increase-percent` | `25` | Performance budget: an increase counts only when it is more than this percentage of the baseline, and more than `min-increase-seconds`. Empty turns this limit off. |
+| `min-increase-seconds` | `30` | Performance budget: an increase counts only when it is more than this many seconds, and more than `max-increase-percent`. Empty turns this limit off. |
+| `minimum-samples` | `3` | Earlier runs with a known time needed before an increase is judged, 1 to 5. `previous` gives one. |
+| `max-duration-seconds` | empty | The most seconds the run itself may take, judged without earlier runs. |
+| `fail-on-regression` | `false` | `true` fails this step when the budget is exceeded. |
+| `on-unavailable` | `warn` | When GitHub cannot be read (no answer, a server error, the rate limit): `warn` passes with a warning, `fail` fails the step. A wrong run ID or missing permissions always fails. |
 
 ## Outputs
 
 | Output | Meaning |
 | --- | --- |
-| `result` | `compared`, or `alone` when no earlier success was found and the run is summarized on its own. |
+| `result` | `compared`; `alone` when no earlier success was found and the run is summarized on its own; `unavailable` when GitHub could not be read. |
 | `candidate-ms` | Elapsed wall time of the analyzed run, in milliseconds. |
 | `baseline-ms` | The earlier median (`history`) or the earlier run's elapsed time (`previous`). |
 | `change-ms` | `candidate-ms` minus `baseline-ms`. |
+| `change-percent` | `change-ms` as a percentage of `baseline-ms`, one decimal; empty when unknown or when `baseline-ms` is 0. |
+| `sample-count` | Earlier runs with a known time behind `baseline-ms`; 1 for `previous`. |
+| `budget-result` | `within_budget`, `budget_exceeded`, `insufficient_data`, `not_comparable`, or `unavailable`. |
 
-An unknown time is an empty output, never zero. The action does not fail a workflow because a run was slower: timing differences are observations, not causes. Use the outputs in a later step if you want a threshold of your own.
+An unknown time is an empty output, never zero.
+
+## Performance budget
+
+Every analysis is judged against a budget, and the job summary ends with a **Performance budget** section: the result, the reason, the measurements, and the limits that applied. With the defaults the step never fails because a run was slower; an exceeded budget is a warning annotation. A budget is a limit you set, not a finding about why a run took longer.
+
+| Result | When |
+| --- | --- |
+| `within_budget` | The run is comparable, there are enough timed earlier runs, and no limit was exceeded. |
+| `budget_exceeded` | The increase is larger than both `max-increase-percent` and `min-increase-seconds` (each limit that is set), or the run took longer than `max-duration-seconds`. |
+| `insufficient_data` | A needed time is unknown, or there are fewer timed earlier runs than `minimum-samples`. |
+| `not_comparable` | The run did not succeed (a failed run that stopped early is not "faster"), it is a rerun (attempt 2 or later, which may contain only some jobs), the baseline did not succeed, or the two runs belong to different workflows. |
+| `unavailable` | GitHub could not be read. The step passes with a warning unless `on-unavailable: fail`. |
+
+Exit codes: 0 when the analysis was written, including `budget_exceeded` with `fail-on-regression: false` and `unavailable` with `on-unavailable: warn`; 1 for a setup problem (inputs, run ID, permissions, token), for `budget_exceeded` with `fail-on-regression: true`, and for `unavailable` with `on-unavailable: fail`. When the budget fails the step, the summary and outputs are written first.
+
+```yaml
+      - id: rundiff
+        uses: ikooq/rundiff@<commit SHA>
+        with:
+          max-increase-percent: '20'
+          min-increase-seconds: '60'
+          minimum-samples: '3'
+          fail-on-regression: 'true'   # opt in: fail this RunDiff job when the budget is exceeded
+```
+
+### What failing can and cannot do
+
+- A `workflow_run` workflow is a separate run. Failing it does not change the status or conclusion of the run it analyzed; that run has already finished.
+- GitHub starts `workflow_run` workflows from the default branch. In this repository the RunDiff job's check is attached to the latest commit of `main`, not to a pull request's head commit (checked on 2026-12-18: the check runs of PR 44's head commit list only the Checks jobs; the RunDiff `summary` runs are on `main` commits). So a RunDiff `workflow_run` job cannot serve as a required check that blocks a pull request.
+- To gate a pull request, run the action as a later job of the same workflow, with `needs:` on the jobs to measure, and pass `run-id` of an earlier finished run. The action cannot analyze the run it is part of, because that run has not finished.
 
 ## What it does and does not do
 

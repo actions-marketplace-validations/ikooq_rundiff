@@ -21,15 +21,45 @@ inputs:
     description: Token for the GitHub REST API. The job needs permissions actions read. Keep the default; a personal access token is not needed.
     required: false
     default: ${{ github.token }}
+  max-increase-percent:
+    description: "Performance budget: an increase counts only when it is more than this percentage of the baseline (and more than min-increase-seconds). Empty turns this limit off."
+    required: false
+    default: '25'
+  min-increase-seconds:
+    description: "Performance budget: an increase counts only when it is more than this many seconds (and more than max-increase-percent). Empty turns this limit off."
+    required: false
+    default: '30'
+  minimum-samples:
+    description: "Performance budget: earlier runs with a known time needed before an increase is judged, 1 to 5. A previous-success comparison is one."
+    required: false
+    default: '3'
+  max-duration-seconds:
+    description: "Performance budget: the most seconds the run itself may take. Empty means no such limit."
+    required: false
+    default: ''
+  fail-on-regression:
+    description: "true fails this step when the budget is exceeded. Default false: the result is reported, nothing fails."
+    required: false
+    default: 'false'
+  on-unavailable:
+    description: "When GitHub cannot be read (no answer, a server error, or the rate limit): warn (default) passes with a warning; fail fails the step. A wrong run ID or missing permissions always fails."
+    required: false
+    default: warn
 outputs:
   result:
-    description: compared, or alone when there was no earlier run to compare with.
+    description: compared; alone when there was no earlier run to compare with; unavailable when GitHub could not be read.
   candidate-ms:
     description: Elapsed wall time of the analyzed run in milliseconds; empty when unknown.
   baseline-ms:
     description: Earlier median (history) or the earlier run's elapsed time (previous) in milliseconds; empty when unknown.
   change-ms:
     description: candidate-ms minus baseline-ms; empty when either is unknown.
+  change-percent:
+    description: change-ms as a percentage of baseline-ms, one decimal; empty when unknown or when baseline-ms is 0.
+  sample-count:
+    description: Earlier runs with a known time behind baseline-ms; 1 for previous.
+  budget-result:
+    description: within_budget, budget_exceeded, insufficient_data, not_comparable, or unavailable.
 runs:
   using: node24
   main: action/main.js

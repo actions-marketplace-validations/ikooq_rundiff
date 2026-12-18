@@ -8,6 +8,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeLoadedHistory, analyzePair } from '../../src/core/analysis.js';
+import { DEFAULT_BUDGET, evaluateBudget } from '../../src/core/budgets.js';
 import { createJobPaging, fetchRun } from '../../src/github/client.js';
 import { loadHistory, loadPrevious } from '../../src/github/load.js';
 import { createWorkflowFiles, pairMatrixCheck } from '../../src/github/workflow-file.js';
@@ -21,7 +22,8 @@ async function web(mode, { fetchImpl, url, baselineUrl = null, files = null }) {
   if (mode === 'history') {
     const loaded = await loadHistory(url, { fetchImpl });
     const history = analyzeLoadedHistory(loaded);
-    return { history, markdown: renderHistoryMarkdownSummary(history) };
+    const budgeted = { ...history, budget: evaluateBudget(history, DEFAULT_BUDGET) };
+    return { history, markdown: renderHistoryMarkdownSummary(history), budgeted: renderHistoryMarkdownSummary(budgeted), budget: budgeted.budget };
   }
   let baseline;
   let candidate;
@@ -34,7 +36,9 @@ async function web(mode, { fetchImpl, url, baselineUrl = null, files = null }) {
   }
   const matrixWarning = files ? await pairMatrixCheck(baseline, candidate, { files }) : null;
   const comparison = analyzePair(baseline, candidate, { branchNote, matrixWarning });
-  return { comparison, markdown: renderMarkdownSummary(comparison), plain: renderMarkdownSummary(analyzePair(baseline, candidate, { branchNote })) };
+  const plain = analyzePair(baseline, candidate, { branchNote });
+  const budgeted = { ...plain, budget: evaluateBudget(plain, DEFAULT_BUDGET) };
+  return { comparison, markdown: renderMarkdownSummary(comparison), plain: renderMarkdownSummary(plain), budgeted: renderMarkdownSummary(budgeted), budget: budgeted.budget };
 }
 
 /** The GitHub Action's analysis of a run in this repository. */
@@ -60,7 +64,9 @@ async function agree(runs, { mode, runId, attempt = null, defaultBranch = 'main'
   const fromAction = await action(mode, { fetchImpl: double.fetchImpl, runId, attempt });
   const fromExtension = await extension(mode, { fetchImpl: double.fetchImpl, url });
   assert.equal(fromExtension.markdown, fromWeb.markdown, 'extension and web app');
-  assert.equal(fromAction.markdown, forAction(fromWeb.markdown), 'Action and web app, in the Action\'s words');
+  // The Action always judges its default budget; the web app does when its link asks for one.
+  assert.equal(fromAction.markdown, forAction(fromWeb.budgeted), 'Action and web app with the same budget, in the Action\'s words');
+  assert.equal(fromAction.outputs['budget-result'], fromWeb.budget.result);
   const numbers = mode === 'history'
     ? [fromWeb.history.candidateDurationMs, fromWeb.history.baselineMedianMs, fromWeb.history.deltaMs]
     : [fromWeb.comparison.summary.candidateDurationMs, fromWeb.comparison.summary.baselineDurationMs, fromWeb.comparison.summary.deltaMs];
@@ -198,5 +204,5 @@ test('matrix values a job name hides: the web app warns, the extension when its 
   assert.equal(fromExtension.markdown, fromWeb.plain, 'the extension\'s matrix check is off by default');
   const checked = await extension('previous', { fetchImpl: double.fetchImpl, url: runUrl(202), matrixFiles: files });
   assert.equal(checked.markdown, fromWeb.markdown, 'with the check on, the same warning as the web app');
-  assert.equal(fromAction.markdown, forAction(fromWeb.plain));
+  assert.equal(fromAction.markdown, forAction(fromWeb.budgeted));
 });
