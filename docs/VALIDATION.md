@@ -1,5 +1,14 @@
 # RunDiff validation record
 
+## Screen reader — 2026-12-18
+
+- The owner ran Windows Narrator on the public demo, https://ikooq.github.io/rundiff/ (v0.28.0, assets `d04223e3f9bb`), and reported that it read everything and found no problem. The steps followed were the ones agent 1 gave:
+  1. Tab through the start screen: **Get RunDiff**, the examples, the **Candidate URL** field, and **Analyze run** should each have a clear name.
+  2. **Five-run history**: the result is announced; then move through it by headings.
+  3. **Slower run**: the replay's **Play**, **Speed**, and **Zoom**.
+  4. An invalid link and **Analyze run**: the error is read.
+- Reported by the owner; agent 1 could not hear Narrator or drive the browser, so this record is the owner's result, not agent 1's. Only Narrator was used: not NVDA, JAWS, or VoiceOver, and not on a phone.
+
 ## Public runs on current code — 2026-12-18
 
 - `scripts/validate-public.js` uses `analyzePair` and `analyzeLoadedHistory` and the default budget. `checkBudget` is tested in `test/integration/validate-public.test.js`.
