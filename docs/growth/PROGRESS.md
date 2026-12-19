@@ -32,6 +32,13 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-20: new two-week plan
+
+- The owner approved [PLAN-2W.md](PLAN-2W.md) in the main session: until 2027-01-03, the goal is 5–10 real users and 3 outside repositories with the Action, not reach. Reason: social posts gave 68 impressions and no traced visit.
+- The main link is now the Action install (Marketplace v1.0.0 since 2026-12-18). A2 got a "Try it in your repo" block with the pinned YAML; the matrix warning is described as a web app feature, since the Action does not do it.
+- Social posts are paused. Measurements become weekly (12-26, 01-02). The outside-adopter query (`ikooq/rundiff path:.github/workflows -user:ikooq`) returns 0 today.
+- New help threads are being researched for the owner ([HELP-THREADS-3.md](HELP-THREADS-3.md)).
+
 ## 2026-12-19: day-3 measurement
 
 - **GitHub:** 1 star, 0 forks, 0 watchers, 0 issues or PRs by others, 0 comments on #40. Traffic still ends on 12-17 (GitHub lags 1–2 days), so the Stack Overflow, OpenFPGA and Community posts of 12-18 are not visible in it yet. Only referrer: github.com 23/2.

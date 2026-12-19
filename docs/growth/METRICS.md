@@ -16,13 +16,16 @@ Rules for reading this table:
 | 2026-12-16 | 0 | 11-30 – 12-13 | 19 | 5 | 408 | 152 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | github.com 8/1 |
 | 2026-12-18 | 2 | 12-04 – 12-17 | 453 | 21 | 1733 | 412 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | github.com 23/2 |
 | 2026-12-19 | 3 | 12-04 – 12-17 (GitHub has not added 12-18 yet) | 453 | 21 | 1733 | 412 | 1 | 0 | 0 | 0 | 0 | 0 (4 workflows reference the Action, all in ikooq's own repositories) | 3 (owner's SO answer, OpenFPGA reply, community#215892) | github.com 23/2 |
-| 2026-12-23 | 7 | | | | | | | | | | | | | |
+| 2026-12-26 | 10 | | | | | | | | | | | | | |
+| 2027-01-02 | 17 | | | | | | | | | | | | | |
 | 2026-12-30 | 14 | | | | | | | | | | | | | |
 | 2027-01-15 | 30 | | | | | | | | | | | | | |
 
 **Re-checked 2026-12-16, evening (`npm run metrics`):** same numbers. GitHub traffic still ends on **2026-12-13**, so it contains nothing from the publications of 12-16. The first data that can show their effect will come around 12-18/12-19.
 
 Note for 2026-12-18: 413 of the 453 views are on 12-16 and mostly on RunDiff's own Actions run pages (`/actions/runs/49722476415` 164/8), most likely the owner's and the agents' own checks, not new visitors. 12-17, the Product Hunt day: 3 views from 3 visitors. Clones are inflated by CI and agents. The first star is from a GitHub account the agent cannot attribute to any channel.
+
+From 2026-12-20 measurements are weekly (see [PLAN-2W.md](PLAN-2W.md)). Lead metric: outside workflows using the Action, `gh api -X GET search/code -f q="ikooq/rundiff path:.github/workflows -user:ikooq"` (2026-12-20: 0).
 
 ## Submissions and external pull requests (status 2026-12-16)
 

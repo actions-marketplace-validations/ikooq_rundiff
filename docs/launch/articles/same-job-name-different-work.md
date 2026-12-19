@@ -78,6 +78,28 @@ RunDiff matches jobs by exact name, so it fell into this trap too. Since v0.25.0
 
 It does not check pull request runs, matrices computed when the run starts, or jobs that call reusable workflows; those get no warning. The files come from raw.githubusercontent.com, so this check does not use your GitHub API quota.
 
-You can try it on any public run at [ikooq.github.io/rundiff](https://ikooq.github.io/rundiff/). The code is MIT-licensed at [github.com/ikooq/rundiff](https://github.com/ikooq/rundiff). If you know another way a job keeps its name while its work changes, I would like to hear about it in an [issue](https://github.com/ikooq/rundiff/issues).
+## Try it in your repo
+
+RunDiff is also a GitHub Action ([Marketplace](https://github.com/marketplace/actions/rundiff-timing-summary), v1.0.0). Add this file as `.github/workflows/rundiff.yml` on your default branch, with your workflow's name in place of `CI`:
+
+```yaml
+name: RunDiff
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  actions: read
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
+```
+
+After each run of `CI`, its job summary shows the run's time against the median of up to five earlier successes, the jobs and steps that changed most, what failed first, and an informational performance budget. It needs only `actions: read`, never checks out or runs code from the analyzed run, and does not fail anything unless you set `fail-on-regression: 'true'`. It works in private repositories too. The matrix warning above is in the web app; the Action's summary links to it for public repositories.
+
+For a one-off look at any public run, paste its URL at [ikooq.github.io/rundiff](https://ikooq.github.io/rundiff/). The code is MIT-licensed at [github.com/ikooq/rundiff](https://github.com/ikooq/rundiff). If you add the Action and something in the summary is wrong or missing, or you know another way a job keeps its name while its work changes, please open an [issue](https://github.com/ikooq/rundiff/issues).
 
 *Durations measured on 2026-12-16 from the public runs linked above.*
