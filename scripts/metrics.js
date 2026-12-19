@@ -89,7 +89,8 @@ export async function collect(repository, api, { now = new Date() } = {}) {
     pulls: await allPages(api, `${base}/pulls`, { state: 'all' }),
     releases: await allPages(api, `${base}/releases`),
     mentions: await api('search/issues', { q: `"${fullName}" -repo:${fullName}` }),
-    workflows: await api('search/code', { q: `"${fullName}" path:.github/workflows -repo:${fullName}`, per_page: String(PAGE_SIZE) }),
+    // The owner's other repositories are not adoption, so this search leaves out all of them.
+    workflows: await api('search/code', { q: `"${fullName}" path:.github/workflows -user:${owner}`, per_page: String(PAGE_SIZE) }),
     pagesLinks: await api('search/code', { q: `"${owner}.github.io/${name}" -repo:${fullName}`, per_page: String(PAGE_SIZE) }),
   };
   return summarize(fullName, raw, now);
@@ -110,10 +111,12 @@ function traffic(answer, countKey) {
   };
 }
 
-function otherRepositories(answer, own) {
+function otherRepositories(answer, own, { otherOwners = false } = {}) {
   if (answer.status !== 200) return { repositories: null, note: unavailable(answer) };
   const items = answer.data.items ?? [];
-  const names = items.map(item => item.repository?.full_name).filter(full => full && full.toLowerCase() !== own.toLowerCase());
+  const ownOwner = own.split('/')[0].toLowerCase();
+  const isOwn = full => full.toLowerCase() === own.toLowerCase() || (otherOwners && full.split('/')[0].toLowerCase() === ownOwner);
+  const names = items.map(item => item.repository?.full_name).filter(full => full && !isOwn(full));
   return {
     repositories: [...new Set(names)].sort(),
     // One page of search results; more files matched than it holds.
@@ -157,7 +160,7 @@ export function summarize(fullName, raw, now = new Date()) {
     pullRequestsNote: pullList ? null : unavailable(raw.pulls),
     releases: raw.releases.status === 200 ? { count: raw.releases.data.length, latest: raw.releases.data[0]?.tag_name ?? null } : null,
     mentions: raw.mentions.status === 200 ? { count: raw.mentions.data.total_count ?? null, note: null } : { count: null, note: unavailable(raw.mentions) },
-    workflowsElsewhere: otherRepositories(raw.workflows, fullName),
+    workflowsElsewhere: otherRepositories(raw.workflows, fullName, { otherOwners: true }),
     pagesLinksElsewhere: otherRepositories(raw.pagesLinks, fullName),
     notMeasured: NOT_MEASURED,
   };
@@ -191,7 +194,7 @@ export function renderMarkdown(m) {
     `| Pull requests by others, all time | ${m.pullRequests ? `${m.pullRequests.external} (${m.pullRequests.externalMerged} merged)${m.pullRequests.truncated ? ', first 1,000 only' : ''}` : note(m.pullRequestsNote)} |`,
     `| Releases | ${m.releases ? `${m.releases.count}${m.releases.latest ? ` (latest ${safeText(m.releases.latest, 60)})` : ''}` : 'not available'} |`,
     `| Issues and pull requests elsewhere that name the repository | ${value(m.mentions.count, m.mentions.note)} |`,
-    `| Other repositories whose workflows name it | ${repositories(m.workflowsElsewhere)} |`,
+    `| Workflows of other owners that name it | ${repositories(m.workflowsElsewhere)} |`,
     `| Other repositories that link its Pages site | ${repositories(m.pagesLinksElsewhere)} |`,
     '',
   ];

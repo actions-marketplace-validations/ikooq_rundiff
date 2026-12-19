@@ -6,13 +6,17 @@ Browser-native JavaScript. No backend, API keys, or installation to try the demo
 
 ## GitHub Action
 
-Add this workflow, and every run of `CI` gets a job summary: its time against earlier successes, what failed first, the jobs and steps that changed most, and a performance budget.
+Every run of your CI workflow gets a job summary: its time against earlier successes, what failed first, the jobs and steps that changed most, and a performance budget.
+
+1. Save this as `.github/workflows/rundiff.yml` on your default branch. GitHub starts `workflow_run` workflows only from there.
+2. Replace `CI` with the `name:` of the workflow to watch, exactly as written in its file.
+3. When that workflow next finishes, open **Actions**, then the **RunDiff** run, and read its **Summary**. You must be signed in to GitHub to see job summaries.
 
 ```yaml
 name: RunDiff
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI]   # the name: of the workflow to watch
     types: [completed]
 permissions:
   actions: read
@@ -24,7 +28,7 @@ jobs:
       - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
 ```
 
-It needs only `actions: read` and never checks out or runs code from the analyzed run. The budget is informational unless you set `fail-on-regression: 'true'`. Inputs, outputs, and limits: [Use it in GitHub Actions](#use-it-in-github-actions) and [docs/ACTION.md](docs/ACTION.md).
+The summary follows the watched run within seconds. In a clean test repository whose 30-second `CI` runs on every push, the first one appeared 55 seconds after this file was committed. If your workflow runs only for pull requests, the first summary comes with the next pull request. It needs only `actions: read` and never checks out or runs code from the analyzed run. The budget is informational unless you set `fail-on-regression: 'true'`. It reads "Not enough data" until three earlier successes have a known time. Inputs, outputs, and limits: [Use it in GitHub Actions](#use-it-in-github-actions) and [docs/ACTION.md](docs/ACTION.md).
 
 ## Web app
 
@@ -52,7 +56,7 @@ The page follows the system's light or dark setting. **Theme** in the top bar sw
 - Import normalized JSON snapshots and export a standalone HTML report.
 - Copy a short Markdown summary into a PR or issue yourself.
 - Download the result as a PNG or SVG image, with an option to hide repository, workflow, run, and job names.
-- Preview: run the same comparison as a GitHub Action after each run of a workflow, and read it in the job summary.
+- Run the same comparison as a GitHub Action after each run of a workflow, and read it in the job summary.
 - Process imported files in the browser; no backend or paid API.
 
 Timing differences are observations, not proof of a root cause. RunDiff does not claim that a slower step proves a cache failure or a code regression; it can point at a cache step to check in its log.
