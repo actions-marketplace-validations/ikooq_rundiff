@@ -2,6 +2,11 @@
 
 Newest first. Each entry says what is verified, not what is planned.
 
+## 2026-12-20 · v1.1.0: runner label warning ([PR 58](https://github.com/ikooq/rundiff/pull/58))
+
+- From feedback in a GitHub community discussion: a job that moved from `macos-14` to `macos-15` looked like a plain slowdown. RunDiff now warns, beside the job and in the warnings, when a job's `runs-on` labels differ from the baseline or earlier runs. Times are unchanged. The extension is paused and unchanged; its next build gets the warning and Markdown, but not the badge in its own job list.
+- [Checks](https://github.com/ikooq/rundiff/actions/runs/50596065976) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50596065986) passed on merge commit `e37d2a5` ([PR 58](https://github.com/ikooq/rundiff/pull/58)); 436 tests. Checked on the public demo with real rust-analyzer runs, in pair and history modes, at desktop width and 375 px. The Action pin in the docs stays at `v1.0.0`.
+
 ## 2026-12-18 · RunDiff Action 1.0.0 on the Marketplace
 
 - The owner published the `v1.0.0` release (tag on `0e4169d`) to the GitHub Marketplace. The release is no longer a draft and is marked Latest. The listing [RunDiff timing summary](https://github.com/marketplace/actions/rundiff-timing-summary) loads, and a Marketplace search for "rundiff" finds it.

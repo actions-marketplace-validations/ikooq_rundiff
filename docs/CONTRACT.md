@@ -304,7 +304,7 @@ Additive, except for the wording of the messages below.
 - `tokenFetch(token)` adds `Authorization` for `https://api.github.com` only.
 - `package.json` has `bin.rundiff` and `npm run rundiff`. See [CLI.md](CLI.md).
 
-## Runner labels (unreleased)
+## Runner labels (since 1.1.0)
 
 - A snapshot job may carry `labels`: the `runs-on` labels GitHub's jobs API reports, 1 to 20 strings of at most 200 characters without control characters, or `null` when unknown. `normalizeRun` keeps a list GitHub reports in that shape and sets `null` otherwise; `validateSnapshot` refuses any other value in an imported file, and a job without the property reads as `null`, so older snapshots stay valid. No request is added: the jobs API already returns them.
 - `src/core/runner.js` holds the rules. Labels compare as a set. Unknown labels never produce a change.
