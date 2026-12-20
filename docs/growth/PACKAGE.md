@@ -59,6 +59,15 @@ Day 1: P0, P10, P11, P12. Day 2: P1. Day 3: P4 and P2. Day 4–7: P5, P6, P3. We
 
 ---
 
+# Status change 2026-12-20: two-week plan
+
+The owner approved a new plan on 2026-12-19 ([PLAN-2W.md](PLAN-2W.md)): first real users instead of reach, until 2027-01-03.
+
+- **Paused until 2027-01-03:** all social posts (posts 4 and 10 of P6, and any extension post). A post about the extension ZIP needs a new approval.
+- **A2 (P13) still goes out on 2026-12-21**, now ending with an Action install block (YAML pinned to v1.0.0).
+- **P16 (A4) waits;** if published, it gets the same Action-first ending.
+- **P20 continues as the main channel:** new threads in [HELP-THREADS-3.md](HELP-THREADS-3.md). The owner writes the answers.
+
 # Package 2: extension and new channels (prepared 2026-12-16, nothing published)
 
 Earlier approvals cover only their own items (P0–P13). Each item below needs a new "yes", by number. Status words: **draft** → **ready** → **approved** → **submitted / under moderation** → **published** → **results**.
