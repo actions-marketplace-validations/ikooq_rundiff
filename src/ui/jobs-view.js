@@ -10,6 +10,7 @@ import { absentSide, describeChange, describeStatus, statusText } from "./status
 import { defaultDirection, directionText, sortRows } from "./sort.js";
 import { stoppedEarly } from "../core/outcome.js";
 import { option } from "./sections.js";
+import { runnerRowText } from "../core/runner.js";
 
 function rowsOf(value) {
   if (!Array.isArray(value)) return [];
@@ -96,6 +97,8 @@ export function createJobsView(uid) {
     const heading = h("h3", { id: nameId, className: kind === "job" ? "job-name" : "step-name", text: name });
     const badges = [chip(change, change.label)];
     if (row.statusChanged === true) badges.push(chip({ mark: "≠", tone: "changed" }, "Status changed"));
+    // Different labels may mean a different machine; the times stay as measured.
+    if (kind === "job" && row.runnerChange) badges.push(chip({ mark: "!", tone: "warning" }, runnerRowText(row.runnerChange)));
     const numberLine = kind === "step" ? stepNumberText(row) : "";
     const head = h("div", { className: "item-head" }, [
       heading,

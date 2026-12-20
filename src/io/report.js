@@ -5,8 +5,12 @@ import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 import { BUDGET_NOTE, RESULT_LABELS, describeLimits } from '../core/budgets.js';
 import { budgetRows } from '../ui/format.js';
+import { runnerRowText } from '../core/runner.js';
 
 export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+// A job whose runner labels changed says so under its name; an observation, not a cause.
+const runnerNote = row => (row.runnerChange ? `<br><small>${escapeHtml(runnerRowText(row.runnerChange))}</small>` : '');
 
 // The same units as the page, so a shared report reads like what was seen.
 const duration = formatDuration;
@@ -24,7 +28,7 @@ function failureSection(run) {
     `<li><strong>${escapeHtml(item.name)}</strong> / ${escapeHtml(item.step ?? 'no failed step reported')} — ${escapeHtml(item.conclusion)}${item.elapsedMs === null ? '' : ` after ${duration(item.elapsedMs)}`}${!item.url || isSyntheticDemoUrl(item.url) ? '' : `<br><small>${escapeHtml(item.url)}</small>`}</li>`).join('')}</ol>${items.length > 20 ? `<p>${items.length - 20} more not shown.</p>` : ''}`;
 }
 function cells(row, isStep = false) {
-  return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${formatSideDuration(row.baseline, row.baselineDurationMs)}</td><td>${formatSideDuration(row.candidate, row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
+  return `<tr><th scope="row">${isStep ? '↳ ' : ''}${escapeHtml(row.name)}${runnerNote(row)}</th><td>${escapeHtml(row.change)}</td><td>${escapeHtml(row.baseline?.conclusion ?? row.baseline?.status ?? '—')} → ${escapeHtml(row.candidate?.conclusion ?? row.candidate?.status ?? '—')}</td><td>${formatSideDuration(row.baseline, row.baselineDurationMs)}</td><td>${formatSideDuration(row.candidate, row.candidateDurationMs)}</td><td>${delta(row.deltaMs)}</td></tr>`;
 }
 export function renderReport(result) {
   if (!result) throw new Error('Compare two runs before exporting.');
@@ -67,7 +71,7 @@ export function renderHistoryReport(history) {
   const rows = history.sampleRuns.slice(0, 5).map((run) =>
     `<tr><th scope="row">Run #${escapeHtml(run.runId)}</th><td>${escapeHtml(run.attempt)}</td><td>${duration(run.durationMs)}</td></tr>`).join('');
   const jobs = history.jobs.slice(0, 100).map((job) => ({ job, times: historyJobTimes(job) })).map(({ job, times }) =>
-    `<tr><th scope="row">${escapeHtml(job.name)}</th><td>${escapeHtml(job.candidateConclusion ?? 'Unknown')}</td>${alone ? `<td>${times.candidate}</td>` : `<td>${times.median}</td><td>${times.candidate}</td><td>${times.change}</td><td>${escapeHtml(job.coverage)}/${escapeHtml(history.sampleCount)}</td>`}</tr>`).join('');
+    `<tr><th scope="row">${escapeHtml(job.name)}${runnerNote(job)}</th><td>${escapeHtml(job.candidateConclusion ?? 'Unknown')}</td>${alone ? `<td>${times.candidate}</td>` : `<td>${times.median}</td><td>${times.candidate}</td><td>${times.change}</td><td>${escapeHtml(job.coverage)}/${escapeHtml(history.sampleCount)}</td>`}</tr>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>RunDiff history report</title><style>body{font:16px/1.5 system-ui,sans-serif;margin:auto;padding:30px;max-width:1000px;color:#17212f}table{border-collapse:collapse;width:100%;margin:14px 0 30px}th,td{text-align:left;padding:9px;border-bottom:1px solid #ccd4dd;overflow-wrap:anywhere}p,li{overflow-wrap:anywhere}@media print{body{padding:0}}</style></head><body>
