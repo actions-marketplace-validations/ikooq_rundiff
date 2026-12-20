@@ -1,6 +1,7 @@
 import { compareRuns } from './compare.js';
 import { noTimeReason, stoppedEarlyWarning } from './outcome.js';
 import { differentJobsWarning, findDifferentJobs } from './coverage.js';
+import { historyRunnerChange, historyRunnerWarning, runnerLabels } from './runner.js';
 
 export const HISTORY_SAMPLE_LIMIT = 5;
 
@@ -53,6 +54,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   // Per job name, per step name: the candidate's time and the earlier times of matched steps.
   const candidateStepTimes = new Map();
   const baselineStepTimes = new Map();
+  // Per job name: the runner labels of the matched job in each earlier run, when known.
+  const earlierLabelsByJob = new Map();
   let candidateDurationMs = null;
   const sampleRuns = baselines.map((baseline, index) => {
     if (baseline?.status !== 'completed' || baseline.conclusion !== 'success' || baseline.attempt !== 1 ||
@@ -67,6 +70,11 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
     if (durationMs !== null) values.push(durationMs);
 
     for (const row of jobs) {
+      const earlierLabels = row.change === 'matched' ? runnerLabels(row.baseline) : null;
+      if (earlierLabels) {
+        if (earlierLabelsByJob.has(row.name)) earlierLabelsByJob.get(row.name).push(earlierLabels);
+        else earlierLabelsByJob.set(row.name, [earlierLabels]);
+      }
       if (index === 0 && row.candidate) {
         candidateTimesByJob.set(row.name, row.candidateDurationMs);
       }
@@ -102,7 +110,7 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   }
   const jobs = [...candidateJobsByName].map(([name, candidateJob]) => {
     if (!candidateJob) return { name, ambiguous: true, coverage: 0, candidateDurationMs: null, candidateConclusion: null,
-      baselineMedianMs: null, deltaMs: null, steps: [] };
+      baselineMedianMs: null, deltaMs: null, runnerChange: null, steps: [] };
     const jobValues = baselineTimesByJob.get(name) ?? [];
     const jobMedian = median(jobValues);
     const candidateJobMs = candidateTimesByJob.get(name) ?? null;
@@ -110,6 +118,7 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
       candidateConclusion: candidateJob.conclusion ?? candidateJob.status ?? null,
       baselineMedianMs: jobMedian,
       deltaMs: jobMedian === null || candidateJobMs === null ? null : candidateJobMs - jobMedian,
+      runnerChange: historyRunnerChange(runnerLabels(candidateJob), earlierLabelsByJob.get(name)),
       steps: historySteps(candidateJob, candidateStepTimes.get(name), baselineStepTimes.get(name)) };
   }).sort((a, b) => {
     const notable = (job) => ['failure', 'cancelled', 'timed_out', 'startup_failure'].includes(job.candidateConclusion) ? 1 : 0;
@@ -133,6 +142,8 @@ export function analyzeHistory(candidate, baselines, { branch = null, branchNote
   if (differentJobs) warnings.push(differentJobsWarning(differentJobs));
   // Only from live runs: it needs the workflow files, which snapshots do not hold.
   if (matrixWarning && baselines.length) warnings.push(String(matrixWarning));
+  const runnerWarning = historyRunnerWarning(jobs.filter(job => job.runnerChange).map(job => ({ name: job.name, ...job.runnerChange })));
+  if (runnerWarning) warnings.push(runnerWarning);
   if (candidate.attempt > 1) warnings.push('The candidate is a rerun and may contain only selected jobs.');
   if (excludedReruns) warnings.push(`${excludedReruns} successful rerun(s) were excluded from the baseline sample because they may be partial.`);
   if (values.length < baselines.length) warnings.push(`${baselines.length - values.length} earlier run(s) had unknown elapsed time and were excluded from the median.`);

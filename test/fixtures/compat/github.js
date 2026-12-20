@@ -17,6 +17,9 @@ export const step = (name, start, end, conclusion = 'success') => ({ name, start
 /** A job with its steps; `status` defaults to completed. */
 export const job = (name, start, end, steps = [], conclusion = 'success', status = 'completed') => ({ name, start, end, steps, conclusion, status });
 
+/** The same jobs, with `labels` as the runner labels of the job named `name`; others keep ubuntu-latest. */
+export const onRunner = (jobs, name, labels) => jobs.map(item => (item.name === name ? { ...item, labels } : item));
+
 /** The usual jobs of the CI workflow, `scale` stretching the test job. */
 export function ciJobs(scale = 1, { testConclusion = 'success' } = {}) {
   const testEnd = Math.round(20 + 100 * scale);
@@ -62,6 +65,8 @@ function jobsOf(entry, attempt) {
     id: entry.id * 100 + attempt * 10 + index, run_id: entry.id, run_attempt: attempt, name: item.name,
     status: item.status, conclusion: item.status === 'completed' ? item.conclusion : null,
     started_at: at(item.start), completed_at: item.status === 'completed' ? at(item.end) : null,
+    // GitHub reports the runs-on labels of every job.
+    labels: item.labels ?? ['ubuntu-latest'],
     steps: item.steps.map((part, number) => ({ number: number + 1, name: part.name, status: 'completed', conclusion: part.conclusion,
       started_at: at(part.start), completed_at: at(part.end) })),
   }));

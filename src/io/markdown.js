@@ -6,11 +6,15 @@ import { investigateHistory, investigatePair } from '../core/investigation.js';
 import { SUMMARY_NOTE, summaryFacts } from '../ui/summary.js';
 import { BUDGET_NOTE, RESULT_LABELS, describeLimits } from '../core/budgets.js';
 import { budgetRows } from '../ui/format.js';
+import { runnerRowText } from '../core/runner.js';
 
 const MAX_JOBS = 10;
 const MAX_WARNINGS = 5;
 const MAX_FAILURES = 5;
 const MAX_OUTPUT = 16000;
+
+/** A job's name, and its runner labels when they changed: an observation beside the row. */
+const jobName = job => `${safeText(job.name, 120)}${job.runnerChange ? ` (${safeText(runnerRowText(job.runnerChange), 120)})` : ''}`;
 
 /**
  * One line of plain text, at most `limit` characters: no control or direction-override
@@ -166,7 +170,7 @@ export function renderMarkdownSummary(comparison) {
     '| --- | --- | ---: | ---: | ---: | --- |',
   ];
   for (const { row } of jobs) {
-    lines.push(`| ${safeText(row.name, 120)} | ${safeText(row.change, 24)} | ${formatSideDuration(row.baseline, row.baselineDurationMs)} | ${formatSideDuration(row.candidate, row.candidateDurationMs)} | ${didNotRun(row.baseline) || didNotRun(row.candidate) ? '—' : signedDuration(row.deltaMs)} | ${outcome(row.baseline)} → ${outcome(row.candidate)} |`);
+    lines.push(`| ${jobName(row)} | ${safeText(row.change, 24)} | ${formatSideDuration(row.baseline, row.baselineDurationMs)} | ${formatSideDuration(row.candidate, row.candidateDurationMs)} | ${didNotRun(row.baseline) || didNotRun(row.candidate) ? '—' : signedDuration(row.deltaMs)} | ${outcome(row.baseline)} → ${outcome(row.candidate)} |`);
   }
   if (comparison.jobs.length > jobs.length) lines.push(`\n${comparison.jobs.length - jobs.length} more jobs omitted.`);
   if (comparison.warnings.length) {
@@ -238,7 +242,7 @@ export function renderHistoryMarkdownSummary(history) {
     '', '### Candidate jobs (up to 10)', '',
     '| Job | Candidate outcome | Earlier median | Candidate | Observed change | Coverage |',
     '| --- | --- | ---: | ---: | ---: | ---: |',
-    ...history.jobs.slice(0, 10).map((job) => { const times = historyJobTimes(job); return `| ${safeText(job.name, 120)} | ${safeText(job.candidateConclusion ?? 'Unknown', 40)} | ${times.median} | ${times.candidate} | ${times.change} | ${job.coverage}/${history.sampleCount} |`; }),
+    ...history.jobs.slice(0, 10).map((job) => { const times = historyJobTimes(job); return `| ${jobName(job)} | ${safeText(job.candidateConclusion ?? 'Unknown', 40)} | ${times.median} | ${times.candidate} | ${times.change} | ${job.coverage}/${history.sampleCount} |`; }),
   ];
   if (history.jobs.length > 10) lines.push('', `${history.jobs.length - 10} more jobs omitted.`);
   if (history.warnings.length) lines.push('', '### Warnings', '', ...history.warnings.slice(0, 5).map((warning) => `- ${safeText(warning, 260)}`));

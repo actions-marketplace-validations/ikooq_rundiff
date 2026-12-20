@@ -124,7 +124,7 @@ test('large matrix history keeps ordering and coverage with missing and ambiguou
   assert.deepEqual(result.jobs.slice(0, 2).map(({ name }) => name), [failed.name, 'matrix 0001']);
   assert.deepEqual(result.jobs.at(-1), {
     name: 'matrix 0000', ambiguous: false, coverage: 1, candidateDurationMs: 45000,
-    candidateConclusion: 'success', baselineMedianMs: 50000, deltaMs: -5000, steps: [],
+    candidateConclusion: 'success', baselineMedianMs: 50000, deltaMs: -5000, runnerChange: null, steps: [],
   });
 });
 
