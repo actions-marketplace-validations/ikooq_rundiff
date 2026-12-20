@@ -21,7 +21,7 @@ Timing differences are observations. RunDiff never claims a cause.
 | Version | 1.1.0 (`package.json`); tag `v1.1.0` is on the commit that records its public check |
 | `main` | after v0.28.0: the v1.0 release candidate materials (PR 50), the public-run check repeated on current code (PR 51), and the extension 0.7.1 docs (PR 42, PR 52); Checks and Pages passed. No app release for these |
 | Pages | publishes `dist/` from every push to `main` with `assets/`; v1.1.0 ships asset version `3c8c98056429`, the same before and after its docs commit |
-| Action | 1.1.0, tag `v1.1.0` (annotated) on `21a1c0a`; pinned by commit: `ikooq/rundiff@21a1c0afa25ece7e3001d7f891ae337f485f339d`. 1.0.0 is tag `v1.0.0` (the owner's) on `0e4169d`. Release tags never move; no moving `v1` alias. Published on the [GitHub Marketplace](https://github.com/marketplace/actions/rundiff-timing-summary) on 2026-12-18. Version 1.1.0 adds the runner label warning; its Marketplace listing is the owner's step |
+| Action | 1.1.0, tag `v1.1.0` (annotated) on `21a1c0a`; pinned by commit: `ikooq/rundiff@21a1c0afa25ece7e3001d7f891ae337f485f339d`. 1.0.0 is tag `v1.0.0` (the owner's) on `0e4169d`. Release tags never move; no moving `v1` alias. Published on the [GitHub Marketplace](https://github.com/marketplace/actions/rundiff-timing-summary) on 2026-12-18. The owner published 1.1.0 there on 2026-12-20; the listing shows v1.1.0 as Latest |
 | Tests | 436 with `npm test` (70 of them for the extension, 10 that run the web app, the Action, and the extension on the same fixtures), on Node 22 and 24 in CI |
 | Open defects | none confirmed; see [AUDIT.md](AUDIT.md) for code risks and UX notes |
 
