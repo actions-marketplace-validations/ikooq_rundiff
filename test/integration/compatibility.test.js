@@ -15,7 +15,7 @@ import { createWorkflowFiles, pairMatrixCheck } from '../../src/github/workflow-
 import { renderHistoryMarkdownSummary, renderMarkdownSummary } from '../../src/io/markdown.js';
 import { analyze, forAction } from '../../action/run.js';
 import { createAnalysisCache, runAnalysis } from '../../extension/background/analysis.js';
-import { REPOSITORY, ciJobs, earlierSuccesses, githubDouble, job, run, runUrl, step, success } from '../fixtures/compat/github.js';
+import { REPOSITORY, ciJobs, earlierSuccesses, githubDouble, job, onRunner, run, runUrl, step, success } from '../fixtures/compat/github.js';
 
 /** The web app's live path, as src/main.js runs it, without the page. */
 async function web(mode, { fetchImpl, url, baselineUrl = null, files = null }) {
@@ -205,4 +205,27 @@ test('matrix values a job name hides: the web app warns, the extension when its 
   const checked = await extension('previous', { fetchImpl: double.fetchImpl, url: runUrl(202), matrixFiles: files });
   assert.equal(checked.markdown, fromWeb.markdown, 'with the check on, the same warning as the web app');
   assert.equal(fromAction.markdown, forAction(fromWeb.budgeted));
+});
+
+test('a job whose runner labels changed: every product warns on that job, and keeps its time as measured', async () => {
+  // As in a public case: a macOS job moved from macos-14 to macos-15 between runs.
+  const earlier = earlierSuccesses().map(entry => ({ ...entry,
+    attempts: entry.attempts.map(attempt => ({ ...attempt, jobs: onRunner(attempt.jobs, 'build', ['macos-14']) })) }));
+  const moved = earlier.map((entry, index) => (index < 2 ? entry : { ...entry,
+    attempts: entry.attempts.map(attempt => ({ ...attempt, jobs: onRunner(attempt.jobs, 'build', ['macos-15']) })) }));
+  const runs = [...moved, candidate(onRunner(ciJobs(1), 'build', ['macos-15']))];
+  const history = await agree(runs, { mode: 'history', runId: 106 });
+  const build = history.history.jobs.find(item => item.name === 'build');
+  assert.deepEqual(build.runnerChange, { candidate: ['macos-15'], earlier: ['macos-14'], differing: 2, known: 5 });
+  assert.equal(build.coverage, 5, 'no earlier time is left out');
+  assert.match(history.markdown, /\| build \(Runner macos-14 → macos-15 in 2 of 5 earlier runs\) \|/);
+  assert.match(history.markdown, /Runner labels changed: "build" macos-14 → macos-15 in 2 of 5 earlier runs\. Its time may not be comparable/);
+
+  const pairRuns = [...earlier, candidate(onRunner(ciJobs(1), 'build', ['macos-15']))];
+  const previous = await agree(pairRuns, { mode: 'previous', runId: 106 });
+  const row = previous.comparison.jobs.find(item => item.name === 'build');
+  assert.deepEqual(row.runnerChange, { baseline: ['macos-14'], candidate: ['macos-15'] });
+  assert.equal(row.deltaMs, 0, 'the time is compared as measured');
+  assert.match(previous.markdown, /\| build \(Runner macos-14 → macos-15\) \|/);
+  assert.match(previous.markdown, /Runner labels changed: "build" macos-14 → macos-15\./);
 });

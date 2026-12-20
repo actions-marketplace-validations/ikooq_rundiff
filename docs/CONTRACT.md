@@ -304,6 +304,14 @@ Additive, except for the wording of the messages below.
 - `tokenFetch(token)` adds `Authorization` for `https://api.github.com` only.
 - `package.json` has `bin.rundiff` and `npm run rundiff`. See [CLI.md](CLI.md).
 
+## Runner labels (since 1.1.0)
+
+- A snapshot job may carry `labels`: the `runs-on` labels GitHub's jobs API reports, 1 to 20 strings of at most 200 characters without control characters, or `null` when unknown. `normalizeRun` keeps a list GitHub reports in that shape and sets `null` otherwise; `validateSnapshot` refuses any other value in an imported file, and a job without the property reads as `null`, so older snapshots stay valid. No request is added: the jobs API already returns them.
+- `src/core/runner.js` holds the rules. Labels compare as a set. Unknown labels never produce a change.
+- Each job row of `compareRuns` has `runnerChange`: `{ baseline, candidate }` when the matched job's labels differ, otherwise `null` (also for added, removed, and ambiguous rows). One warning, `Runner labels changed: …`, names up to two such jobs, stays within 250 characters, and sits right after the warnings about where the runs came from.
+- Each job of `analyzeHistory` has `runnerChange`: `{ candidate, earlier, differing, known }` when the candidate job's labels differ from those of the matched job in at least one earlier run (`earlier` the most common other labels, `known` the earlier runs whose labels are known), otherwise `null`. One warning follows the matrix warning.
+- Neither changes a time, a median, a coverage count, or a budget. Markdown and the HTML report add `Runner … → …` beside the job's name; the page shows it as a badge. Labels are untrusted text: rendered with `textContent` and escaped in exports.
+
 ## HTML shell
 
 index.html links `./styles/app.css`, loads `./src/theme-init.js` as a plain script, contains `<main id="app"></main>`, and loads `./src/main.js` as a module. Relative paths support the GitHub Pages `/rundiff/` project path.

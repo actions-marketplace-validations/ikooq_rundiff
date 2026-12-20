@@ -1,5 +1,12 @@
 # RunDiff validation record
 
+## Runner label warning on the public demo — 2026-12-20
+
+- After [PR 58](https://github.com/ikooq/rundiff/pull/58) merged as `e37d2a5`, Pages served assets `3c8c98056429`; `runner.js`, `compare.js`, and `jobs-view.js` matched the merge commit apart from the `?v=` import suffixes.
+- Two runs, [rust-analyzer 41257001362](https://github.com/rust-lang/rust-analyzer/actions/runs/41257001362) → [41367183126](https://github.com/rust-lang/rust-analyzer/actions/runs/41367183126): both `dist (…-apple-darwin)` jobs carry **Runner macos-14 → macos-15**, and the warnings list "Runner labels changed: … Their times may not be comparable; RunDiff shows them as measured." At desktop width and at 375 px, no element is wider than the page.
+- History of 41367183126 at 375 px: the same two job cards carry **Runner macos-14 → macos-15 in 5 of 5 earlier runs**, and the warning repeats it.
+- Run in the app's built-in browser by agent 1, against the real GitHub API without a token.
+
 ## Action candidate in three repositories — 2026-12-18
 
 The owner approved manual workflows in three other public repositories under the same account. These runs test cross-repository use, not adoption by independent maintainers. Each workflow used only `actions: read`, no checkout, and the exact RunDiff commit `0e4169d718b3779e381fe2e2e1328872ffa3eeda`. Each verified that `result` was `compared` and `change-ms` was an integer. The jobs run only on manual dispatch.

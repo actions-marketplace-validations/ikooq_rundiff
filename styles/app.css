@@ -1529,6 +1529,10 @@ input[type=file]::file-selector-button {
   font-family:var(--mono);
   font-size:13px
 }
+.history-job>.badge {
+  align-self:flex-start;
+  max-width:100%
+}
 .history-job-values {
   color:var(--muted);
   font-size:13px;

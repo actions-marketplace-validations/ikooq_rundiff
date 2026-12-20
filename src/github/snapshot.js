@@ -1,4 +1,5 @@
 import { parseTimestamp } from '../core/time.js';
+import { isLabelList } from '../core/runner.js';
 
 // A narrow JSON boundary: arbitrary imported properties never enter app state.
 /** Jobs and steps together; a larger run or file is refused. */
@@ -85,8 +86,11 @@ export function validateSnapshot(input) {
       if (!Array.isArray(job.steps)) throw new Error(`${path}.steps must be an array.`);
       items += job.steps.length;
       if (items > MAX_ITEMS) throw Object.assign(new Error('Snapshot contains too many jobs or steps (limit 20,000).'), { kind: 'too-large' });
+      // Optional: older snapshots have no labels, and unknown labels are null.
+      if (job.labels != null && !isLabelList(job.labels)) throw new Error(`${path}.labels must be a list of 1 to 20 runner labels.`);
       return {
         id: integer(job.id, `${path}.id`), name: string(job.name, `${path}.name`), ...timing(job, path),
+        labels: job.labels == null ? null : [...job.labels],
         steps: job.steps.map((rawStep, stepIndex) => {
           const stepPath = `${path}.steps[${stepIndex}]`;
           const step = object(rawStep, stepPath);
@@ -123,7 +127,8 @@ export function normalizeRun(run, jobs, repository) {
       headSha: typeof run.head_sha === 'string' && SHA.test(run.head_sha) ? run.head_sha : null,
       workflowPath: typeof run.path === 'string' && WORKFLOW_PATH.test(run.path) ? run.path : null,
     },
-    jobs: jobs.map(job => ({ id: job.id, name: job.name, ...common(job),
+    // Labels GitHub reports oddly are left unknown rather than refusing the run.
+    jobs: jobs.map(job => ({ id: job.id, name: job.name, ...common(job), labels: isLabelList(job.labels) ? job.labels : null,
       steps: (job.steps ?? []).map(step => ({ number: step.number, name: step.name, ...common(step) })) }))
   });
 }

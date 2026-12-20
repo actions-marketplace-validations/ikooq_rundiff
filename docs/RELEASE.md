@@ -1,5 +1,15 @@
 # RunDiff release and launch materials
 
+## v1.1.0: a warning when a job moved to another runner
+
+- **Runner labels:** when a job ran on different `runs-on` labels than in the baseline or in earlier runs, RunDiff says so beside that job, for example **Runner macos-14 → macos-15**, and in one warning near the top. In a history it also says how many earlier runs differ: "in 5 of 5 earlier runs".
+- **Everywhere:** the web page, the Markdown summary, the HTML report, the command line, and the GitHub Action's job summary.
+- **An observation, not a cause:** times, medians, coverage, and budgets stay as measured.
+- **What it cannot see:** labels are not the runner image. When `ubuntu-latest` moves to a new image, the labels stay the same and RunDiff gives no warning. Snapshots saved before this release have no labels and give no warning.
+- No extra request: the labels come from the jobs list RunDiff already reads.
+
+[Checks](https://github.com/ikooq/rundiff/actions/runs/50596065976) and [Pages](https://github.com/ikooq/rundiff/actions/runs/50596065986) passed on merge commit `e37d2a5` ([PR 58](https://github.com/ikooq/rundiff/pull/58)). 436 tests pass. On the public demo (assets `3c8c98056429`, the published files match the merge commit), the rust-analyzer pair 41257001362 → 41367183126 showed **Runner macos-14 → macos-15** on both `dist (…-apple-darwin)` jobs and the warning, at desktop width and at 375 px. The history of 41367183126 showed the same jobs with "in 5 of 5 earlier runs", with no element wider than the page. The docs and this repository's RunDiff workflow still pin the Action at `v1.0.0`; to get the warning in the Action, pin the commit tagged `v1.1.0`.
+
 ## v0.28.0: a lighter first screen, and RunDiff everywhere you need it
 
 - **Fewer things to read past:** before a result, the page no longer shows disabled buttons for exports and images; they appear with a result. The main button says **Analyze run**.

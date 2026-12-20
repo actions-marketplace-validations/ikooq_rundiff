@@ -32,6 +32,31 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-20: new two-week plan
+
+- The owner approved [PLAN-2W.md](PLAN-2W.md) in the main session: until 2027-01-03, the goal is 5–10 real users and 3 outside repositories with the Action, not reach. Reason: social posts gave 68 impressions and no traced visit.
+- The main link is now the Action install (Marketplace v1.0.0 since 2026-12-18). A2 got a "Try it in your repo" block with the pinned YAML; the matrix warning is described as a web app feature, since the Action does not do it.
+- Social posts are paused. Measurements become weekly (12-26, 01-02). The outside-adopter query (`ikooq/rundiff path:.github/workflows -user:ikooq`) returns 0 today.
+- Six new help threads researched for the owner ([HELP-THREADS-3.md](HELP-THREADS-3.md)): DBD-MariaDB#255, community#214575, libical#1562 (high fit); orchard#63, nosnoc_py#102, actions/cache#1808 (medium). RunDiff fits only orchard#63, optionally.
+
+## 2026-12-19: day-3 measurement
+
+- **GitHub:** 1 star, 0 forks, 0 watchers, 0 issues or PRs by others, 0 comments on #40. Traffic still ends on 12-17 (GitHub lags 1–2 days), so the Stack Overflow, OpenFPGA and Community posts of 12-18 are not visible in it yet. Only referrer: github.com 23/2.
+- **Action adopters:** 0 outside. Code search finds 4 workflows that use RunDiff, all in ikooq's own repositories.
+- **Product Hunt:** unchanged, 1 upvote, 2 followers, no outside comments.
+- **DEV:** E1 (12-16) 0 reactions; 12-10 article 5. **Bluesky:** 1 like on each post.
+- **Help posts (12-18):** SO answer score 0, not accepted, no comments; OpenFPGA reply no reactions or replies; community#215892 1 upvote, only the bot reply. Too early to judge; next check 12-23.
+- **Awesome-list PRs #330 and #570:** open, no comments.
+- **Post 2 (partial reruns, P6) published** on LinkedIn, [X](https://x.com/zlzllzzzllz/status/2134023829475512648) and [Bluesky](https://bsky.app/profile/ikooq.bsky.social/post/3n4xtoifr3c2t) after the owner signed in again; text as approved, example run re-checked (actions/runner 47853886128 attempt 2: cancelled, 8 jobs). LinkedIn profile shows 68 post impressions in total so far.
+- **Read:** nothing published so far has brought a visible outside visitor. The next real test is A2 on DEV (12-21) and replies to the 12-18 posts.
+
+## 2026-12-18: first help answer (P20)
+
+- The owner wrote and posted an answer to [SO 80017951](https://stackoverflow.com/questions/80017951) (pnpm cache never restored in a pull-request-only workflow): [answer 80023732](https://stackoverflow.com/a/80023732), 2026-12-18 12:51 UTC. Written by the owner; the agent only checked the facts (cache scope, why pnpm restores only in PRs, saving from pushes to main). RunDiff is not mentioned, by design. Score 0, not accepted at posting.
+- The owner also replied in [OpenFPGA discussion #2917](https://github.com/lnis-uofu/OpenFPGA/discussions/2917#discussioncomment-20516223) (ccache 0 hits, 2–3 h CI), 2026-12-18 12:56 UTC: agrees with the maintainer's cache and matrix plan, adds `evict-old-files: job` to keep a larger cache bounded, and suggests choosing PR variants from which ones caught unique failures. Facts checked against ccache-action's action.yml. No RunDiff mention.
+- The owner opened [community#215892](https://github.com/orgs/community/discussions/215892) ("Could we compare a GitHub Actions run with its previous successful runs?"), Actions, Product Feedback, 2026-12-18 13:31 UTC. The only reply so far is the automatic "Your Product Feedback Has Been Submitted" bot comment that every Product Feedback post gets; 1 upvote (the author's own is not counted separately).
+- Goal: help, and build a track record in the places where GitHub Actions users ask. It is not expected to bring traffic directly.
+
 ## 2026-12-18: Product Hunt result and the extension ZIP
 
 - **Product Hunt (12-17):** 1 upvote, 2 followers, no comments besides the maker's, not featured. GitHub traffic shows 3 views from 3 visitors on 12-17 and no producthunt.com referrer. Verdict: a launch with no existing audience brings almost nothing; do not repeat it.

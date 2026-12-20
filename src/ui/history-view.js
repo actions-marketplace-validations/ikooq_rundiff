@@ -6,6 +6,7 @@ import { describeStatus, statusText } from "./status.js";
 import { normalizePublicRunUrl } from "./share.js";
 import { stoppedEarly } from "../core/outcome.js";
 import { investigateHistory } from "../core/investigation.js";
+import { runnerRowText } from "../core/runner.js";
 import { figure, historyWarnings, renderBudget, renderDifferentJobs, renderFailures, renderStandsOut } from "./sections.js";
 
 function renderRunAlone(history, uid) {
@@ -65,6 +66,7 @@ export function renderHistory(history, { uid, onReplay = null }) {
     h("span", { className: "history-job-values", text: job.ambiguous
       ? "Ambiguous name — no job median"
       : historyJobText(job, history.sampleCount) }),
+    job.runnerChange ? chip({ mark: "!", tone: "warning" }, runnerRowText(job.runnerChange)) : null,
   ]));
   const known = [...history.sampleRuns.map((run) => run.durationMs), history.candidateDurationMs]
     .filter((value) => typeof value === 'number' && Number.isFinite(value) && value >= 0);

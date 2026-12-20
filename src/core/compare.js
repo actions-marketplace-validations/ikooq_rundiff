@@ -1,6 +1,7 @@
 import { parseTimestamp } from './time.js';
 import { noTimeReason, stoppedEarlyWarning } from './outcome.js';
 import { differentJobsWarning, findDifferentJobs } from './coverage.js';
+import { pairRunnerWarning, runnerChange } from './runner.js';
 
 /**
  * Pure deterministic comparison engine for two normalized GitHub Actions RunSnapshots.
@@ -377,6 +378,8 @@ export function compareRuns(baseline, candidate) {
   if (candidate.status !== 'completed') {
     addWarning(`Candidate run status is "${String(candidate.status ?? 'unknown')}" (not completed).`);
   }
+  // Runner labels belong with where the runs came from, ahead of per-job notes that summaries may cut.
+  const runnerWarningAt = warnings.length;
 
   const summaryBaselineDurationMs = computeDurationMs(baseline);
   const summaryCandidateDurationMs = computeDurationMs(candidate);
@@ -455,9 +458,14 @@ export function compareRuns(baseline, candidate) {
 
     return {
       ...jobRow,
+      // Labels both runs report for this job, when they differ; an observation, never a reason to drop a time.
+      runnerChange: jobRow.change === 'matched' ? runnerChange(jobRow.baseline, jobRow.candidate) : null,
       steps
     };
   });
+  const runnerWarning = pairRunnerWarning(jobs.filter(row => row.runnerChange)
+    .map(row => ({ name: row.name, ...row.runnerChange })));
+  if (runnerWarning) warnings.splice(runnerWarningAt, 0, runnerWarning);
 
   return {
     baseline,
