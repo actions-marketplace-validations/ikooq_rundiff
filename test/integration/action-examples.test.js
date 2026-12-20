@@ -36,6 +36,17 @@ test('the docs and this repository pin the same action commit', () => {
   assert.equal(pins.size, 1, [...pins].join(', '));
 });
 
+test('the README opens with the minimal example workflow and says where to save it', () => {
+  const readme = read('README.md');
+  const first = readme.indexOf('```yaml\n');
+  assert.ok(first > 0 && first < readme.indexOf('## Web app'), 'the first YAML block is in the GitHub Action section at the top');
+  const block = readme.slice(first + 8, readme.indexOf('\n```', first + 8));
+  assert.deepEqual(readYaml(block), readYaml(read('docs/examples/rundiff-minimal.yml')));
+  const intro = readme.slice(0, first);
+  assert.match(intro, /`\.github\/workflows\/rundiff\.yml` on your default branch/);
+  assert.match(intro, /Replace `CI` with the `name:`/);
+});
+
 test('action.yml is ready for a Marketplace listing: name, description under 125 characters, branding', () => {
   assert.equal(metadata.name, 'RunDiff timing summary');
   assert.ok(metadata.description.length < 125, `${metadata.description.length} characters`);

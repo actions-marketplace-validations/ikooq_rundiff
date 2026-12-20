@@ -29,8 +29,9 @@ function fakeGitHub(overrides = {}) {
     ]),
     'repos/owner/tool/releases': ok([{ tag_name: 'v2.0.0' }, { tag_name: 'v1.0.0' }]),
     'search/issues': ok({ total_count: 2, items: [] }),
-    'search/code': ok({ total_count: 3, incomplete_results: false, items: [
+    'search/code': ok({ total_count: 4, incomplete_results: false, items: [
       { repository: { full_name: 'owner/tool' } },
+      { repository: { full_name: 'owner/demo' } },
       { repository: { full_name: 'other/app' } },
       { repository: { full_name: 'other/app' } },
     ] }),
@@ -57,9 +58,9 @@ test('counts what GitHub records, and leaves out the owner and bots where it say
   assert.deepEqual(m.pullRequests, { total: 4, external: 2, externalMerged: 1, bots: 1, truncated: false });
   assert.deepEqual(m.releases, { count: 2, latest: 'v2.0.0' });
   assert.equal(m.mentions.count, 2);
-  // The repository itself is never counted as somewhere else.
+  // Neither the repository nor any other of its owner's repositories counts as adoption.
   assert.deepEqual(m.workflowsElsewhere.repositories, ['other/app']);
-  assert.match(renderMarkdown(m), /\| Other repositories whose workflows name it \| 1: other\/app \|/);
+  assert.match(renderMarkdown(m), /\| Workflows of other owners that name it \| 1: other\/app \|/);
   assert.match(metricsRow(m), /^\| 2026-12-15 \| 2026-11-30 – 2026-12-13 \| 19 \| 5 \| 40 \| 9 \| 3 \| 1 \| 1 \| 2 \| \|$/);
 });
 
@@ -70,7 +71,7 @@ test('sends only GET requests for this repository and searches that exclude it',
   const searches = calls.filter(call => call.path.startsWith('search/')).map(call => call.fields.q);
   assert.deepEqual(searches, [
     '"owner/tool" -repo:owner/tool',
-    '"owner/tool" path:.github/workflows -repo:owner/tool',
+    '"owner/tool" path:.github/workflows -user:owner',
     '"owner.github.io/tool" -repo:owner/tool',
   ]);
   assert.deepEqual(ghArgs('search/code', { q: 'a b', per_page: '100' }), ['api', '-X', 'GET', 'search/code', '-f', 'q=a b', '-f', 'per_page=100']);
@@ -92,7 +93,7 @@ test('what GitHub refuses is reported as not available, never as zero', async ()
   assert.equal(m.workflowsElsewhere.repositories, null);
   const markdown = renderMarkdown(m);
   assert.match(markdown, /\| Repository views, last 14 days \| not available \(HTTP 403: Must have push access to repository\) \|/);
-  assert.match(markdown, /\| Other repositories whose workflows name it \| not available \(HTTP 422: Validation Failed\) \|/);
+  assert.match(markdown, /\| Workflows of other owners that name it \| not available \(HTTP 422: Validation Failed\) \|/);
   assert.match(markdown, /\*\*Referring sites, 14 days:\*\* not available\./);
   assert.match(metricsRow(m), /^\| 2026-12-15 \| n\/a \| n\/a \| n\/a \| n\/a \| n\/a \| 3 \| 1 \| 1 \| 2 \| \|$/);
 });
@@ -116,7 +117,7 @@ test('a long search result is shortened and said to be partial', async () => {
   const items = Array.from({ length: 12 }, (_, i) => ({ repository: { full_name: `user${String(i).padStart(2, '0')}/app` } }));
   const { api } = fakeGitHub({ 'search/code': ok({ total_count: 250, items }) });
   const markdown = renderMarkdown(await collect('owner/tool', api, { now: NOW }));
-  assert.match(markdown, /\| Other repositories whose workflows name it \| 12 or more: user00\/app, .*user09\/app, and 2 more \|/);
+  assert.match(markdown, /\| Workflows of other owners that name it \| 12 or more: user00\/app, .*user09\/app, and 2 more \|/);
   assert.match(markdown, /news\.example: 4 views, 2 unique/);
 });
 

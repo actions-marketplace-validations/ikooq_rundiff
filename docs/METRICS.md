@@ -22,8 +22,22 @@ node scripts/metrics.js --json       # the same numbers as JSON
 | Referring sites and most viewed pages | Traffic, last 14 days | GitHub reports the top 10; the script prints every referrer and the five most viewed pages. A post that brought visitors shows up here as its site. |
 | Issues and pull requests by others | Issues and pulls | Everyone except the repository owner and bots, all time. The first 1,000 of each are read. |
 | Mentions elsewhere | Issue search | Issues and pull requests in other repositories that contain `ikooq/rundiff`. |
-| Workflows elsewhere | Code search | Other repositories whose workflow files contain `ikooq/rundiff`, a lower bound of Action adoption: code search covers only the default branch of indexed public repositories. It does not count runs. |
+| Workflows of other owners | Code search | Repositories outside the `ikooq` account whose workflow files contain `ikooq/rundiff`, a lower bound of Action adoption: code search covers only the default branch of indexed public repositories. It does not count runs. The owner's own repositories (focal, hadzar, oqulens, rundiff-quickstart-check) are left out. |
 | Pages links elsewhere | Code search | Other repositories whose files link `ikooq.github.io/rundiff`. |
+
+## Action adoption
+
+The number to watch while the Action is the main product. The same search runs inside `npm run metrics`; on its own:
+
+```
+gh api -X GET search/code -f q='"ikooq/rundiff" path:.github/workflows -user:ikooq' -f per_page=100 -q '.total_count, (.items[].repository.full_name)'
+```
+
+| Observed | Workflow files of other owners | Repositories | Notes |
+| --- | ---: | --- | --- |
+| 2026-12-19 | 0 | none | Without `-user:ikooq` the same search finds 5 files, all in `ikooq` repositories: rundiff (2), focal, hadzar, oqulens. The test repository rundiff-quickstart-check, created that day, was not yet indexed. |
+
+A repository appears here only after GitHub indexes its default branch, which can take days. Zero means no indexed public workflow names the Action; it says nothing about private repositories.
 
 Not measured at all: visits to the demo, analyses run in it, how often visitors hit the anonymous API limit, runs of the Action, and anything said outside GitHub issues and pull requests.
 
@@ -33,6 +47,7 @@ Not measured at all: visits to the demo, analyses run in it, how often visitors 
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | 2026-12-09, before v0.6 | n/a | 7 | 1 | n/a | n/a | 0 | 0 | n/a | n/a | Read-only check; includes project-owner activity. |
 | 2026-12-15, after v0.20.2 | 2026-11-30 – 2026-12-13 | 19 | 5 | 408 | 152 | 0 | 0 | 0 | 0 | First run of `scripts/metrics.js`. Referrer: github.com only (8 views, 1 unique). No mentions, workflows, or Pages links in other repositories. Clones far exceed visitors, so they are mostly automated. |
+| 2026-12-19, after v1.0.0 | 2026-12-05 – 2026-12-18 | 569 | 25 | 2094 | 448 | 1 | 0 | 0 | 0 | Referrer: github.com only (41 views, 4 unique). Most views are of one Actions run page (188 views, 10 unique). Workflows of other owners: 0. Pages link: only `ikooq/ikooq`. |
 
 Recheck about a week after a public introduction and again after 14 days, and compare the same windows. No scheduled monitoring is configured.
 
@@ -44,7 +59,7 @@ Each question names what could support it and what would not. With fewer than ab
 | --- | --- | --- |
 | Do the offline examples help people understand RunDiff quickly? | In feedback conversations, people describe what an example showed without being told. | Any count above: nothing records who opens an example. |
 | Do real cases draw more interest than descriptions? | After a post that links [CASES.md](CASES.md) or a prefilled run, that site appears among referrers and CASES.md among the most viewed pages. | Views of the repository's front page alone. |
-| Does the Action bring repeated use? | Other repositories whose workflows name `ikooq/rundiff`, kept over several checks; issues about the Action. The v1.0 criterion is three real repositories. | Clones, stars, or this repository's own workflow. |
+| Does the Action bring repeated use? | Workflows of other owners that name `ikooq/rundiff` ([Action adoption](#action-adoption)), kept over several checks; issues about the Action. The v1.0 criterion is three real repositories. | Clones, stars, or this repository's own workflow. |
 | How often do visitors hit the anonymous API limit? | Issues or feedback that mention it. | No count exists by design. A history cost 8–10 of the 60 requests an hour in the checks of 2026-12-15, and busy workflows cost more: that says what can happen, not how often it does. |
 | Which scenarios raise questions? | Topics of issues opened by others, and the questions asked in feedback conversations. | The absence of issues: with few visitors, silence says little. |
 
