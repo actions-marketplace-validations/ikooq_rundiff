@@ -1,9 +1,9 @@
 ---
 title: "Same job name, different work: a GitHub Actions matrix trap"
-status: draft — needs owner approval before publishing
+status: approved by the owner 2026-12-21 for DEV only; not published yet
 target: DEV (canonical)
 tags: githubactions, ci, devops, performance
-disclosure: "I build RunDiff, which now warns about this. Prepared with an AI assistant and fact-checked against the public runs linked below."
+disclosure: "I build RunDiff, which now warns about this. This article was written by an AI agent from measurements of public runs and published with my approval; the numbers and links were checked against the runs on the day of publishing."
 ---
 
 # Same job name, different work: a GitHub Actions matrix trap
@@ -72,15 +72,23 @@ When you report a slowdown in such a job, say both things: "`dist (x86_64-apple-
 
 ## What RunDiff does about it
 
-RunDiff matches jobs by exact name, so it fell into this trap too. Since v0.25.0, for push, scheduled, manual and merge-queue runs, it reads the workflow file at each run's commit, as data and never executed, and warns when a job it matched by name has different hidden matrix values:
+RunDiff matches jobs by exact name, so it fell into this trap too. It now checks two things.
+
+**Runner labels.** Since v1.1.0, the web app and the GitHub Action compare the labels from the jobs API and warn when a matched job asked for a different runner. For the Nov 2 run in the table, the Action's summary says:
+
+> Runner labels changed: "dist (x86_64-apple-darwin)" macos-14 → macos-15 in 5 of 5 earlier runs; "dist (aarch64-apple-darwin)" macos-14 → macos-15 in 5 of 5 earlier runs. Their times may not be comparable; RunDiff shows them as measured.
+
+Labels are not the runner image. When `ubuntu-latest` moves to a new image, the label stays the same and there is no warning.
+
+**Other hidden matrix values.** This check is in the web app, not in the Action. For push, scheduled, manual and merge-queue runs, it reads the workflow file at each run's commit, as data and never executed, and warns when a job it matched by name has different hidden matrix values:
 
 > The workflow file at each run's commit gives job "dist (aarch64-apple-darwin)" different matrix values, which its name does not show: os: macos-14 → macos-15. Matched by name, the two jobs may not have done the same work.
 
-It does not check pull request runs, matrices computed when the run starts, or jobs that call reusable workflows; those get no warning. The files come from raw.githubusercontent.com, so this check does not use your GitHub API quota.
+The matrix check does not cover pull request runs, matrices computed when the run starts, or jobs that call reusable workflows; those get no warning. The files come from raw.githubusercontent.com, so this check does not use your GitHub API quota.
 
 ## Try it in your repo
 
-RunDiff is also a GitHub Action ([Marketplace](https://github.com/marketplace/actions/rundiff-timing-summary), v1.0.0). Add this file as `.github/workflows/rundiff.yml` on your default branch, with your workflow's name in place of `CI`:
+RunDiff is also a GitHub Action ([Marketplace](https://github.com/marketplace/actions/rundiff-timing-summary), v1.1.0). Add this file as `.github/workflows/rundiff.yml` on your default branch, with your workflow's name in place of `CI`:
 
 ```yaml
 name: RunDiff
@@ -95,11 +103,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: ikooq/rundiff@0e4169d718b3779e381fe2e2e1328872ffa3eeda # v1.0.0
+      - uses: ikooq/rundiff@21a1c0afa25ece7e3001d7f891ae337f485f339d # v1.1.0
 ```
 
-After each run of `CI`, its job summary shows the run's time against the median of up to five earlier successes, the jobs and steps that changed most, what failed first, and an informational performance budget. It needs only `actions: read`, never checks out or runs code from the analyzed run, and does not fail anything unless you set `fail-on-regression: 'true'`. It works in private repositories too. The matrix warning above is in the web app; the Action's summary links to it for public repositories.
+After each run of `CI`, its job summary shows the run's time against the median of up to five earlier successes, the jobs and steps that changed most, jobs that moved to other runner labels, what failed first, and an informational performance budget. It needs only `actions: read`, never checks out or runs code from the analyzed run, and does not fail anything unless you set `fail-on-regression: 'true'`. It works in private repositories too. For public repositories, the summary links to the same run in the web app, which also does the matrix check.
 
 For a one-off look at any public run, paste its URL at [ikooq.github.io/rundiff](https://ikooq.github.io/rundiff/). The code is MIT-licensed at [github.com/ikooq/rundiff](https://github.com/ikooq/rundiff). If you add the Action and something in the summary is wrong or missing, or you know another way a job keeps its name while its work changes, please open an [issue](https://github.com/ikooq/rundiff/issues).
 
-*Durations measured on 2026-12-16 from the public runs linked above.*
+*Durations measured on 2026-12-16 from the public runs linked above and re-checked on 2026-12-21.*
+
+*Disclosure: I build RunDiff, which now warns about this. This article was written by an AI agent from measurements of public runs and published with my approval; the numbers and links were checked against the runs on the day of publishing.*
