@@ -31,6 +31,7 @@ From 2026-12-20 measurements are weekly (see [PLAN-2W.md](PLAN-2W.md)). Lead met
 
 | Item | Status | Result so far |
 | --- | --- | --- |
+| [A2 on DEV](https://dev.to/ikooq/same-job-name-different-work-a-github-actions-matrix-trap-2146) | published 2026-12-22 | check 2026-12-26 |
 | [awesome-sre-tools#330](https://github.com/SquadcastHub/awesome-sre-tools/pull/330) | open, 0 comments | — |
 | [awesome-devtools#570](https://github.com/moimikey/awesome-devtools/pull/570) | open, 0 comments | — |
 | [DevHunt page](https://devhunt.org/tool/rundiff) | listed, free queue (DevHunt estimates 2031) | no visible stats |

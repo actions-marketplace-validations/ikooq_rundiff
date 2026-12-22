@@ -1,6 +1,6 @@
 ---
 title: "Same job name, different work: a GitHub Actions matrix trap"
-status: approved by the owner 2026-12-21 for DEV only; not published yet
+status: published 2026-12-22 at https://dev.to/ikooq/same-job-name-different-work-a-github-actions-matrix-trap-2146
 target: DEV (canonical)
 tags: githubactions, ci, devops, performance
 disclosure: "I build RunDiff, which now warns about this. This article was written by an AI agent from measurements of public runs and published with my approval; the numbers and links were checked against the runs on the day of publishing."

@@ -32,6 +32,13 @@ Newest first. "Published" only after it is live with the owner's permission.
 **Waiting on the owner:** approval of the publication package ([PACKAGE.md](PACKAGE.md)); repository description/topics; accounts (Product Hunt, DevHunt) and Marketplace prerequisites.
 
 
+## 2026-12-22: A2 published on DEV
+
+- [Same job name, different work: a GitHub Actions matrix trap](https://dev.to/ikooq/same-job-name-different-work-a-github-actions-matrix-trap-2146), published 2026-12-22 08:56 UTC on the owner's approval for this one article. Tags githubactions, ci, devops, performance; DEV label "Fully Autonomous" and the disclosure line at the end.
+- Before publishing: Action pin moved to v1.1.0 (`21a1c0a`, same as the release and README); the runner-label warning added with the Action's real output for rust-analyzer run 41367183126; the matrix check described as web-app only, as in the code; all 16 links and 20 durations re-checked.
+- Checked as a visitor: page returns 200; one copy on the profile; the table, 3 code blocks and 21 links render.
+- Social posts stay paused; A2 is not being promoted elsewhere.
+
 ## 2026-12-20: new two-week plan
 
 - The owner approved [PLAN-2W.md](PLAN-2W.md) in the main session: until 2027-01-03, the goal is 5–10 real users and 3 outside repositories with the Action, not reach. Reason: social posts gave 68 impressions and no traced visit.
