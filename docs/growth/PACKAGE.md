@@ -64,7 +64,7 @@ Day 1: P0, P10, P11, P12. Day 2: P1. Day 3: P4 and P2. Day 4–7: P5, P6, P3. We
 The owner approved a new plan on 2026-12-19 ([PLAN-2W.md](PLAN-2W.md)): first real users instead of reach, until 2027-01-03.
 
 - **Paused until 2027-01-03:** all social posts (posts 4 and 10 of P6, and any extension post). A post about the extension ZIP needs a new approval.
-- **A2 (P13) still goes out on 2026-12-21**, now ending with an Action install block (YAML pinned to v1.0.0).
+- **A2 (P13) published 2026-12-22**: [DEV](https://dev.to/ikooq/same-job-name-different-work-a-github-actions-matrix-trap-2146), ending with an Action install block pinned to v1.1.0.
 - **P16 (A4) waits;** if published, it gets the same Action-first ending.
 - **P20 continues as the main channel:** new threads in [HELP-THREADS-3.md](HELP-THREADS-3.md). The owner writes the answers.
 
