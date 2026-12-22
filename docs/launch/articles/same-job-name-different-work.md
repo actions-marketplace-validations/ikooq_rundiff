@@ -110,6 +110,6 @@ After each run of `CI`, its job summary shows the run's time against the median 
 
 For a one-off look at any public run, paste its URL at [ikooq.github.io/rundiff](https://ikooq.github.io/rundiff/). The code is MIT-licensed at [github.com/ikooq/rundiff](https://github.com/ikooq/rundiff). If you add the Action and something in the summary is wrong or missing, or you know another way a job keeps its name while its work changes, please open an [issue](https://github.com/ikooq/rundiff/issues).
 
-*Durations measured on 2026-12-16 from the public runs linked above and re-checked on 2026-12-21.*
+*Durations measured on 2026-12-16 from the public runs linked above and re-checked on 2026-12-22.*
 
 *Disclosure: I build RunDiff, which now warns about this. This article was written by an AI agent from measurements of public runs and published with my approval; the numbers and links were checked against the runs on the day of publishing.*
